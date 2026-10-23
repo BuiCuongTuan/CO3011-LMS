@@ -1,0 +1,1959 @@
+openapi: 3.0.3
+info:
+  title: LMS Backend API
+  version: 1.0.0
+  description: |
+    Đặc tả REST API cho hệ thống Quản lý Học tập (LMS) — 41 thao tác.
+    - Gốc API: `/api/v1`
+    - Xác thực: Cookie `lms_token` (httpOnly) hoặc Header `Authorization: Bearer <token>`
+    - Định dạng thời gian: ISO 8601 (UTC)
+    - Định dạng lỗi thống nhất: `{ "error": { "code", "message", "details?" } }`
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: /api/v1
+    description: API v1
+
+tags:
+  - name: System
+    description: Kiểm tra tình trạng dịch vụ và CSDL (A1)
+  - name: Auth
+    description: Đăng nhập bằng email trường + OTP và quản lý phiên (A5)
+  - name: Users
+    description: Quản lý tài khoản và phân quyền dành cho Admin (A6)
+  - name: Courses
+    description: Quản lý môn học và thành viên môn học (A7)
+  - name: Materials
+    description: Quản lý tài liệu học tập và tải tệp (A7)
+  - name: Assignments
+    description: Quản lý bài tập nộp file và câu hỏi trắc nghiệm (A8a, A8b)
+  - name: Submissions
+    description: Nộp bài và chấm điểm, phản hồi (A9a, A10)
+  - name: Reports
+    description: Thống kê tình trạng nộp bài và bảng điểm tổng hợp (A12)
+  - name: Notifications
+    description: Thông báo in-app (A11)
+
+security:
+  - cookieAuth: []
+  - bearerAuth: []
+
+paths:
+  # ===================================================================
+  # A1 — SYSTEM (1)
+  # ===================================================================
+  /health:
+    get:
+      tags: [System]
+      summary: Kiểm tra tình trạng server và database
+      operationId: getHealth
+      x-activity: A1
+      x-roles: []
+      security: []
+      responses:
+        '200':
+          description: Dịch vụ và CSDL hoạt động bình thường
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, db, timestamp]
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  db:
+                    type: string
+                    example: connected
+                  timestamp:
+                    type: string
+                    format: date-time
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  # ===================================================================
+  # A5 — AUTH (4)
+  # ===================================================================
+  /auth/request-otp:
+    post:
+      tags: [Auth]
+      summary: Yêu cầu mã OTP gửi về email trường
+      operationId: requestOtp
+      x-activity: A5
+      x-roles: []
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: sv001@hcmut.edu.vn
+      responses:
+        '202':
+          description: Chấp nhận yêu cầu OTP (luôn trả giống nhau để chống dò email)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    example: Nếu email hợp lệ, mã đã được gửi
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/verify-otp:
+    post:
+      tags: [Auth]
+      summary: Xác thực OTP và đăng nhập
+      operationId: verifyOtp
+      x-activity: A5
+      x-roles: []
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: sv001@hcmut.edu.vn
+                code:
+                  type: string
+                  pattern: '^[0-9]{6}$'
+                  example: '123456'
+      responses:
+        '200':
+          description: Đăng nhập thành công, thiết lập cookie lms_token (JWT 8h, httpOnly)
+          headers:
+            Set-Cookie:
+              description: Cookie phiên `lms_token` (httpOnly, SameSite=Lax)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Đăng xuất
+      operationId: logout
+      x-activity: A5
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '204':
+          description: Đã xóa phiên đăng nhập
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Thông tin người dùng đang đăng nhập
+      operationId: getCurrentUser
+      x-activity: A5
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Thông tin tài khoản hiện tại
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ===================================================================
+  # A6 — USERS (5)
+  # ===================================================================
+  /users:
+    get:
+      tags: [Users]
+      summary: Danh sách tài khoản
+      operationId: listUsers
+      x-activity: A6
+      x-roles: [ADMIN]
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/Role'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/UserStatus'
+        - name: search
+          in: query
+          description: Tìm theo họ tên hoặc email
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Danh sách tài khoản có phân trang
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags: [Users]
+      summary: Tạo tài khoản
+      operationId: createUser
+      x-activity: A6
+      x-roles: [ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserInput'
+      responses:
+        '201':
+          description: Đã tạo tài khoản mới
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /users/import:
+    post:
+      tags: [Users]
+      summary: Nhập hàng loạt tài khoản
+      operationId: importUsers
+      x-activity: A6
+      x-roles: [ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [users]
+              properties:
+                users:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items:
+                    $ref: '#/components/schemas/CreateUserInput'
+      responses:
+        '200':
+          description: Kết quả nhập tài khoản hàng loạt
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [createdCount, skippedCount, items]
+                properties:
+                  createdCount:
+                    type: integer
+                    example: 48
+                  skippedCount:
+                    type: integer
+                    example: 2
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /users/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/UserIdParam'
+    get:
+      tags: [Users]
+      summary: Chi tiết tài khoản
+      operationId: getUserById
+      x-activity: A6
+      x-roles: [ADMIN]
+      responses:
+        '200':
+          description: Thông tin chi tiết tài khoản
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags: [Users]
+      summary: Cập nhật tài khoản
+      operationId: updateUser
+      x-activity: A6
+      x-roles: [ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                studentCode:
+                  type: string
+                  nullable: true
+                role:
+                  $ref: '#/components/schemas/Role'
+                status:
+                  $ref: '#/components/schemas/UserStatus'
+      responses:
+        '200':
+          description: Đã cập nhật tài khoản
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  # ===================================================================
+  # A7 — COURSES, MEMBERS, MATERIALS, FILES (11)
+  # ===================================================================
+  /courses:
+    get:
+      tags: [Courses]
+      summary: 'Danh sách môn học (Admin: tất cả; giảng viên/sinh viên: môn mình tham gia)'
+      operationId: listCourses
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: semester
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Danh sách môn học có phân trang
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags: [Courses]
+      summary: Tạo môn học (người tạo là giảng viên được tự thêm làm thành viên)
+      operationId: createCourse
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, name, semester]
+              properties:
+                code:
+                  type: string
+                  example: CO3001
+                name:
+                  type: string
+                  example: Quản lý dự án phần mềm
+                semester:
+                  type: string
+                  example: HK261
+                description:
+                  type: string
+                  nullable: true
+      responses:
+        '201':
+          description: Đã tạo môn học
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /courses/{courseId}:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+    get:
+      tags: [Courses]
+      summary: Chi tiết môn học
+      operationId: getCourseById
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Chi tiết môn học
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags: [Courses]
+      summary: Sửa thông tin môn học
+      operationId: updateCourse
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                semester:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: Đã cập nhật môn học
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /courses/{courseId}/members:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+    get:
+      tags: [Courses]
+      summary: Thành viên môn học
+      operationId: listCourseMembers
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Danh sách thành viên của môn học
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CourseMember'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      tags: [Courses]
+      summary: Thêm thành viên bằng danh sách email (đã có tài khoản)
+      operationId: addCourseMembers
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [emails]
+              properties:
+                emails:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    format: email
+                memberRole:
+                  type: string
+                  enum: [LECTURER, STUDENT]
+                  default: STUDENT
+      responses:
+        '200':
+          description: Kết quả thêm thành viên vào môn học
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [addedCount, notFoundEmails, items]
+                properties:
+                  addedCount:
+                    type: integer
+                    example: 30
+                  notFoundEmails:
+                    type: array
+                    items:
+                      type: string
+                      format: email
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CourseMember'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{courseId}/materials:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+    get:
+      tags: [Materials]
+      summary: Tài liệu của môn học
+      operationId: listCourseMaterials
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Danh sách tài liệu học tập
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Material'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      tags: [Materials]
+      summary: Đăng tài liệu (tải tệp lên)
+      operationId: createCourseMaterial
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, file]
+              properties:
+                title:
+                  type: string
+                  example: Slide Chương 1 - Giới thiệu QLDA
+                description:
+                  type: string
+                chapter:
+                  type: string
+                  example: Tuần 1
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Đã đăng tài liệu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+
+  /materials/{materialId}:
+    parameters:
+      - $ref: '#/components/parameters/MaterialIdParam'
+    patch:
+      tags: [Materials]
+      summary: Sửa tiêu đề/mô tả/chương của tài liệu
+      operationId: updateMaterial
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+                chapter:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: Đã cập nhật thông tin tài liệu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Materials]
+      summary: Xóa tài liệu
+      operationId: deleteMaterial
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '204':
+          description: Đã xóa tài liệu
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /files/{fileId}/download:
+    parameters:
+      - $ref: '#/components/parameters/FileIdParam'
+    get:
+      tags: [Materials]
+      summary: Tải tệp
+      operationId: downloadFile
+      x-activity: A7
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Luồng dữ liệu nhị phân của tệp
+          headers:
+            Content-Disposition:
+              description: Tên tệp gốc khi tải về
+              schema:
+                type: string
+                example: attachment; filename="slide-tuan-1.pdf"
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ===================================================================
+  # A8a & A8b — ASSIGNMENTS & QUESTIONS (10)
+  # ===================================================================
+  /courses/{courseId}/assignments:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+    get:
+      tags: [Assignments]
+      summary: Bài tập của môn (sinh viên chỉ thấy bài đã đăng, kèm trạng thái nộp của mình)
+      operationId: listCourseAssignments
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Danh sách bài tập trong môn học
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AssignmentSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      tags: [Assignments]
+      summary: Tạo bài tập (bản nháp)
+      operationId: createAssignment
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, type, deadlineAt]
+              properties:
+                title:
+                  type: string
+                  example: Bài tập lớn Milestone 1
+                description:
+                  type: string
+                  nullable: true
+                type:
+                  $ref: '#/components/schemas/AssignmentType'
+                deadlineAt:
+                  type: string
+                  format: date-time
+                allowLate:
+                  type: boolean
+                  default: false
+                maxScore:
+                  type: number
+                  minimum: 1
+                  default: 10
+      responses:
+        '201':
+          description: Đã tạo bài tập ở trạng thái nháp (`publishedAt = null`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /assignments/{assignmentId}:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    get:
+      tags: [Assignments]
+      summary: Chi tiết bài tập và danh sách tệp đính kèm đề bài
+      operationId: getAssignmentById
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Chi tiết bài tập và danh sách tệp đính kèm đề bài
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags: [Assignments]
+      summary: Sửa bài tập (đổi hạn nộp/cho nộp trễ vẫn được; không đổi loại sau khi có bài nộp)
+      operationId: updateAssignment
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+                type:
+                  $ref: '#/components/schemas/AssignmentType'
+                deadlineAt:
+                  type: string
+                  format: date-time
+                allowLate:
+                  type: boolean
+                maxScore:
+                  type: number
+                  minimum: 1
+      responses:
+        '200':
+          description: Đã cập nhật bài tập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+    delete:
+      tags: [Assignments]
+      summary: Xóa bài tập (chỉ khi chưa có bài nộp)
+      operationId: deleteAssignment
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '204':
+          description: Đã xóa bài tập
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /assignments/{assignmentId}/publish:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    post:
+      tags: [Assignments]
+      summary: Đăng bài tập cho sinh viên (tạo thông báo ASSIGNMENT_PUBLISHED)
+      operationId: publishAssignment
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '200':
+          description: Đã đăng bài tập và tạo thông báo ASSIGNMENT_PUBLISHED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /assignments/{assignmentId}/attachments:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    post:
+      tags: [Assignments]
+      summary: Đính kèm tệp đề bài
+      operationId: addAssignmentAttachment
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Đã đính kèm tệp vào đề bài
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileMeta'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+
+  /assignments/{assignmentId}/attachments/{fileId}:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+      - $ref: '#/components/parameters/FileIdParam'
+    delete:
+      tags: [Assignments]
+      summary: Gỡ tệp đính kèm khỏi đề bài
+      operationId: removeAssignmentAttachment
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '204':
+          description: Đã gỡ tệp đính kèm khỏi đề bài
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /assignments/{assignmentId}/questions:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    get:
+      tags: [Assignments]
+      summary: Câu hỏi trắc nghiệm (giảng viên thấy đáp án đúng; sinh viên không thấy `isCorrect`)
+      operationId: getAssignmentQuestions
+      x-activity: A8b
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Bộ câu hỏi trắc nghiệm của bài tập
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuizQuestion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags: [Assignments]
+      summary: Thay toàn bộ bộ câu hỏi (chỉ khi bài tập là QUIZ và chưa có bài nộp)
+      operationId: replaceAssignmentQuestions
+      x-activity: A8b
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questions]
+              properties:
+                questions:
+                  type: array
+                  minItems: 1
+                  items:
+                    $ref: '#/components/schemas/QuizQuestionInput'
+      responses:
+        '200':
+          description: Đã cập nhật bộ câu hỏi trắc nghiệm
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuizQuestion'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  # ===================================================================
+  # A9a & A10 — SUBMISSIONS & GRADING (4)
+  # ===================================================================
+  /assignments/{assignmentId}/submissions:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    post:
+      tags: [Submissions]
+      summary: 'Nộp bài (FILE: multipart; QUIZ: JSON — chấm tự động và trả điểm ngay)'
+      operationId: createSubmission
+      x-activity: A9a
+      x-roles: [STUDENT]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                note:
+                  type: string
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    required: [questionId, selectedOptionIds]
+                    properties:
+                      questionId:
+                        type: integer
+                      selectedOptionIds:
+                        type: array
+                        items:
+                          type: integer
+      responses:
+        '201':
+          description: Đã ghi nhận lần nộp bài mới (kèm điểm nếu là bài QUIZ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+
+  /assignments/{assignmentId}/submissions/me:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    get:
+      tags: [Submissions]
+      summary: Các lần nộp của tôi cho bài tập này
+      operationId: listMySubmissions
+      x-activity: A9a
+      x-roles: [STUDENT]
+      responses:
+        '200':
+          description: Lịch sử các lần nộp của sinh viên hiện tại
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Submission'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /submissions/{submissionId}:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionIdParam'
+    get:
+      tags: [Submissions]
+      summary: Chi tiết bài nộp (giảng viên của môn hoặc chính sinh viên nộp)
+      operationId: getSubmissionById
+      x-activity: A10
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Chi tiết bài nộp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /submissions/{submissionId}/grade:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionIdParam'
+    put:
+      tags: [Submissions]
+      summary: Chấm điểm và gửi phản hồi
+      operationId: gradeSubmission
+      x-activity: A10
+      x-roles: [ADMIN, LECTURER]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score]
+              properties:
+                score:
+                  type: number
+                  minimum: 0
+                  example: 8.5
+                feedback:
+                  type: string
+                  nullable: true
+                  example: Bài làm tốt, trình bày rõ ràng.
+      responses:
+        '200':
+          description: Đã chấm điểm bài nộp và tạo thông báo SUBMISSION_GRADED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ===================================================================
+  # A12 — REPORTS (2)
+  # ===================================================================
+  /assignments/{assignmentId}/submission-status:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    get:
+      tags: [Reports]
+      summary: Danh sách đã nộp/chưa nộp của cả lớp (lần nộp mới nhất của từng sinh viên)
+      operationId: getAssignmentSubmissionStatus
+      x-activity: A12
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '200':
+          description: Thống kê tình trạng nộp bài của từng sinh viên trong môn
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assignmentId, totalStudents, submittedCount, lateCount, gradedCount, items]
+                properties:
+                  assignmentId:
+                    type: integer
+                  totalStudents:
+                    type: integer
+                  submittedCount:
+                    type: integer
+                  lateCount:
+                    type: integer
+                  gradedCount:
+                    type: integer
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StudentSubmissionStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{courseId}/gradebook:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+    get:
+      tags: [Reports]
+      summary: Bảng điểm tổng hợp theo lớp (sinh viên chỉ nhận dòng của chính mình)
+      operationId: getCourseGradebook
+      x-activity: A12
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Bảng điểm tổng hợp của môn học
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [courseId, assignments, rows]
+                properties:
+                  courseId:
+                    type: integer
+                  assignments:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, maxScore, deadlineAt]
+                      properties:
+                        id:
+                          type: integer
+                        title:
+                          type: string
+                        maxScore:
+                          type: number
+                        deadlineAt:
+                          type: string
+                          format: date-time
+                  rows:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GradebookRow'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ===================================================================
+  # A11 — NOTIFICATIONS (4)
+  # ===================================================================
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: Thông báo của tôi (mới nhất trước)
+      operationId: listNotifications
+      x-activity: A11
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Danh sách thông báo của người dùng hiện tại
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Notification'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /notifications/unread-count:
+    get:
+      tags: [Notifications]
+      summary: Số thông báo chưa đọc
+      operationId: getUnreadNotificationCount
+      x-activity: A11
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Số lượng thông báo chưa đọc
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [unreadCount]
+                properties:
+                  unreadCount:
+                    type: integer
+                    example: 3
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /notifications/{notificationId}/read:
+    parameters:
+      - $ref: '#/components/parameters/NotificationIdParam'
+    patch:
+      tags: [Notifications]
+      summary: Đánh dấu đã đọc
+      operationId: markNotificationRead
+      x-activity: A11
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Đã đánh dấu thông báo là đã đọc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Đánh dấu tất cả đã đọc
+      operationId: markAllNotificationsRead
+      x-activity: A11
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Số lượng thông báo được đánh dấu đã đọc
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updatedCount]
+                properties:
+                  updatedCount:
+                    type: integer
+                    example: 5
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+# =====================================================================
+# COMPONENTS
+# =====================================================================
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: lms_token
+      description: JWT lưu trong cookie httpOnly
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSizeParam:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    UserIdParam:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+    CourseIdParam:
+      name: courseId
+      in: path
+      required: true
+      schema:
+        type: integer
+    MaterialIdParam:
+      name: materialId
+      in: path
+      required: true
+      schema:
+        type: integer
+    FileIdParam:
+      name: fileId
+      in: path
+      required: true
+      schema:
+        type: integer
+    AssignmentIdParam:
+      name: assignmentId
+      in: path
+      required: true
+      schema:
+        type: integer
+    SubmissionIdParam:
+      name: submissionId
+      in: path
+      required: true
+      schema:
+        type: integer
+    NotificationIdParam:
+      name: notificationId
+      in: path
+      required: true
+      schema:
+        type: integer
+
+  schemas:
+    Role:
+      type: string
+      enum: [ADMIN, LECTURER, STUDENT]
+
+    UserStatus:
+      type: string
+      enum: [INVITED, ACTIVE, DISABLED]
+
+    AssignmentType:
+      type: string
+      enum: [FILE, QUIZ]
+
+    SubmissionStatus:
+      type: string
+      enum: [SUBMITTED, GRADED]
+
+    NotificationType:
+      type: string
+      enum: [ASSIGNMENT_PUBLISHED, SUBMISSION_GRADED]
+
+    User:
+      type: object
+      required: [id, email, fullName, role, status, createdAt]
+      properties:
+        id:
+          type: integer
+          example: 1
+        email:
+          type: string
+          format: email
+          example: sv001@hcmut.edu.vn
+        fullName:
+          type: string
+          example: Nguyễn Văn A
+        studentCode:
+          type: string
+          nullable: true
+          example: '2210001'
+        role:
+          $ref: '#/components/schemas/Role'
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateUserInput:
+      type: object
+      required: [email, fullName, role]
+      properties:
+        email:
+          type: string
+          format: email
+          example: sv001@hcmut.edu.vn
+        fullName:
+          type: string
+          example: Nguyễn Văn A
+        studentCode:
+          type: string
+          nullable: true
+          example: '2210001'
+        role:
+          $ref: '#/components/schemas/Role'
+
+    Course:
+      type: object
+      required: [id, code, name, semester, createdAt]
+      properties:
+        id:
+          type: integer
+          example: 10
+        code:
+          type: string
+          example: CO3001
+        name:
+          type: string
+          example: Quản lý dự án phần mềm
+        semester:
+          type: string
+          example: HK261
+        description:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    CourseMember:
+      type: object
+      required: [userId, email, fullName, memberRole, joinedAt]
+      properties:
+        userId:
+          type: integer
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        studentCode:
+          type: string
+          nullable: true
+        memberRole:
+          type: string
+          enum: [LECTURER, STUDENT]
+        joinedAt:
+          type: string
+          format: date-time
+
+    FileMeta:
+      type: object
+      required: [id, originalName, mimeType, sizeBytes, downloadUrl, createdAt]
+      properties:
+        id:
+          type: integer
+        originalName:
+          type: string
+          example: de-bai-m1.pdf
+        mimeType:
+          type: string
+          example: application/pdf
+        sizeBytes:
+          type: integer
+          example: 245120
+        downloadUrl:
+          type: string
+          example: /api/v1/files/12/download
+        createdAt:
+          type: string
+          format: date-time
+
+    Material:
+      type: object
+      required: [id, courseId, title, file, createdAt]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        chapter:
+          type: string
+          nullable: true
+        file:
+          $ref: '#/components/schemas/FileMeta'
+        createdAt:
+          type: string
+          format: date-time
+
+    AssignmentSummary:
+      type: object
+      required: [id, courseId, title, type, deadlineAt, allowLate, maxScore]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        type:
+          $ref: '#/components/schemas/AssignmentType'
+        deadlineAt:
+          type: string
+          format: date-time
+        allowLate:
+          type: boolean
+        maxScore:
+          type: number
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        mySubmissionStatus:
+          type: string
+          enum: [NOT_SUBMITTED, SUBMITTED, GRADED]
+          nullable: true
+
+    AssignmentDetail:
+      allOf:
+        - $ref: '#/components/schemas/AssignmentSummary'
+        - type: object
+          required: [attachments, createdAt]
+          properties:
+            description:
+              type: string
+              nullable: true
+            attachments:
+              type: array
+              items:
+                $ref: '#/components/schemas/FileMeta'
+            createdAt:
+              type: string
+              format: date-time
+
+    QuizOption:
+      type: object
+      required: [id, content, position]
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        position:
+          type: integer
+        isCorrect:
+          type: boolean
+          description: Chỉ trả về cho ADMIN và LECTURER; ẩn đối với STUDENT
+
+    QuizQuestion:
+      type: object
+      required: [id, content, points, position, options]
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        points:
+          type: number
+          example: 1
+        position:
+          type: integer
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizOption'
+
+    QuizQuestionInput:
+      type: object
+      required: [content, points, options]
+      properties:
+        content:
+          type: string
+        points:
+          type: number
+          minimum: 0.1
+        options:
+          type: array
+          minItems: 2
+          items:
+            type: object
+            required: [content, isCorrect]
+            properties:
+              content:
+                type: string
+              isCorrect:
+                type: boolean
+
+    Submission:
+      type: object
+      required: [id, assignmentId, studentId, attemptNo, status, isLate, submittedAt]
+      properties:
+        id:
+          type: integer
+        assignmentId:
+          type: integer
+        studentId:
+          type: integer
+        attemptNo:
+          type: integer
+          example: 1
+        status:
+          $ref: '#/components/schemas/SubmissionStatus'
+        isLate:
+          type: boolean
+        submittedAt:
+          type: string
+          format: date-time
+        file:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/FileMeta'
+        note:
+          type: string
+          nullable: true
+        score:
+          type: number
+          nullable: true
+          example: 8.5
+        feedback:
+          type: string
+          nullable: true
+        gradedBy:
+          type: integer
+          nullable: true
+        gradedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    StudentSubmissionStatus:
+      type: object
+      required: [studentId, fullName, email, hasSubmitted]
+      properties:
+        studentId:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        studentCode:
+          type: string
+          nullable: true
+        hasSubmitted:
+          type: boolean
+        latestSubmission:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Submission'
+
+    GradebookRow:
+      type: object
+      required: [studentId, fullName, email, grades]
+      properties:
+        studentId:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        studentCode:
+          type: string
+          nullable: true
+        grades:
+          type: array
+          items:
+            type: object
+            required: [assignmentId, status]
+            properties:
+              assignmentId:
+                type: integer
+              status:
+                type: string
+                enum: [NOT_SUBMITTED, SUBMITTED, GRADED]
+              score:
+                type: number
+                nullable: true
+              isLate:
+                type: boolean
+                nullable: true
+
+    Notification:
+      type: object
+      required: [id, type, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        title:
+          type: string
+        message:
+          type: string
+        courseId:
+          type: integer
+          nullable: true
+        assignmentId:
+          type: integer
+          nullable: true
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    PaginatedMeta:
+      type: object
+      required: [page, pageSize, total]
+      properties:
+        page:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 45
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Dữ liệu đầu vào không hợp lệ.
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+
+  responses:
+    ValidationError:
+      description: Dữ liệu sai định dạng (400 VALIDATION_ERROR / BAD_REQUEST)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Chưa đăng nhập, token sai/hết hạn, hoặc tài khoản không còn ACTIVE (401 UNAUTHORIZED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Đã đăng nhập nhưng không đủ quyền (403 FORBIDDEN)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Không tìm thấy hoặc không được phép biết tài nguyên tồn tại (404 NOT_FOUND)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Vi phạm quy tắc nghiệp vụ hoặc dữ liệu trùng (409 CONFLICT)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    PayloadTooLarge:
+      description: Tệp vượt dung lượng cho phép (413 PAYLOAD_TOO_LARGE)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequests:
+      description: Vượt giới hạn tần suất (429 TOO_MANY_REQUESTS)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailable:
+      description: Dịch vụ hoặc CSDL tạm thời không phản hồi (503 SERVICE_UNAVAILABLE)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
