@@ -3,51 +3,41 @@ import * as jwt from "jsonwebtoken";
 import { AppError } from "./error.middleware";
 import { AuthUser } from "./role.middleware";
 import { db } from "../models/db";
+import { authSecret } from "../models/otp";
 
-export const authenticate = async (
-  req: Request,
-  _res: Response,
-  next: NextFunction,
-) => {
+export async function authenticate(req: Request, _res: Response, next: NextFunction) {
+  const bearer = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+  const token = bearer || req.cookies?.lms_token;
+  if (!token) {
+    return next(new AppError(401, "UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục."));
+  }
+
+  let userId: number;
   try {
-    let token = req.cookies?.lms_token;
-
-    if (!token && req.headers.authorization?.startsWith("Bearer ")) {
-      token = req.headers.authorization.split(" ")[1];
+    const decoded = jwt.verify(token, authSecret("JWT_SECRET"));
+    if (typeof decoded === "string" || !Number.isSafeInteger(decoded.userId) || decoded.userId <= 0) {
+      throw new Error("Invalid token payload");
     }
-
-    if (!token) {
-      return next(
-        new AppError(
-          401,
-          "UNAUTHORIZED",
-          "Phiên đăng nhập đã hết hạn hoặc không tồn tại.",
-        ),
-      );
+    userId = decoded.userId;
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError ||
+        (error instanceof Error && error.message === "Invalid token payload")) {
+      return next(new AppError(401, "UNAUTHORIZED", "Mã xác thực không hợp lệ hoặc đã hết hạn."));
     }
+    return next(error);
+  }
 
-    const secret =
-      process.env.JWT_SECRET || "lms_super_secret_key_at_least_32_chars_2026";
-    const decoded = jwt.verify(token, secret) as { userId: number };
-
+  try {
     const { rows } = await db.query(
       'SELECT id, email, full_name AS "fullName", student_code AS "studentCode", role, status FROM users WHERE id = $1',
-      [decoded.userId],
+      [userId],
     );
-
-    if (rows.length === 0 || rows[0].status !== "ACTIVE") {
-      return next(
-        new AppError(
-          401,
-          "UNAUTHORIZED",
-          "Tài khoản không tồn tại hoặc đã bị vô hiệu hóa.",
-        ),
-      );
+    if (!rows.length || rows[0].status !== "ACTIVE") {
+      return next(new AppError(401, "UNAUTHORIZED", "Tài khoản không còn hoạt động."));
     }
-
-    req.user = rows[0] as AuthUser;
-    next();
+    req.user = { ...rows[0], id: Number(rows[0].id) } as AuthUser;
+    return next();
   } catch (error) {
-    return next(new AppError(401, "UNAUTHORIZED", "Mã xác thực không hợp lệ."));
+    return next(error);
   }
-};
+}

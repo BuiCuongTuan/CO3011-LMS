@@ -7,6 +7,7 @@ export interface AuthUser {
   id: number;
   email: string;
   fullName: string;
+  studentCode: string | null;
   role: Role;
   status: "INVITED" | "ACTIVE" | "DISABLED";
 }
