@@ -1,58 +1,75 @@
-import React, { useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { ProtectedRoute } from "./components/ProtectedRoute";
+import { useEffect } from "react";
+import { AppProvider, useApp, TITLES } from "./context/AppContext";
+import { ChartTipHost } from "./components/ui";
+import { Shell } from "./components/Shell";
+import Login from "./pages/Login";
+import StudentHome from "./pages/student/StudentHome";
+import StudentCourses from "./pages/student/StudentCourses";
+import StudentCourse from "./pages/student/StudentCourse";
+import StudentAssign from "./pages/student/StudentAssign";
+import StudentDetail from "./pages/student/StudentDetail";
+import Quiz from "./pages/student/Quiz";
+import StudentGrades from "./pages/student/StudentGrades";
+import Notifs from "./pages/Notifs";
+import LecturerHome from "./pages/lecturer/LecturerHome";
+import LecturerCourses from "./pages/lecturer/LecturerCourses";
+import LecturerCourse from "./pages/lecturer/LecturerCourse";
+import Grade from "./pages/lecturer/Grade";
+import Gradebook from "./pages/lecturer/Gradebook";
+import AdminHome from "./pages/admin/AdminHome";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminPerms from "./pages/admin/AdminPerms";
 
-// Import tạm các trang
-import { LoginPage } from "./pages/LoginPage";
-import { CourseListPage } from "./pages/CourseListPage";
-import { CourseDetailPage } from "./pages/CourseDetailPage";
-import { AdminUsersPage } from "./pages/AdminUsersPage";
-import { AssignmentDetailPage } from "./pages/AssignmentDetailPage";
-import { QuizAttemptPage } from "./pages/QuizAttemptPage";
-import { GradebookPage } from "./pages/GradebookPage";
-
-export const App: React.FC = () => {
-  // Mock state người dùng (Sẽ thay bằng hook useAuth thật)
-  const [currentUser] = useState<{
-    role: "ADMIN" | "LECTURER" | "STUDENT";
-  } | null>({
-    role: "LECTURER",
-  });
-
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-
-        {/* Các Route yêu cầu đăng nhập */}
-        <Route element={<ProtectedRoute user={currentUser} />}>
-          <Route path="/courses" element={<CourseListPage />} />
-          <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-          <Route
-            path="/assignments/:assignmentId"
-            element={<AssignmentDetailPage />}
-          />
-          <Route
-            path="/assignments/:assignmentId/quiz"
-            element={<QuizAttemptPage />}
-          />
-          <Route
-            path="/courses/:courseId/gradebook"
-            element={<GradebookPage />}
-          />
-        </Route>
-
-        {/* Route chỉ dành riêng cho Admin */}
-        <Route
-          element={
-            <ProtectedRoute user={currentUser} allowedRoles={["ADMIN"]} />
-          }
-        >
-          <Route path="/admin/users" element={<AdminUsersPage />} />
-        </Route>
-
-        <Route path="*" element={<Navigate to="/courses" replace />} />
-      </Routes>
-    </BrowserRouter>
-  );
+const VIEWS = {
+  "s-home": <StudentHome />,
+  "s-courses": <StudentCourses />,
+  "s-course": <StudentCourse />,
+  "s-assign": <StudentAssign />,
+  "s-detail": <StudentDetail />,
+  "s-quiz": <Quiz />,
+  "s-grades": <StudentGrades />,
+  "s-notifs": <Notifs />,
+  "l-home": <LecturerHome />,
+  "l-courses": <LecturerCourses />,
+  "l-course": <LecturerCourse />,
+  "l-grade": <Grade />,
+  "l-book": <Gradebook />,
+  "a-home": <AdminHome />,
+  "a-users": <AdminUsers />,
+  "a-perms": <AdminPerms />,
 };
+
+function Main() {
+  const { screen, view } = useApp();
+
+  useEffect(() => {
+    const t = TITLES[view];
+    document.title = screen === "app" && t ? t[0] + " · HCMUT Learn" : "HCMUT Learn — Hệ thống quản lý học tập";
+    window.scrollTo(0, 0);
+  }, [view, screen]);
+
+  if (screen === "login") {
+    return (
+      <>
+        <Login />
+        <ChartTipHost />
+        <div className="grain" />
+      </>
+    );
+  }
+  return (
+    <>
+      <Shell>{VIEWS[view] || VIEWS["s-home"]}</Shell>
+      <ChartTipHost />
+      <div className="grain" />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <AppProvider>
+      <Main />
+    </AppProvider>
+  );
+}
