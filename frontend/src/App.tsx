@@ -5,9 +5,11 @@ import { AppProvider, useApp, TITLES } from "./context/AppContext";
 import { ChartTipHost } from "./components/ui";
 import { Shell } from "./components/Shell";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { HOME_ROUTES, pathnameToView } from "./routes/navigation";
 
 import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
 import StudentHome from "./pages/student/StudentHome";
 import StudentCourses from "./pages/student/StudentCourses";
 import StudentCourse from "./pages/student/StudentCourse";
@@ -99,8 +101,8 @@ function Main() {
           </Route>
         </Route>
 
-        {/* Fallback to root */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Fallback 404 route */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <ChartTipHost />
       <div className="grain" />
@@ -110,10 +112,12 @@ function Main() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppProvider>
-        <Main />
-      </AppProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <AppProvider>
+          <Main />
+        </AppProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
