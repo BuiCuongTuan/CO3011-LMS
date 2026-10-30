@@ -64,6 +64,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setView(v);
   }, [location.pathname]);
 
+  // Lắng nghe sự kiện 401 Unauthorized từ axios apiClient để đăng xuất ngay lập tức
+  useEffect(() => {
+    const onUnauthorized = () => {
+      setIsAuthenticated(false);
+      setScreen("login");
+      navigate("/login");
+    };
+    window.addEventListener("lms:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("lms:unauthorized", onUnauthorized);
+  }, [navigate]);
+
   const [courses, setCourses] = useState(COURSES);
   const [myCourses, setMyCourses] = useState(["c1"]); // courses taught by the lecturer persona
   const [materials, setMaterials] = useState(MATERIALS);

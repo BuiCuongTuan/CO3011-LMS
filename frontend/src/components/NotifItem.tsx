@@ -13,12 +13,16 @@ export function NotifItem({ n, pad }: { n: Notification; pad?: string | number }
   const meta = c ? c.code + " — " + c.name : "Hệ thống";
   const onClick = () => {
     markNotifRead(n.id);
-    if (n.assign && n.view === "s-assign" && role === "student") {
-      go("s-detail", { assignId: n.assign });
+    if (n.assign) {
+      if (role === "student") {
+        go("s-detail", { assignId: n.assign });
+      } else if (role === "lecturer") {
+        go("l-grade", { gradeSel: n.assign });
+      }
       return;
     }
-    if (n.course && n.view === "s-courses") {
-      go("s-course", { courseId: n.course, tab: n.tab || "materials" });
+    if (n.course) {
+      go(role === "lecturer" ? "l-course" : "s-course", { courseId: n.course, tab: n.tab || "materials" });
       return;
     }
     if (n.view) go(n.view);

@@ -160,7 +160,7 @@ export default function StudentDetail() {
         >
           <Icon name="upload" size={34} />
           <b>Kéo thả file vào đây hoặc bấm để chọn file</b>
-          <span>PDF, DOCX, ZIP · tối đa 50 MB</span>
+          <span>PDF, DOCX, ZIP · tối đa 10 MB</span>
         </div>
         <input
           type="file"
