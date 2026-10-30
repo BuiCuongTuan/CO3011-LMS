@@ -1,5 +1,7 @@
 # CO3011 LMS
 
+Backend dùng NestJS (TypeScript) với Express adapter, PostgreSQL và các module `AuthModule`, `HealthModule`, `DatabaseModule`.
+
 ## A5: Đăng nhập email trường + OTP
 
 Hướng dẫn chi tiết luồng đăng nhập và ví dụ gọi API: [docs/A5-huong-dan-dang-nhap.md](docs/A5-huong-dan-dang-nhap.md).

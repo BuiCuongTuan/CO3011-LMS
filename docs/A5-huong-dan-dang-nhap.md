@@ -1,6 +1,6 @@
 # A5 — Hướng dẫn đăng nhập email trường + OTP
 
-Backend được viết bằng **TypeScript**, chạy trên **Node.js + Express**. Module đăng nhập dùng PostgreSQL để lưu tài khoản và OTP, `jsonwebtoken` để tạo JWT, `nodemailer` khi gửi mail qua SMTP. API có tiền tố `http://localhost:3000/api/v1` khi chạy cục bộ.
+Backend được viết bằng **TypeScript**, chạy trên **NestJS** với Express adapter. `AuthModule` dùng controller, service, guard và DTO/ValidationPipe; `DatabaseModule` cung cấp kết nối PostgreSQL qua dependency injection. JWT dùng `@nestjs/jwt`, email SMTP dùng `nodemailer`. API có tiền tố `http://localhost:3000/api/v1` khi chạy cục bộ.
 
 ## 1. Chuẩn bị backend
 
@@ -84,4 +84,4 @@ Invoke-RestMethod -Method Post -Uri "$api/logout" -WebSession $lmsSession
 
 OTP có 6 chữ số, hết hạn sau **5 phút**, chỉ dùng **một lần**, tối đa **5 lần nhập sai**. Mã mới hủy mã cũ. Mỗi email tối đa **5 yêu cầu OTP/giờ** theo mặc định; giới hạn này có thể đổi bằng `OTP_MAX_REQUESTS_PER_HOUR`. Giới hạn theo IP hiện được lưu trong bộ nhớ của từng tiến trình backend.
 
-Đặc tả đầy đủ của 4 endpoint nằm trong `docs/openapi.yaml`. Chạy `npm.cmd test` và `npm.cmd run build` trong `backend/` để kiểm tra mã. Bộ test hiện dùng DB giả lập; cần kiểm tra thêm với PostgreSQL thật khi có môi trường chạy.
+Đặc tả đầy đủ của 4 endpoint nằm trong `docs/openapi.yaml`. Chạy `npm.cmd test` và `npm.cmd run build` trong `backend/` để kiểm tra mã. Bộ test khởi tạo ứng dụng NestJS thật nhưng thay provider PostgreSQL bằng DB giả lập; cần kiểm tra thêm với PostgreSQL thật khi có môi trường chạy.
