@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useApp } from "../context/AppContext";
+import { useAuth } from "../context/AuthContext";
 import { HOME_ROUTES } from "../routes/navigation";
 import type { Role } from "../types";
 
@@ -8,7 +8,7 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
-  const { isAuthenticated, role } = useApp();
+  const { isAuthenticated, role } = useAuth();
   const location = useLocation();
 
   if (!isAuthenticated) {

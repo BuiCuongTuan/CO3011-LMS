@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AppProvider, useApp, TITLES } from "./context/AppContext";
 import { ChartTipHost } from "./components/ui";
 import { Shell } from "./components/Shell";
@@ -25,7 +26,8 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminPerms from "./pages/admin/AdminPerms";
 
 function Main() {
-  const { isAuthenticated, role, screen, view } = useApp();
+  const { isAuthenticated, role, screen } = useAuth();
+  const { view } = useApp();
   const location = useLocation();
 
   useEffect(() => {
@@ -108,8 +110,10 @@ function Main() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <Main />
-    </AppProvider>
+    <AuthProvider>
+      <AppProvider>
+        <Main />
+      </AppProvider>
+    </AuthProvider>
   );
 }

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { AppContextValue, ConfirmOptions, CourseTab, GoParams, Modal, NewNotification, Role, Screen, Toast, View } from "../types";
-import { COURSES, INITIAL_ASSIGNMENTS, INITIAL_NOTIFS, INITIAL_USERS, MATERIALS, PEOPLE } from "../data/mockData";
+import type { AppContextValue, ConfirmOptions, CourseTab, GoParams, Modal, NewNotification, Role, Toast, View } from "../types";
+import { COURSES, INITIAL_ASSIGNMENTS, INITIAL_NOTIFS, INITIAL_USERS, MATERIALS } from "../data/mockData";
 import { Icon } from "../components/Icon";
-import { HOME_ROUTES, pathnameToView, resolveViewPath } from "../routes/navigation";
+import { pathnameToView, resolveViewPath } from "../routes/navigation";
+import { useAuth } from "./AuthContext";
 
 const AppCtx = createContext<AppContextValue | null>(null);
 export const useApp = (): AppContextValue => {
@@ -37,21 +38,10 @@ export const HOME_VIEW: Record<Role, View> = { student: "s-home", lecturer: "l-h
 export function AppProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const auth = useAuth();
 
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return localStorage.getItem("lms_auth") === "true";
-  });
-  const [role, setRole] = useState<Role>(() => {
-    return (localStorage.getItem("lms_role") as Role) || "student";
-  });
-  const [lastRole, setLastRole] = useState<Role>(() => {
-    return (localStorage.getItem("lms_last_role") as Role) || "student";
-  });
-  const [screen, setScreen] = useState<Screen>(() => {
-    return localStorage.getItem("lms_auth") === "true" ? "app" : "login";
-  });
   const [view, setView] = useState<View>(() => {
-    return pathnameToView(window.location.pathname) || HOME_VIEW[role];
+    return pathnameToView(window.location.pathname) || HOME_VIEW[auth.role];
   });
   const [courseId, setCourseId] = useState<string | null>(null);
   const [assignId, setAssignId] = useState<string | null>(null);
@@ -63,17 +53,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const v = pathnameToView(location.pathname);
     setView(v);
   }, [location.pathname]);
-
-  // Lắng nghe sự kiện 401 Unauthorized từ axios apiClient để đăng xuất ngay lập tức
-  useEffect(() => {
-    const onUnauthorized = () => {
-      setIsAuthenticated(false);
-      setScreen("login");
-      navigate("/login");
-    };
-    window.addEventListener("lms:unauthorized", onUnauthorized);
-    return () => window.removeEventListener("lms:unauthorized", onUnauthorized);
-  }, [navigate]);
 
   const [courses, setCourses] = useState(COURSES);
   const [myCourses, setMyCourses] = useState(["c1"]); // courses taught by the lecturer persona
@@ -148,33 +127,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [navigate]
   );
 
-  const enterApp = useCallback(
-    (r: Role) => {
-      setIsAuthenticated(true);
-      setRole(r);
-      setLastRole(r);
-      setScreen("app");
-      setView(HOME_VIEW[r]);
-      localStorage.setItem("lms_auth", "true");
-      localStorage.setItem("lms_role", r);
-      localStorage.setItem("lms_last_role", r);
-      const from = (location.state as { from?: { pathname?: string } })?.from?.pathname;
-      if (from && from !== "/login") {
-        navigate(from);
-      } else {
-        navigate(HOME_ROUTES[r]);
-      }
-    },
-    [location.state, navigate]
-  );
-
-  const logout = useCallback(() => {
-    setIsAuthenticated(false);
-    setScreen("login");
-    localStorage.removeItem("lms_auth");
-    navigate("/login");
-  }, [navigate]);
-
   const pushNotif = useCallback((n: NewNotification) => {
     setNotifs((list) => [{ id: ++notifId.current, time: "Vừa xong", unread: true, ...n }, ...list]);
   }, []);
@@ -198,14 +150,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: AppContextValue = {
-    isAuthenticated,
-    screen, role, lastRole, view, courseId, assignId, courseTab, gradeSel, userFilter, setUserFilter,
+    isAuthenticated: auth.isAuthenticated,
+    role: auth.role,
+    lastRole: auth.lastRole,
+    screen: auth.screen,
+    enterApp: auth.enterApp,
+    logout: auth.logout,
+    people: auth.people,
+    view, courseId, assignId, courseTab, gradeSel, userFilter, setUserFilter,
     courses, assignments, notifs, users, materials, setMaterials, myCourses, setMyCourses,
     setCourses, setAssignments, setNotifs, setUsers,
-    go, enterApp, logout, toast, openModal, closeModal, openConfirm,
+    go, toast, openModal, closeModal, openConfirm,
     settingsOpen, setSettingsOpen,
     pushNotif, markNotifRead, markAllNotifsRead, updateAssignment, updateMine,
-    people: PEOPLE[role],
   };
 
   return (
