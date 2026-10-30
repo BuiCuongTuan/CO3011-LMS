@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Assignment, Submission } from "../../types";
 import { useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 import { Icon } from "../../components/Icon";
 import { MineChip, StatusChip, TypeChip } from "../../components/ui";
 import { useApp } from "../../context/AppContext";
@@ -43,8 +44,10 @@ function LateChip({ assign: a }: { assign: Assignment }) {
 
 export default function StudentDetail() {
   const app = useApp();
+  const { assignId: paramAssignId } = useParams<{ assignId: string }>();
   const { assignments, courses, assignId, go, toast, updateMine, updateAssignment, pushNotif } = app;
-  const a = assignments.find((x) => x.id === assignId) || assignments[0];
+  const activeAssignId = paramAssignId || assignId;
+  const a = assignments.find((x) => x.id === activeAssignId) || assignments[0];
   const c = courses.find((x) => x.id === a.course) || courses[0];
   const m = a.mine;
   const urg = remainingInfo(a);

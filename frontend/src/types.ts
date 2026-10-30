@@ -179,6 +179,7 @@ export interface GoParams {
 export type AssignmentPatch = Partial<Omit<Assignment, "mine">> & { mine?: Partial<MySubmission> };
 
 export interface AppContextValue {
+  isAuthenticated: boolean;
   screen: Screen;
   role: Role;
   lastRole: Role;

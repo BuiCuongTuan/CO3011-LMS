@@ -1,7 +1,11 @@
 import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider, useApp, TITLES } from "./context/AppContext";
 import { ChartTipHost } from "./components/ui";
 import { Shell } from "./components/Shell";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { HOME_ROUTES, pathnameToView } from "./routes/navigation";
+
 import Login from "./pages/Login";
 import StudentHome from "./pages/student/StudentHome";
 import StudentCourses from "./pages/student/StudentCourses";
@@ -20,46 +24,82 @@ import AdminHome from "./pages/admin/AdminHome";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminPerms from "./pages/admin/AdminPerms";
 
-const VIEWS = {
-  "s-home": <StudentHome />,
-  "s-courses": <StudentCourses />,
-  "s-course": <StudentCourse />,
-  "s-assign": <StudentAssign />,
-  "s-detail": <StudentDetail />,
-  "s-quiz": <Quiz />,
-  "s-grades": <StudentGrades />,
-  "s-notifs": <Notifs />,
-  "l-home": <LecturerHome />,
-  "l-courses": <LecturerCourses />,
-  "l-course": <LecturerCourse />,
-  "l-grade": <Grade />,
-  "l-book": <Gradebook />,
-  "a-home": <AdminHome />,
-  "a-users": <AdminUsers />,
-  "a-perms": <AdminPerms />,
-};
-
 function Main() {
-  const { screen, view } = useApp();
+  const { isAuthenticated, role, screen, view } = useApp();
+  const location = useLocation();
 
   useEffect(() => {
-    const t = TITLES[view];
-    document.title = screen === "app" && t ? t[0] + " · HCMUT Learn" : "HCMUT Learn — Hệ thống quản lý học tập";
+    const v = pathnameToView(location.pathname) || view;
+    const t = TITLES[v];
+    document.title = (isAuthenticated || screen === "app") && t ? t[0] + " · HCMUT Learn" : "HCMUT Learn — Hệ thống quản lý học tập";
     window.scrollTo(0, 0);
-  }, [view, screen]);
+  }, [location.pathname, isAuthenticated, screen, view]);
 
-  if (screen === "login") {
-    return (
-      <>
-        <Login />
-        <ChartTipHost />
-        <div className="grain" />
-      </>
-    );
-  }
   return (
     <>
-      <Shell>{VIEWS[view] || VIEWS["s-home"]}</Shell>
+      <Routes>
+        {/* Root redirect */}
+        <Route
+          path="/"
+          element={
+            isAuthenticated ? (
+              <Navigate to={HOME_ROUTES[role]} replace />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        {/* Login route */}
+        <Route
+          path="/login"
+          element={
+            isAuthenticated ? (
+              <Navigate to={HOME_ROUTES[role]} replace />
+            ) : (
+              <Login />
+            )
+          }
+        />
+
+        {/* Protected routes wrapped in Shell */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<Shell />}>
+            {/* Common Notification route */}
+            <Route path="/notifications" element={<Notifs />} />
+
+            {/* Student routes */}
+            <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
+              <Route path="/student" element={<StudentHome />} />
+              <Route path="/student/courses" element={<StudentCourses />} />
+              <Route path="/student/courses/:courseId" element={<StudentCourse />} />
+              <Route path="/student/assignments" element={<StudentAssign />} />
+              <Route path="/student/assignments/:assignId" element={<StudentDetail />} />
+              <Route path="/student/assignments/:assignId/quiz" element={<Quiz />} />
+              <Route path="/student/grades" element={<StudentGrades />} />
+            </Route>
+
+            {/* Lecturer routes */}
+            <Route element={<ProtectedRoute allowedRoles={["lecturer"]} />}>
+              <Route path="/lecturer" element={<LecturerHome />} />
+              <Route path="/lecturer/courses" element={<LecturerCourses />} />
+              <Route path="/lecturer/courses/:courseId" element={<LecturerCourse />} />
+              <Route path="/lecturer/grading" element={<Grade />} />
+              <Route path="/lecturer/gradebook" element={<Gradebook />} />
+            </Route>
+
+            {/* Admin routes */}
+            <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+              <Route path="/admin" element={<AdminHome />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/permissions" element={<AdminPerms />} />
+            </Route>
+          </Route>
+        </Route>
+
+        {/* Fallback to root */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
       <ChartTipHost />
       <div className="grain" />
     </>

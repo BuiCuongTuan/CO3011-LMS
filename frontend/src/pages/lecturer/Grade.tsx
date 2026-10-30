@@ -1,5 +1,6 @@
 import type { Submission } from "../../types";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Icon } from "../../components/Icon";
 import { Illo } from "../../components/art";
 import { Avatar, Dropdown, StatCard, StatusChip } from "../../components/ui";
@@ -10,9 +11,12 @@ const ME = "2211045";
 
 export default function Grade() {
   const app = useApp();
+  const [searchParams] = useSearchParams();
+  const paramAssignId = searchParams.get("assignId");
   const { assignments, myCourses, gradeSel, go, updateAssignment, pushNotif, toast } = app;
   const myAssigns = useMemo(() => assignments.filter((a) => myCourses.includes(a.course)), [assignments, myCourses]);
-  const selId = gradeSel && myAssigns.some((a) => a.id === gradeSel) ? gradeSel : myAssigns[0]?.id;
+  const activeGradeSel = paramAssignId || gradeSel;
+  const selId = activeGradeSel && myAssigns.some((a) => a.id === activeGradeSel) ? activeGradeSel : myAssigns[0]?.id;
   const a = myAssigns.find((x) => x.id === selId) || myAssigns[0];
   const [selSub, setSelSub] = useState<string | null>(null);
   const [score, setScore] = useState("");

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
 import type { Assignment, Course, CourseTab, Material } from "../../types";
 import { Icon } from "../../components/Icon";
 import { CourseBanner, CourseNav } from "../../components/course";
@@ -114,11 +115,16 @@ function Roster({ courseId: _courseId, assigns }: { courseId: string | null; ass
 
 export default function LecturerCourse() {
   const app = useApp();
+  const { courseId: paramCourseId } = useParams<{ courseId: string }>();
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab") as CourseTab | null;
   const { courses, assignments, materials, courseId, courseTab, go, setMaterials, openConfirm, toast } = app;
-  const c = courses.find((x) => x.id === courseId) || courses.find((x) => x.id === "c1") || courses[0];
+  const activeCourseId = paramCourseId || courseId;
+  const c = courses.find((x) => x.id === activeCourseId) || courses.find((x) => x.id === "c1") || courses[0];
   const mats = materials[c.id] || [];
   const assigns = assignments.filter((a) => a.course === c.id);
-  const tab = ["overview", "materials", "assigns", "roster"].includes(courseTab) ? courseTab : "overview";
+  const activeTabCandidate = tabParam || courseTab;
+  const tab = ["overview", "materials", "assigns", "roster"].includes(activeTabCandidate) ? activeTabCandidate : "overview";
   const preview = useMatPreview();
   const addMaterial = useAddMaterial();
   const createAssign = useCreateAssign();

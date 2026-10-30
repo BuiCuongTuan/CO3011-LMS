@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
-import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { AppContextValue, ConfirmOptions, CourseTab, GoParams, Modal, NewNotification, Role, Screen, Toast, View } from "../types";
 import { COURSES, INITIAL_ASSIGNMENTS, INITIAL_NOTIFS, INITIAL_USERS, MATERIALS, PEOPLE } from "../data/mockData";
 import { Icon } from "../components/Icon";
+import { HOME_ROUTES, pathnameToView, resolveViewPath } from "../routes/navigation";
 
 const AppCtx = createContext<AppContextValue | null>(null);
 export const useApp = (): AppContextValue => {
@@ -33,15 +35,34 @@ export const TITLES: Record<View, [string, string]> = {
 export const HOME_VIEW: Record<Role, View> = { student: "s-home", lecturer: "l-home", admin: "a-home" };
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [screen, setScreen] = useState<Screen>("login"); // login | app
-  const [role, setRole] = useState<Role>("student");
-  const [lastRole, setLastRole] = useState<Role>("student");
-  const [view, setView] = useState<View>("s-home");
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return localStorage.getItem("lms_auth") === "true";
+  });
+  const [role, setRole] = useState<Role>(() => {
+    return (localStorage.getItem("lms_role") as Role) || "student";
+  });
+  const [lastRole, setLastRole] = useState<Role>(() => {
+    return (localStorage.getItem("lms_last_role") as Role) || "student";
+  });
+  const [screen, setScreen] = useState<Screen>(() => {
+    return localStorage.getItem("lms_auth") === "true" ? "app" : "login";
+  });
+  const [view, setView] = useState<View>(() => {
+    return pathnameToView(window.location.pathname) || HOME_VIEW[role];
+  });
   const [courseId, setCourseId] = useState<string | null>(null);
   const [assignId, setAssignId] = useState<string | null>(null);
   const [courseTab, setCourseTab] = useState<CourseTab>("overview");
   const [gradeSel, setGradeSel] = useState<string | null>(null); // assignment id selected on grading page
   const [userFilter, setUserFilter] = useState("Tất cả"); // admin accounts filter (set by stat cards)
+
+  useEffect(() => {
+    const v = pathnameToView(location.pathname);
+    setView(v);
+  }, [location.pathname]);
 
   const [courses, setCourses] = useState(COURSES);
   const [myCourses, setMyCourses] = useState(["c1"]); // courses taught by the lecturer persona
@@ -102,25 +123,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [openModal, closeModal]
   );
 
-  const go = useCallback((v: View, param: GoParams = {}) => {
-    if (param.courseId !== undefined) setCourseId(param.courseId);
-    if (param.assignId !== undefined) setAssignId(param.assignId);
-    if (param.tab !== undefined) setCourseTab(param.tab);
-    if (param.gradeSel !== undefined) setGradeSel(param.gradeSel);
-    if (param.userFilter !== undefined) setUserFilter(param.userFilter);
-    setView(v);
-  }, []);
+  const go = useCallback(
+    (v: View, param: GoParams = {}) => {
+      if (param.courseId !== undefined) setCourseId(param.courseId);
+      if (param.assignId !== undefined) setAssignId(param.assignId);
+      if (param.tab !== undefined) setCourseTab(param.tab);
+      if (param.gradeSel !== undefined) setGradeSel(param.gradeSel);
+      if (param.userFilter !== undefined) setUserFilter(param.userFilter);
+      setView(v);
+      const targetPath = resolveViewPath(v, param);
+      navigate(targetPath);
+    },
+    [navigate]
+  );
 
-  const enterApp = useCallback((r: Role) => {
-    setRole(r);
-    setLastRole(r);
-    setScreen("app");
-    setView(HOME_VIEW[r]);
-  }, []);
+  const enterApp = useCallback(
+    (r: Role) => {
+      setIsAuthenticated(true);
+      setRole(r);
+      setLastRole(r);
+      setScreen("app");
+      setView(HOME_VIEW[r]);
+      localStorage.setItem("lms_auth", "true");
+      localStorage.setItem("lms_role", r);
+      localStorage.setItem("lms_last_role", r);
+      const from = (location.state as { from?: { pathname?: string } })?.from?.pathname;
+      if (from && from !== "/login") {
+        navigate(from);
+      } else {
+        navigate(HOME_ROUTES[r]);
+      }
+    },
+    [location.state, navigate]
+  );
 
   const logout = useCallback(() => {
+    setIsAuthenticated(false);
     setScreen("login");
-  }, []);
+    localStorage.removeItem("lms_auth");
+    navigate("/login");
+  }, [navigate]);
 
   const pushNotif = useCallback((n: NewNotification) => {
     setNotifs((list) => [{ id: ++notifId.current, time: "Vừa xong", unread: true, ...n }, ...list]);
@@ -145,6 +187,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: AppContextValue = {
+    isAuthenticated,
     screen, role, lastRole, view, courseId, assignId, courseTab, gradeSel, userFilter, setUserFilter,
     courses, assignments, notifs, users, materials, setMaterials, myCourses, setMyCourses,
     setCourses, setAssignments, setNotifs, setUsers,

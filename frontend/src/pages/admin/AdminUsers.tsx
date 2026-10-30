@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Icon } from "../../components/Icon";
 import { Avatar, Dropdown, MiniStat, StatusChip } from "../../components/ui";
 import { useApp } from "../../context/AppContext";
@@ -83,9 +84,18 @@ function UserModalBody({ user }: { user: AdminUser | null }) {
 
 export default function AdminUsers() {
   const app = useApp();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramFilter = searchParams.get("filter");
   const { users, setUsers, openModal, openConfirm, toast, userFilter, setUserFilter } = app;
-  const filter = userFilter;
-  const setFilter = (v: string) => setUserFilter(v);
+  const filter = paramFilter || userFilter;
+  const setFilter = (v: string) => {
+    setUserFilter(v);
+    if (v && v !== "Tất cả") {
+      setSearchParams({ filter: v });
+    } else {
+      setSearchParams({});
+    }
+  };
   const [status, setStatus] = useState("all");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);

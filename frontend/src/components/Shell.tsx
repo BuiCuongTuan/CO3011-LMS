@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { Icon, IconSolid } from "./Icon";
 import { Avatar } from "./ui";
 import { NotifItem } from "./NotifItem";
@@ -204,8 +205,9 @@ function Bell() {
   );
 }
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children }: { children?: ReactNode }) {
   const app = useApp();
+  const location = useLocation();
   const { role, view, go, people: p, logout, setSettingsOpen } = app;
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -215,7 +217,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     setAnimKey((k) => k + 1);
     window.scrollTo({ top: 0 });
-  }, [view]);
+  }, [location.pathname, view]);
 
   const navState = { assignments: app.assignments, notifs: app.notifs, myCourses: app.myCourses };
 
@@ -310,7 +312,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Bell />
         </header>
         <main className="content anim-in" id="content" key={animKey}>
-          {children}
+          {children || <Outlet />}
         </main>
       </div>
       <SettingsModal />

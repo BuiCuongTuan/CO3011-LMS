@@ -10,6 +10,7 @@ interface QuizSession {
 }
 
 import { useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 import { Icon } from "../../components/Icon";
 import { Illo, Trophy } from "../../components/art";
 import { useApp } from "../../context/AppContext";
@@ -45,8 +46,10 @@ function launchConfetti() {
 
 export default function Quiz() {
   const app = useApp();
+  const { assignId: paramAssignId } = useParams<{ assignId: string }>();
   const { assignments, assignId, go, openModal, closeModal, updateMine, updateAssignment, pushNotif, toast } = app;
-  const a = assignments.find((x) => x.id === assignId) || assignments.find((x) => x.type === "quiz");
+  const activeAssignId = paramAssignId || assignId;
+  const a = assignments.find((x) => x.id === activeAssignId) || assignments.find((x) => x.type === "quiz");
   const [session, setSession] = useState<QuizSession | null>(null);
   const finishRef = useRef<(() => void) | null>(null);
 
