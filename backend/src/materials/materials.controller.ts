@@ -1,0 +1,70 @@
+import {
+  Body, Controller, Delete, Get, Inject, Param, Patch, Post, Req, Res,
+  UploadedFile, UseGuards, UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Response } from 'express';
+import { randomUUID } from 'crypto';
+import { mkdirSync } from 'fs';
+import { diskStorage } from 'multer';
+import { extname, resolve } from 'path';
+import { AuthGuard } from '../auth/auth.guard';
+import { AuthenticatedRequest, AuthUser } from '../auth/auth.types';
+import { Roles, RolesGuard } from '../auth/roles.guard';
+import { CreateMaterialDto, UpdateMaterialDto } from './dto/material.dto';
+import { MaterialsService, UploadedFile as UploadedFileType } from './materials.service';
+
+export const UPLOAD_DIR = resolve(process.env.UPLOAD_DIR || 'uploads');
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
+
+const uploadInterceptor = FileInterceptor('file', {
+  limits: { fileSize: MAX_FILE_SIZE },
+  storage: diskStorage({
+    destination: (_req, _file, cb) => {
+      mkdirSync(UPLOAD_DIR, { recursive: true });
+      cb(null, UPLOAD_DIR);
+    },
+    filename: (_req, file, cb) => cb(null, `${randomUUID()}${extname(file.originalname)}`),
+  }),
+});
+
+@Controller()
+@UseGuards(AuthGuard, RolesGuard)
+export class MaterialsController {
+  constructor(@Inject(MaterialsService) private readonly materials: MaterialsService) {}
+
+  @Get('courses/:courseId/materials')
+  list(@Req() req: AuthenticatedRequest, @Param('courseId') courseId: string) {
+    return this.materials.list(req.user as AuthUser, courseId);
+  }
+
+  @Post('courses/:courseId/materials')
+  @Roles('ADMIN', 'LECTURER')
+  @UseInterceptors(uploadInterceptor)
+  create(
+    @Req() req: AuthenticatedRequest,
+    @Param('courseId') courseId: string,
+    @Body() dto: CreateMaterialDto,
+    @UploadedFile() file?: UploadedFileType,
+  ) {
+    return this.materials.create(req.user as AuthUser, courseId, dto.title, file);
+  }
+
+  @Patch('materials/:materialId')
+  @Roles('ADMIN', 'LECTURER')
+  update(@Req() req: AuthenticatedRequest, @Param('materialId') id: string, @Body() dto: UpdateMaterialDto) {
+    return this.materials.update(req.user as AuthUser, id, dto.title);
+  }
+
+  @Delete('materials/:materialId')
+  @Roles('ADMIN', 'LECTURER')
+  remove(@Req() req: AuthenticatedRequest, @Param('materialId') id: string) {
+    return this.materials.remove(req.user as AuthUser, id);
+  }
+
+  @Get('files/:fileId/download')
+  async download(@Req() req: AuthenticatedRequest, @Param('fileId') fileId: string, @Res() res: Response) {
+    const { path, name } = await this.materials.getDownload(req.user as AuthUser, fileId);
+    res.download(path, name);
+  }
+}

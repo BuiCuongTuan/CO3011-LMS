@@ -4,9 +4,11 @@ import { AuthModule } from './auth/auth.module';
 import { ApiExceptionFilter } from './common/api-exception.filter';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { CoursesModule } from './courses/courses.module';
+import { MaterialsModule } from './materials/materials.module';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, HealthModule],
+  imports: [DatabaseModule, AuthModule, HealthModule, CoursesModule, MaterialsModule],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
 })
 export class AppModule {}
