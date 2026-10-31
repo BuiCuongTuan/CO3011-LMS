@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hình 9.2. Luồng sản phẩm (PFD) của dự án LMS</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #ffffff;
+        display: flex;
+        justify-content: center;
+      }
+      svg {
+        width: 100%;
+        max-width: 1820px;
+        height: auto;
+        font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .section-title {
+        font-family: "Times New Roman", Times, serif;
+        font-size: 24px;
+        font-weight: 700;
+        fill: #1a365d;
+      }
+      .section-desc {
+        font-family: "Times New Roman", Times, serif;
+        font-size: 17px;
+        fill: #111827;
+      }
+      .caption {
+        font-family: "Times New Roman", Times, serif;
+        font-size: 18px;
+        font-style: italic;
+        fill: #111827;
+        text-anchor: middle;
+      }
+
+      /* 4 nhóm màu chuẩn theo đúng PBS & Hình 9.2 */
+      .p1-box {
+        fill: #ededed;
+        stroke: #8c8c8c;
+        stroke-width: 1.6;
+      } /* Xám: Quản lý dự án */
+      .p2-box {
+        fill: #dcebfa;
+        stroke: #4a86c5;
+        stroke-width: 1.6;
+      } /* Xanh dương: Thiết kế */
+      .p3-box {
+        fill: #dff2d8;
+        stroke: #5a9e4b;
+        stroke-width: 1.6;
+      } /* Xanh lá: Phần mềm */
+      .p4-box {
+        fill: #fce4d6;
+        stroke: #d97736;
+        stroke-width: 1.6;
+      } /* Cam: Kiểm thử & bàn giao */
+
+      .code {
+        font-size: 13px;
+        font-weight: 700;
+        fill: #111827;
+        text-anchor: middle;
+      }
+      .name {
+        font-size: 12.5px;
+        fill: #1f2937;
+        text-anchor: middle;
+      }
+
+      .wire {
+        fill: none;
+        stroke: #2d3748;
+        stroke-width: 1.6;
+      }
+      .wire-dash {
+        fill: none;
+        stroke: #4a5568;
+        stroke-width: 1.5;
+        stroke-dasharray: 6 4;
+      }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 1820 560" role="img" aria-labelledby="title desc">
+      <title id="title">Hình 9.2. Luồng sản phẩm (PFD) của dự án LMS</title>
+      <desc id="desc">
+        Luồng sản phẩm từ P1 (Quản lý dự án), P2 (Thiết kế trung gian), P3 (Phần
+        mềm theo module) đến P4 (Kiểm thử và bàn giao)
+      </desc>
+
+      <defs>
+        <marker
+          id="ah"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          markerUnits="userSpaceOnUse"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0 L10 5 L0 10 z" fill="#2D3748" />
+        </marker>
+        <marker
+          id="ah-dash"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          markerUnits="userSpaceOnUse"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0 L10 5 L0 10 z" fill="#4A5568" />
+        </marker>
+      </defs>
+
+      <!-- TIÊU ĐỀ & CHÚ THÍCH MÀU -->
+      <text class="section-title" x="30" y="36">9.4. Luồng sản phẩm (PFD)</text>
+      <text class="section-desc" x="30" y="64">
+        Mũi tên từ sản phẩm A đến sản phẩm B nghĩa là A phải có trước khi tạo B.
+        Nét đứt chỉ quan hệ tham chiếu (risk register là đầu vào của báo cáo
+        cuối). Màu:
+      </text>
+      <text class="section-desc" x="30" y="86">
+        xám — sản phẩm quản lý dự án; xanh dương — thiết kế; xanh lá — phần mềm;
+        cam — kiểm thử và bàn giao.
+      </text>
+
+      <!-- ==================== NHÓM P1 (ĐẦU DỰ ÁN) ==================== -->
+      <!-- P1.1 Client Interaction Log -->
+      <rect class="p1-box" x="30" y="175" width="120" height="52" rx="4" />
+      <text class="code" x="90" y="197">P1.1 CIL</text>
+      <text class="name" x="90" y="215">(Interaction Log)</text>
+
+      <!-- P1.2 Báo cáo khởi tạo -->
+      <rect class="p1-box" x="175" y="175" width="130" height="52" rx="4" />
+      <text class="code" x="240" y="197">P1.2 Báo cáo</text>
+      <text class="name" x="240" y="215">khởi tạo</text>
+
+      <!-- P1.3 Project Baseline V1.0 -->
+      <rect class="p1-box" x="330" y="175" width="130" height="52" rx="4" />
+      <text class="code" x="395" y="197">P1.3 Baseline</text>
+      <text class="name" x="395" y="215">V1.0</text>
+
+      <!-- P1.4 Risk register -->
+      <rect class="p1-box" x="625" y="118" width="135" height="46" rx="4" />
+      <text class="code" x="692" y="138">P1.4 Risk</text>
+      <text class="name" x="692" y="155">register</text>
+
+      <!-- P1.5 Weekly log, so sánh KH/TT -->
+      <rect class="p1-box" x="785" y="175" width="160" height="48" rx="4" />
+      <text class="code" x="865" y="196">P1.5 Weekly log,</text>
+      <text class="name" x="865" y="213">so sánh KH/TT</text>
+
+      <!-- ==================== NHÓM P2 (THIẾT KẾ TRUNG GIAN) ==================== -->
+      <!-- P2.1 Kiến trúc, công nghệ -->
+      <rect class="p2-box" x="455" y="292" width="135" height="54" rx="4" />
+      <text class="code" x="522" y="315">P2.1 Kiến trúc,</text>
+      <text class="name" x="522" y="333">công nghệ</text>
+
+      <!-- P2.2 Thiết kế CSDL -->
+      <rect class="p2-box" x="615" y="232" width="135" height="48" rx="4" />
+      <text class="code" x="682" y="253">P2.2 Thiết kế</text>
+      <text class="name" x="682" y="270">CSDL</text>
+
+      <!-- P2.3 Đặc tả API -->
+      <rect class="p2-box" x="615" y="295" width="135" height="48" rx="4" />
+      <text class="code" x="682" y="316">P2.3 Đặc tả</text>
+      <text class="name" x="682" y="333">API</text>
+
+      <!-- P2.4 Thiết kế giao diện -->
+      <rect class="p2-box" x="615" y="388" width="135" height="50" rx="4" />
+      <text class="code" x="682" y="410">P2.4 Thiết kế</text>
+      <text class="name" x="682" y="427">giao diện</text>
+
+      <!-- ==================== NHÓM P3 (PHẦN MỀM THEO MODULE) ==================== -->
+      <!-- P3.1 Xác thực OTP -->
+      <rect class="p3-box" x="780" y="258" width="135" height="50" rx="4" />
+      <text class="code" x="847" y="280">P3.1 Xác thực</text>
+      <text class="name" x="847" y="297">OTP</text>
+
+      <!-- P3.2 Quản lý tài khoản -->
+      <rect class="p3-box" x="945" y="245" width="140" height="50" rx="4" />
+      <text class="code" x="1015" y="267">P3.2 Quản lý</text>
+      <text class="name" x="1015" y="284">tài khoản</text>
+
+      <!-- P3.3 Môn học và tài liệu -->
+      <rect class="p3-box" x="780" y="388" width="135" height="50" rx="4" />
+      <text class="code" x="847" y="410">P3.3 Môn học</text>
+      <text class="name" x="847" y="427">và tài liệu</text>
+
+      <!-- P3.4 Bài tập nộp file -->
+      <rect class="p3-box" x="945" y="388" width="140" height="50" rx="4" />
+      <text class="code" x="1015" y="410">P3.4 Bài tập</text>
+      <text class="name" x="1015" y="427">nộp file</text>
+
+      <!-- P3.5 Nộp bài -->
+      <rect class="p3-box" x="1115" y="340" width="130" height="50" rx="4" />
+      <text class="code" x="1180" y="362">P3.5 Nộp bài</text>
+      <text class="name" x="1180" y="379">(File &amp; Quiz)</text>
+
+      <!-- P3.7 Trắc nghiệm -->
+      <rect class="p3-box" x="1115" y="412" width="130" height="50" rx="4" />
+      <text class="code" x="1180" y="434">P3.7 Trắc nghiệm</text>
+      <text class="name" x="1180" y="451">(Chấm tự động)</text>
+
+      <!-- P3.6 Chấm điểm, phản hồi -->
+      <rect class="p3-box" x="1275" y="285" width="145" height="50" rx="4" />
+      <text class="code" x="1347" y="307">P3.6 Chấm điểm,</text>
+      <text class="name" x="1347" y="324">phản hồi</text>
+
+      <!-- P3.8 Thông báo in-app -->
+      <rect class="p3-box" x="1275" y="352" width="145" height="50" rx="4" />
+      <text class="code" x="1347" y="374">P3.8 Thông báo</text>
+      <text class="name" x="1347" y="391">in-app</text>
+
+      <!-- P3.9 Thống kê, bảng điểm -->
+      <rect class="p3-box" x="1275" y="420" width="145" height="50" rx="4" />
+      <text class="code" x="1347" y="442">P3.9 Thống kê,</text>
+      <text class="name" x="1347" y="459">bảng điểm</text>
+
+      <!-- ==================== NHÓM P4 (KIỂM THỬ & BÀN GIAO) & P1.6 ==================== -->
+      <!-- P4.1 Hệ thống tích hợp, báo cáo kiểm thử -->
+      <rect class="p4-box" x="1455" y="330" width="150" height="58" rx="4" />
+      <text class="code" x="1530" y="351">P4.1 Hệ thống</text>
+      <text class="name" x="1530" y="367">tích hợp, báo cáo</text>
+      <text class="name" x="1530" y="382">kiểm thử</text>
+
+      <!-- P4.2 Báo cáo UAT -->
+      <rect class="p4-box" x="1630" y="334" width="125" height="50" rx="4" />
+      <text class="code" x="1692" y="356">P4.2 Báo cáo</text>
+      <text class="name" x="1692" y="373">UAT</text>
+
+      <!-- P4.3 Bản phát hành, demo -->
+      <rect class="p4-box" x="1630" y="242" width="125" height="52" rx="4" />
+      <text class="code" x="1692" y="264">P4.3 Bản phát</text>
+      <text class="name" x="1692" y="281">hành, demo</text>
+
+      <!-- P1.6 Báo cáo cuối, bài học -->
+      <rect class="p1-box" x="1630" y="150" width="155" height="54" rx="4" />
+      <text class="code" x="1707" y="173">P1.6 Báo cáo cuối,</text>
+      <text class="name" x="1707" y="191">bài học kinh nghiệm</text>
+
+      <!-- ==================== HỆ THỐNG MŨI TÊN KẾT NỐI ==================== -->
+      <!-- P1.1 -> P1.2 -> P1.3 -->
+      <line
+        class="wire"
+        x1="150"
+        y1="201"
+        x2="175"
+        y2="201"
+        marker-end="url(#ah)"
+      />
+      <line
+        class="wire"
+        x1="305"
+        y1="201"
+        x2="330"
+        y2="201"
+        marker-end="url(#ah)"
+      />
+
+      <!-- P1.3 -> P1.4, P1.5, P2.1 -->
+      <path class="wire" d="M460 188 H495 V141 H625" marker-end="url(#ah)" />
+      <line
+        class="wire"
+        x1="460"
+        y1="201"
+        x2="785"
+        y2="201"
+        marker-end="url(#ah)"
+      />
+      <path class="wire" d="M435 227 V319 H455" marker-end="url(#ah)" />
+
+      <!-- P1.4 -> P1.5 (nét đứt tham chiếu) & P1.4 -> P1.6 (nét đứt tham chiếu) -->
+      <path
+        class="wire-dash"
+        d="M760 141 H865 V175"
+        marker-end="url(#ah-dash)"
+      />
+      <path
+        class="wire-dash"
+        d="M760 132 H1707 V150"
+        marker-end="url(#ah-dash)"
+      />
+
+      <!-- P1.5 -> P1.6 -->
+      <path class="wire" d="M945 199 H1630" marker-end="url(#ah)" />
+
+      <!-- P2.1 -> P2.2, P2.3, P2.4 -->
+      <path class="wire" d="M590 305 H602 V256 H615" marker-end="url(#ah)" />
+      <line
+        class="wire"
+        x1="590"
+        y1="319"
+        x2="615"
+        y2="319"
+        marker-end="url(#ah)"
+      />
+      <path class="wire" d="M590 333 H602 V413 H615" marker-end="url(#ah)" />
+
+      <!-- P2.2 -> P2.3 -->
+      <line
+        class="wire"
+        x1="682"
+        y1="280"
+        x2="682"
+        y2="295"
+        marker-end="url(#ah)"
+      />
+
+      <!-- P2.2, P2.3 -> P3.1 -->
+      <path class="wire" d="M750 256 H765 V275 H780" marker-end="url(#ah)" />
+      <path class="wire" d="M750 315 H765 V290 H780" marker-end="url(#ah)" />
+
+      <!-- P2.3 -> P2.4 -->
+      <line
+        class="wire"
+        x1="682"
+        y1="343"
+        x2="682"
+        y2="388"
+        marker-end="url(#ah)"
+      />
+
+      <!-- P3.1 -> P3.2 & P3.1 -> P3.3 -->
+      <line
+        class="wire"
+        x1="915"
+        y1="272"
+        x2="945"
+        y2="272"
+        marker-end="url(#ah)"
+      />
+      <path class="wire" d="M847 308 V388" marker-end="url(#ah)" />
+
+      <!-- P2.4 -> P3.3 -->
+      <line
+        class="wire"
+        x1="750"
+        y1="413"
+        x2="780"
+        y2="413"
+        marker-end="url(#ah)"
+      />
+
+      <!-- P3.3 -> P3.4 -->
+      <line
+        class="wire"
+        x1="915"
+        y1="413"
+        x2="945"
+        y2="413"
+        marker-end="url(#ah)"
+      />
+
+      <!-- P3.4 -> P3.5, P3.7, P3.8 -->
+      <path class="wire" d="M1085 402 H1100 V365 H1115" marker-end="url(#ah)" />
+      <path class="wire" d="M1085 422 H1100 V437 H1115" marker-end="url(#ah)" />
+      <path class="wire" d="M1085 412 H1255 V377 H1275" marker-end="url(#ah)" />
+
+      <!-- P3.7 -> P3.5 (hoặc song hành cùng nộp bài/chấm tự động) -->
+      <line
+        class="wire"
+        x1="1180"
+        y1="412"
+        x2="1180"
+        y2="390"
+        marker-end="url(#ah)"
+      />
+
+      <!-- P3.5 -> P3.6, P3.9 -->
+      <path class="wire" d="M1245 355 H1260 V310 H1275" marker-end="url(#ah)" />
+      <path class="wire" d="M1245 375 H1260 V440 H1275" marker-end="url(#ah)" />
+
+      <!-- P3.7 -> P3.9 -->
+      <line
+        class="wire"
+        x1="1245"
+        y1="448"
+        x2="1275"
+        y2="448"
+        marker-end="url(#ah)"
+      />
+
+      <!-- P3.6 -> P3.8 & P3.6 -> P3.9 -->
+      <line
+        class="wire"
+        x1="1347"
+        y1="335"
+        x2="1347"
+        y2="352"
+        marker-end="url(#ah)"
+      />
+      <path class="wire" d="M1420 318 H1432 V432 H1420" marker-end="url(#ah)" />
+
+      <!-- Gom tất cả các nhánh phần mềm P3.2, P3.6, P3.8, P3.9 vào P4.1 -->
+      <path class="wire" d="M1085 270 H1440 V345 H1455" marker-end="url(#ah)" />
+      <path class="wire" d="M1420 305 H1440 V352 H1455" marker-end="url(#ah)" />
+      <path class="wire" d="M1420 377 H1440 V360 H1455" marker-end="url(#ah)" />
+      <path class="wire" d="M1420 445 H1440 V370 H1455" marker-end="url(#ah)" />
+
+      <!-- P4.1 -> P4.2 -> P4.3 -> P1.6 -->
+      <line
+        class="wire"
+        x1="1605"
+        y1="359"
+        x2="1630"
+        y2="359"
+        marker-end="url(#ah)"
+      />
+      <line
+        class="wire"
+        x1="1692"
+        y1="334"
+        x2="1692"
+        y2="294"
+        marker-end="url(#ah)"
+      />
+      <line
+        class="wire"
+        x1="1692"
+        y1="242"
+        x2="1692"
+        y2="204"
+        marker-end="url(#ah)"
+      />
+
+      <!-- CHÚ THÍCH HÌNH -->
+      <text class="caption" x="910" y="520">
+        Hình 9.2. Luồng sản phẩm (PFD) của dự án LMS
+      </text>
+    </svg>
+  </body>
+</html>
