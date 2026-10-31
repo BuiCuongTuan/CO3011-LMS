@@ -1,10 +1,22 @@
-import { app } from "./app";
+import 'reflect-metadata';
+import 'dotenv/config';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { configureApp } from './configure-app';
+import { authSecret } from './auth/otp.util';
 
-const PORT = process.env.PORT || 3000;
+async function bootstrap(): Promise<void> {
+  authSecret('OTP_SECRET');
+  authSecret('JWT_SECRET');
+  if (process.env.NODE_ENV === 'production' && (!process.env.MAIL_DRIVER || process.env.MAIL_DRIVER === 'console')) {
+    throw new Error('Configure MAIL_DRIVER=smtp or http in production');
+  }
 
-app.listen(PORT, () => {
-  console.log(`[LMS Server] Đang chạy tại: http://localhost:${PORT}`);
-  console.log(
-    `[LMS Healthcheck] Kiểm tra tại: http://localhost:${PORT}/api/v1/health`,
-  );
-});
+  const app = await NestFactory.create(AppModule);
+  configureApp(app);
+  const port = Number(process.env.PORT || 3000);
+  await app.listen(port);
+  console.log(`[LMS] http://localhost:${port}/api/v1/health`);
+}
+
+void bootstrap();

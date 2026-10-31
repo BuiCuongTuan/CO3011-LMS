@@ -36,6 +36,8 @@ CREATE TABLE otp_codes (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE INDEX IF NOT EXISTS otp_codes_email_created_idx ON otp_codes (email, created_at DESC);
+
 -- 3. COURSES & MEMBERS
 CREATE TABLE courses (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

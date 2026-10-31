@@ -18,7 +18,7 @@
 - [x] **Tài liệu hóa quyết định kiến trúc (ADR):** Xác lập rõ bối cảnh, các phương án thay thế, lý do lựa chọn **React + NestJS + PostgreSQL + Prisma**, các đánh đổi (_trade-offs_) và biện pháp kiểm soát rủi ro kỹ thuật (`R-01` đến `R-05`).
 - [x] **Khởi tạo cấu trúc kho mã nguồn (Monorepo):** Chuẩn hóa cây thư mục gồm `backend/`, `frontend/`, `database/`, `docs/`, `tests/`, `.github/workflows/` kèm mẫu Issue và Pull Request có trường ghi nhận _Actual Effort_.
 - [x] **Tự động hóa môi trường Cơ sở dữ liệu:** Thiết lập `docker-compose.yml` khởi chạy PostgreSQL 16 cục bộ bằng một lệnh duy nhất; hoàn thiện lược đồ 13 bảng chuẩn 3NF, 2 Views thống kê (`schema.sql` / `schema.prisma`) và kịch bản nạp dữ liệu mẫu (`seed.sql`).
-- [x] **Khung thực thi Backend (NestJS):** Cấu hình sẵn tiền tố `/api/v1`, cơ chế kiểm tra biến môi trường (`.env`), xác thực JWT (`Guard`), kiểm tra dữ liệu đầu vào (`Validation Pipe`), chuẩn hóa đầu ra (`Interceptor`), bắt lỗi tập trung (`Exception Filter`) và endpoint kiểm tra sức khỏe hệ thống (`GET /api/v1/health`).
+- [x] **Khung thực thi Backend (NestJS):** Cấu hình tiền tố `/api/v1`, kiểm tra biến môi trường (`.env`), xác thực JWT (`Guard`), kiểm tra dữ liệu đầu vào (`ValidationPipe`), bắt lỗi tập trung (`Exception Filter`) và endpoint kiểm tra sức khỏe hệ thống (`GET /api/v1/health`).
 - [x] **Khung thực thi Frontend (React + Vite + TypeScript):** Thiết lập cấu hình gọi API tập trung (`apiClient` kèm `withCredentials: true`), bộ định tuyến phân quyền theo 3 vai trò (`ProtectedRoute`) và khung giao diện responsive.
 - [x] **Kiểm soát chất lượng tự động (CI Pipeline):** Cấu hình ESLint, Prettier, bộ kiểm thử tự động (10 kịch bản kiểm thử ràng buộc CSDL & Integration Test) tích hợp trên GitHub Actions cho nhánh `dev` và `main`.
 
@@ -202,11 +202,12 @@ Kho mã nguồn `CO3011-LMS` được thiết kế tách biệt rõ từng tệp
 CO3011-LMS/
 ├── backend/
 │   └── src/
-│       ├── main.ts & app.ts                    # Khởi tạo ứng dụng, gắn tiền tố /api/v1 & middleware
-│       ├── controllers/                        # Tầng điều hướng HTTP (9 controllers tương ứng 9 tags OpenAPI)
-│       ├── middleware/                         # Guard (auth, role), Validation Pipe, Upload, Rate-limit, Error Filter
-│       ├── models/                             # Tầng truy vấn CSDL (13 bảng, 2 Views) & Dịch vụ Mail/Storage
-│       └── routes/                             # Định nghĩa 41 endpoints theo chuẩn RESTful
+│       ├── main.ts, app.module.ts              # Bootstrap NestJS và đăng ký các module
+│       ├── configure-app.ts                    # Tiền tố /api/v1, CORS, cookie và ValidationPipe
+│       ├── auth/                             # AuthModule: controller, service, guard, DTO, OTP và mail
+│       ├── database/                         # DatabaseModule: provider PostgreSQL
+│       ├── health/                           # HealthModule: GET /api/v1/health
+│       └── common/                           # Exception filter và dạng lỗi API thống nhất
 ├── database/
 │   ├── schema.sql & schema.prisma              # Định nghĩa 13 bảng chuẩn 3NF, ENUM, FK ghép, Indexes, 2 Views
 │   └── seed.sql                                # Bộ dữ liệu mẫu (1 Admin, 2 Giảng viên, 6 Sinh viên, Môn học, Bài tập)
