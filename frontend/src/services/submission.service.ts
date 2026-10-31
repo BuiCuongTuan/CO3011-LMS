@@ -1,0 +1,49 @@
+import { apiClient } from "./apiClient";
+import type { GradeSubmissionPayload, SubmissionItem } from "./types";
+
+export const submissionService = {
+  /**
+   * [A9a] Sinh viên nộp bài tập dạng Tệp (FILE)
+   * POST /api/v1/assignments/:assignmentId/submissions
+   */
+  submitFile(assignmentId: string, file: File): Promise<SubmissionItem> {
+    const formData = new FormData();
+    formData.append("file", file);
+    return apiClient.post(`/assignments/${assignmentId}/submissions`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  /**
+   * [A9b] Sinh viên nộp bài trắc nghiệm (QUIZ) & nhận điểm chấm tự động
+   * POST /api/v1/assignments/:assignmentId/submissions
+   */
+  submitQuiz(assignmentId: string, answers: Record<string, string>): Promise<SubmissionItem> {
+    return apiClient.post(`/assignments/${assignmentId}/submissions`, { answers });
+  },
+
+  /**
+   * [A9a] Lấy thông tin bài nộp gần nhất của sinh viên đang đăng nhập
+   * GET /api/v1/assignments/:assignmentId/submissions/me
+   */
+  getMySubmission(assignmentId: string): Promise<SubmissionItem | null> {
+    return apiClient.get(`/assignments/${assignmentId}/submissions/me`);
+  },
+
+  /**
+   * [A10] Xem chi tiết một bài nộp cụ thể (Giảng viên)
+   * GET /api/v1/submissions/:submissionId
+   */
+  getSubmissionById(submissionId: string): Promise<SubmissionItem> {
+    return apiClient.get(`/submissions/${submissionId}`);
+  },
+
+  /**
+   * [A10] Giảng viên chấm điểm và nhập nhận xét cho bài nộp (kích hoạt thông báo in-app)
+   * PUT /api/v1/submissions/:submissionId/grade
+   */
+  gradeSubmission(submissionId: string, payload: GradeSubmissionPayload): Promise<SubmissionItem> {
+    return apiClient.put(`/submissions/${submissionId}/grade`, payload);
+  },
+};
+

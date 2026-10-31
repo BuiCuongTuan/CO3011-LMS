@@ -1,22 +1,24 @@
-import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { HOME_ROUTES } from "../routes/navigation";
+import type { Role } from "../types";
 
 interface ProtectedRouteProps {
-  user: { role: "ADMIN" | "LECTURER" | "STUDENT" } | null;
-  allowedRoles?: Array<"ADMIN" | "LECTURER" | "STUDENT">;
+  allowedRoles?: Role[];
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
-  user,
-  allowedRoles,
-}) => {
-  if (!user) {
-    return <Navigate to="/login" replace />;
+export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
+  const { isAuthenticated, role } = useAuth();
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/unauthorized" replace />;
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    return <Navigate to={HOME_ROUTES[role]} replace />;
   }
 
   return <Outlet />;
-};
+}
+
