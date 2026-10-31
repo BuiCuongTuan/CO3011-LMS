@@ -4,6 +4,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { Person, Role, Screen } from "../types";
 import { PEOPLE } from "../data/mockData";
 import { HOME_ROUTES } from "../routes/navigation";
+import { authService } from "../services/auth.service";
+import type { UserRole } from "../services/types";
+
+export const toRole = (r: UserRole): Role => r.toLowerCase() as Role;
 
 export interface AuthContextValue {
   isAuthenticated: boolean;
@@ -40,9 +44,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return localStorage.getItem("lms_auth") === "true" ? "app" : "login";
   });
 
+  // Khôi phục phiên: xác nhận cookie còn hiệu lực và đồng bộ vai trò từ backend
+  useEffect(() => {
+    if (localStorage.getItem("lms_auth") !== "true") return;
+    authService
+      .getMe()
+      .then(({ user }) => {
+        const r = toRole(user.role);
+        setRole(r);
+        localStorage.setItem("lms_role", r);
+      })
+      .catch(() => undefined); // 401 đã được interceptor xử lý qua sự kiện lms:unauthorized
+  }, []);
+
   // Lắng nghe sự kiện 401 Unauthorized từ axios apiClient để tự động đăng xuất
   useEffect(() => {
     const onUnauthorized = () => {
+      localStorage.removeItem("lms_role");
       setIsAuthenticated(false);
       setScreen("login");
       navigate("/login");
@@ -71,9 +89,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    // Hủy cookie phía server; dù lỗi vẫn đăng xuất phía client
+    authService.logout().catch(() => undefined);
     setIsAuthenticated(false);
     setScreen("login");
     localStorage.removeItem("lms_auth");
+    localStorage.removeItem("lms_role");
     navigate("/login");
   }, [navigate]);
 
