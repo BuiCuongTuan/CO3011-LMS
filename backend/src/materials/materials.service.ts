@@ -14,7 +14,7 @@ export interface UploadedFile {
 }
 
 const MATERIAL_SELECT = `
-  SELECT m.id::text, m.course_id::text AS "courseId", m.title, m.created_at AS "createdAt",
+  SELECT m.id::text, m.course_id::text AS "courseId", m.title, m.chapter, m.created_at AS "createdAt",
     f.id::text AS "fileId", f.original_name, f.mime_type, f.size_bytes, f.created_at AS file_created
   FROM materials m JOIN files f ON f.id = m.file_id`;
 
@@ -31,6 +31,7 @@ function toItem(r: any) {
     id: r.id,
     courseId: r.courseId,
     title: r.title,
+    chapter: r.chapter,
     kind: kindOf(r.original_name, r.mime_type),
     fileId: r.fileId,
     file: {
@@ -57,7 +58,7 @@ export class MaterialsService {
     return rows.map(toItem);
   }
 
-  async create(user: AuthUser, courseId: string, title: string, file?: UploadedFile) {
+  async create(user: AuthUser, courseId: string, title: string, chapter: string | undefined, file?: UploadedFile) {
     try {
       await this.courses.assertCanManage(user, courseId);
       if (!file) throw new ApiError(400, 'VALIDATION_ERROR', 'Vui lòng đính kèm file tài liệu.');
@@ -73,8 +74,8 @@ export class MaterialsService {
           [Buffer.from(file.originalname, 'latin1').toString('utf8'), file.path, file.mimetype, file.size, user.id],
         );
         const m = await client.query(
-          'INSERT INTO materials (course_id, file_id, title) VALUES ($1, $2, $3) RETURNING id::text',
-          [courseId, f.rows[0].id, title],
+          'INSERT INTO materials (course_id, file_id, title, chapter) VALUES ($1, $2, $3, $4) RETURNING id::text',
+          [courseId, f.rows[0].id, title, chapter?.trim() || null],
         );
         await client.query('COMMIT');
         return this.getOne(m.rows[0].id);
@@ -90,10 +91,14 @@ export class MaterialsService {
     }
   }
 
-  async update(user: AuthUser, materialId: string, title?: string) {
+  async update(user: AuthUser, materialId: string, dto: { title?: string; chapter?: string }) {
     const current = await this.getOne(materialId);
     await this.courses.assertCanManage(user, current.courseId);
-    if (title) await this.db.query('UPDATE materials SET title = $2 WHERE id = $1', [materialId, title]);
+    await this.db.query(
+      `UPDATE materials SET title = COALESCE($2, title),
+         chapter = CASE WHEN $3::boolean THEN NULLIF(TRIM($4), '') ELSE chapter END WHERE id = $1`,
+      [materialId, dto.title ?? null, dto.chapter !== undefined, dto.chapter ?? null], // chapter rỗng = bỏ khỏi nhóm
+    );
     return this.getOne(materialId);
   }
 

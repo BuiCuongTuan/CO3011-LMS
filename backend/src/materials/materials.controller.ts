@@ -48,13 +48,13 @@ export class MaterialsController {
     @Body() dto: CreateMaterialDto,
     @UploadedFile() file?: UploadedFileType,
   ) {
-    return this.materials.create(req.user as AuthUser, courseId, dto.title, file);
+    return this.materials.create(req.user as AuthUser, courseId, dto.title, dto.chapter, file);
   }
 
   @Patch('materials/:materialId')
   @Roles('ADMIN', 'LECTURER')
   update(@Req() req: AuthenticatedRequest, @Param('materialId') id: string, @Body() dto: UpdateMaterialDto) {
-    return this.materials.update(req.user as AuthUser, id, dto.title);
+    return this.materials.update(req.user as AuthUser, id, dto);
   }
 
   @Delete('materials/:materialId')
