@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Delete, Get, Inject, Param, Patch, Post, Req, Res,
+  Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, Req, Res,
   UploadedFile, UseGuards, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -8,6 +8,7 @@ import { randomUUID } from 'crypto';
 import { mkdirSync } from 'fs';
 import { diskStorage } from 'multer';
 import { extname, resolve } from 'path';
+import { ApiError } from '../common/api-error';
 import { AuthGuard } from '../auth/auth.guard';
 import { AuthenticatedRequest, AuthUser } from '../auth/auth.types';
 import { Roles, RolesGuard } from '../auth/roles.guard';
@@ -63,8 +64,24 @@ export class MaterialsController {
   }
 
   @Get('files/:fileId/download')
-  async download(@Req() req: AuthenticatedRequest, @Param('fileId') fileId: string, @Res() res: Response) {
+  async download(
+    @Req() req: AuthenticatedRequest,
+    @Param('fileId') fileId: string,
+    @Res() res: Response,
+    @Query('inline') inline?: string,
+  ) {
     const { path, name } = await this.materials.getDownload(req.user as AuthUser, fileId);
+    if (inline === '1') {
+      // Chỉ cho xem trực tiếp PDF; các loại khác (html, svg...) có thể chạy script nên bắt buộc tải về
+      if (extname(name).toLowerCase() !== '.pdf') {
+        throw new ApiError(400, 'VALIDATION_ERROR', 'Chỉ hỗ trợ xem trực tiếp file PDF.');
+      }
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(name)}`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.sendFile(path);
+      return;
+    }
     res.download(path, name);
   }
 }
