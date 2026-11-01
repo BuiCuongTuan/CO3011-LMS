@@ -3,8 +3,10 @@ import { PoolClient } from 'pg';
 import { AuthUser } from '../auth/auth.types';
 import { ApiError } from '../common/api-error';
 import { ReplaceQuizQuestionsDto } from './dto/replace-quiz-questions.dto';
-import { QuizAssignmentRow, QuizQuestionRow, QuizRepository } from './quiz.repository';
-import { QuizQuestion, QuizQuestionsResponse, StaffQuizOption, StudentQuizOption } from './quiz.types';
+import { SubmitQuizDto } from './dto/submit-quiz.dto';
+import { gradeQuiz } from './quiz-grading';
+import { QuizAssignmentRow, QuizQuestionRow, QuizRepository, QuizSubmissionRow } from './quiz.repository';
+import { QuizQuestion, QuizQuestionsResponse, QuizSubmissionHistoryItem, QuizSubmissionResult, StaffQuizOption, StudentQuizOption } from './quiz.types';
 
 function responseId(value: string): number {
   const id = Number(value);
@@ -33,6 +35,48 @@ export class QuizService {
       await this.repository.replaceQuestions(client, assignmentId, input.questions);
       return this.mapQuestions(await this.repository.readQuestions(client, assignmentId), true);
     });
+  }
+
+  async submit(assignmentId: number, user: AuthUser, input: SubmitQuizDto): Promise<QuizSubmissionResult> {
+    this.requireStudent(user);
+    return this.repository.transaction(async (client) => {
+      const assignment = await this.requireAccess(client, assignmentId, user, true);
+      const clock = await this.repository.submissionClock(client, assignmentId);
+      if (clock.isLate && !assignment.allowLate) {
+        throw new ApiError(409, 'CONFLICT', 'Bài tập đã hết hạn và không cho phép nộp trễ.', [
+          { field: 'deadlineAt', message: 'Đã quá hạn nộp bài theo giờ máy chủ.' },
+        ]);
+      }
+      const result = gradeQuiz(await this.repository.readQuestions(client, assignmentId), input, assignment.maxScore);
+      const submission = await this.repository.createSubmission(client, assignmentId, user.id, result.score, clock.submittedAt, clock.isLate);
+      await this.repository.saveAnswers(client, submission.id, result.selectedAnswers);
+      return {
+        ...this.mapSubmission(submission), status: 'GRADED', score: result.score,
+        gradedAt: submission.gradedAt!.toISOString(), gradedBy: null, note: null, feedback: null,
+      };
+    });
+  }
+
+  async listMySubmissions(assignmentId: number, user: AuthUser): Promise<{ items: QuizSubmissionHistoryItem[] }> {
+    this.requireStudent(user);
+    return this.repository.transaction(async (client) => {
+      await this.requireAccess(client, assignmentId, user, false);
+      const rows = await this.repository.listMySubmissions(client, assignmentId, user.id);
+      return { items: rows.map((row) => this.mapSubmission(row)) };
+    });
+  }
+
+  private requireStudent(user: AuthUser): void {
+    if (user.role !== 'STUDENT') throw new ApiError(403, 'FORBIDDEN', 'Chỉ sinh viên được thực hiện thao tác này.');
+  }
+
+  private mapSubmission(row: QuizSubmissionRow): QuizSubmissionHistoryItem {
+    return {
+      id: responseId(row.id), assignmentId: responseId(row.assignmentId), studentId: responseId(row.studentId),
+      attemptNo: row.attemptNo, status: row.status, isLate: row.isLate, submittedAt: row.submittedAt.toISOString(),
+      score: row.score === null ? null : Number(row.score), gradedAt: row.gradedAt?.toISOString() ?? null,
+      gradedBy: row.gradedBy === null ? null : responseId(row.gradedBy), file: null, note: row.note, feedback: row.feedback,
+    };
   }
 
   private async requireAccess(client: PoolClient, assignmentId: number, user: AuthUser, write: boolean): Promise<QuizAssignmentRow> {

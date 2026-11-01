@@ -1108,6 +1108,9 @@ paths:
         Quy tắc bổ sung dưới đây chỉ áp dụng cho nhánh JSON của QUIZ (A9b).
         Nhánh multipart của A9a giữ nguyên hợp đồng hiện có. Với QUIZ, chỉ STUDENT thuộc môn
         được nộp; bài phải đã công bố, nếu ngoài môn hoặc bài nháp trả 404. JSON cho FILE trả 409.
+        Trạng thái triển khai hiện tại: QuizController chỉ có nhánh JSON của A9b;
+        A9a chưa có handler hoạt động. Content-Type khác application/json tạm trả 415,
+        cần tích hợp một dispatcher chung khi bổ sung FILE, không tạo handler trùng đường dẫn.
         QUIZ có một đáp án đúng mỗi câu, không giới hạn số lần nộp; mỗi request thành công
         tạo attemptNo mới. Không có idempotency key; gửi lại request có thể tạo lần nộp mới.
         Câu bỏ trống được bỏ khỏi answers hoặc có selectedOptionIds rỗng; tính 0 điểm.
@@ -1165,6 +1168,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          description: Handler quiz hiện chỉ nhận application/json (UNSUPPORTED_MEDIA_TYPE); nhánh FILE chưa tích hợp.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /assignments/{assignmentId}/submissions/me:
     parameters:
@@ -1176,6 +1185,7 @@ paths:
         Với QUIZ (A9b), chỉ trả các lần nộp của chính sinh viên thuộc môn, theo attemptNo
         giảm dần; chưa nộp trả items rỗng. Ngoài môn hoặc bài chưa công bố trả 404.
         Giữ nguyên điểm và isLate lịch sử; không trả đáp án đúng. Không bổ sung quy tắc cho FILE.
+        Implementation hiện tại chỉ có nhánh QUIZ; FILE chưa tích hợp và trả 409.
       operationId: listMySubmissions
       x-activity: A9a
       x-activities: [A9a, A9b]
@@ -1193,12 +1203,16 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Submission'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /submissions/{submissionId}:
     parameters:

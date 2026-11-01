@@ -2,13 +2,35 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { DatabaseService } from '../database/database.service';
 import { QuizQuestionInputDto } from './dto/replace-quiz-questions.dto';
+import type { SelectedQuizAnswer } from './quiz-grading';
 
 export interface QuizAssignmentRow {
   id: string;
   courseId: string;
   type: 'FILE' | 'QUIZ';
   publishedAt: Date | null;
+  allowLate: boolean;
+  maxScore: string;
 }
+
+export interface QuizSubmissionRow {
+  id: string;
+  assignmentId: string;
+  studentId: string;
+  attemptNo: number;
+  status: 'SUBMITTED' | 'GRADED';
+  isLate: boolean;
+  submittedAt: Date;
+  score: string | null;
+  feedback: string | null;
+  note: string | null;
+  gradedBy: string | null;
+  gradedAt: Date | null;
+}
+
+const submissionFields = `id, assignment_id AS "assignmentId", student_id AS "studentId",
+  attempt_no AS "attemptNo", status, is_late AS "isLate", submitted_at AS "submittedAt",
+  score, feedback, note, graded_by AS "gradedBy", graded_at AS "gradedAt"`;
 
 export interface QuizQuestionRow {
   questionId: string;
@@ -27,7 +49,8 @@ export class QuizRepository {
 
   async findAssignment(client: PoolClient, assignmentId: number, write: boolean): Promise<QuizAssignmentRow | undefined> {
     const { rows } = await client.query<QuizAssignmentRow>(
-      `SELECT id, course_id AS "courseId", type, published_at AS "publishedAt"
+      `SELECT id, course_id AS "courseId", type, published_at AS "publishedAt",
+              allow_late AS "allowLate", max_score AS "maxScore"
        FROM assignments WHERE id = $1 ${write ? 'FOR UPDATE' : 'FOR SHARE'}`,
       [assignmentId],
     );
@@ -47,6 +70,45 @@ export class QuizRepository {
       'SELECT 1 FROM submissions WHERE assignment_id = $1 LIMIT 1', [assignmentId],
     );
     return rows.length > 0;
+  }
+
+  async submissionClock(client: PoolClient, assignmentId: number): Promise<{ submittedAt: string; isLate: boolean }> {
+    const { rows } = await client.query<{ submittedAt: string; isLate: boolean }>(
+      `WITH server_time AS MATERIALIZED (SELECT clock_timestamp() AS submitted_at)
+       SELECT server_time.submitted_at::text AS "submittedAt",
+              server_time.submitted_at > a.deadline_at AS "isLate"
+       FROM assignments a CROSS JOIN server_time WHERE a.id = $1`, [assignmentId],
+    );
+    return rows[0];
+  }
+
+  async createSubmission(client: PoolClient, assignmentId: number, studentId: number,
+    score: number, submittedAt: string, isLate: boolean): Promise<QuizSubmissionRow> {
+    const { rows } = await client.query<QuizSubmissionRow>(
+      `INSERT INTO submissions
+         (assignment_id, student_id, attempt_no, status, is_late, score, submitted_at, graded_at)
+       SELECT $1, $2, COALESCE(MAX(attempt_no), 0) + 1, 'GRADED', $3, $4, $5::timestamptz, clock_timestamp()
+       FROM submissions WHERE assignment_id = $1 AND student_id = $2
+       RETURNING ${submissionFields}`, [assignmentId, studentId, isLate, score, submittedAt],
+    );
+    return rows[0];
+  }
+
+  async saveAnswers(client: PoolClient, submissionId: string, answers: SelectedQuizAnswer[]): Promise<void> {
+    for (const answer of answers) {
+      await client.query(
+        `INSERT INTO quiz_answers (submission_id, question_id, selected_option_id) VALUES ($1, $2, $3)`,
+        [submissionId, answer.questionId, answer.selectedOptionId],
+      );
+    }
+  }
+
+  async listMySubmissions(client: PoolClient, assignmentId: number, studentId: number): Promise<QuizSubmissionRow[]> {
+    const { rows } = await client.query<QuizSubmissionRow>(
+      `SELECT ${submissionFields} FROM submissions
+       WHERE assignment_id = $1 AND student_id = $2 ORDER BY attempt_no DESC`, [assignmentId, studentId],
+    );
+    return rows;
   }
 
   async readQuestions(client: PoolClient, assignmentId: number): Promise<QuizQuestionRow[]> {

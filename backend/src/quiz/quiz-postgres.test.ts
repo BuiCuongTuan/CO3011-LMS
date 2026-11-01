@@ -11,7 +11,7 @@ import { Pool } from 'pg';
 
 const testUrl = process.env.QUIZ_TEST_DATABASE_URL;
 
-test('A8b with real PostgreSQL', { skip: !testUrl, timeout: 60000 }, async (t) => {
+test('A8b/A9b with real PostgreSQL', { skip: !testUrl, timeout: 60000 }, async (t) => {
   const url = new URL(testUrl!);
   // Never load schema.sql or test fixtures into the normal application database.
   assert.ok(['postgres:', 'postgresql:'].includes(url.protocol));
@@ -54,15 +54,17 @@ test('A8b with real PostgreSQL', { skip: !testUrl, timeout: 60000 }, async (t) =
       ('admin@hcmut.edu.vn', 'Quiz Admin', NULL, 'ADMIN'),
       ('lecturer@hcmut.edu.vn', 'Quiz Lecturer', NULL, 'LECTURER'),
       ('student@hcmut.edu.vn', 'Quiz Student', 'QUIZ001', 'STUDENT'),
-      ('outside@hcmut.edu.vn', 'Outside Lecturer', NULL, 'LECTURER')
+      ('outside@hcmut.edu.vn', 'Outside Lecturer', NULL, 'LECTURER'),
+      ('student2@hcmut.edu.vn', 'Second Student', 'QUIZ002', 'STUDENT'),
+      ('outside-student@hcmut.edu.vn', 'Outside Student', 'QUIZ003', 'STUDENT')
       RETURNING id, role`);
-    const [adminUser, lecturer, student, outside] = users.map((row) => Number(row.id));
+    const [adminUser, lecturer, student, outside, secondStudent, outsideStudent] = users.map((row) => Number(row.id));
     const { rows: courses } = await pool.query(
       "INSERT INTO courses (code, name, semester) VALUES ('QUIZ_TEST', 'Quiz Test', '2026') RETURNING id",
     );
     const courseId = courses[0].id;
     await pool.query(`INSERT INTO course_members (course_id, user_id, member_role)
-      VALUES ($1, $2, 'LECTURER'), ($1, $3, 'STUDENT')`, [courseId, lecturer, student]);
+      VALUES ($1, $2, 'LECTURER'), ($1, $3, 'STUDENT'), ($1, $4, 'STUDENT')`, [courseId, lecturer, student, secondStudent]);
     const { rows: assignments } = await pool.query(`
       INSERT INTO assignments (course_id, title, type, deadline_at, published_at) VALUES
       ($1, 'Published', 'QUIZ', NOW() + INTERVAL '1 day', NOW()),
@@ -92,6 +94,28 @@ test('A8b with real PostgreSQL', { skip: !testUrl, timeout: 60000 }, async (t) =
       content: `${prefix} ${i + 1}`, points: 1.25 + i,
       options: [{ content: `${prefix} A`, isCorrect: true }, { content: `${prefix} B`, isCorrect: false }],
     })) });
+    const submit = (id: number, userId: number, body: unknown) => fetch(`${base}/${id}/submissions`, {
+      method: 'POST', headers: { Authorization: `Bearer ${jwt.sign({ userId })}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
+    });
+    const history = (id: number, userId: number) => fetch(`${base}/${id}/submissions/me`, {
+      headers: { Authorization: `Bearer ${jwt.sign({ userId })}` }, signal: AbortSignal.timeout(15000),
+    });
+    const makeQuiz = async (seconds = 3600, allowLate = false) => {
+      const { rows } = await pool!.query(`INSERT INTO assignments
+        (course_id,title,type,deadline_at,published_at,allow_late) VALUES
+        ($1,'A9b test','QUIZ',clock_timestamp() + $2 * INTERVAL '1 second',clock_timestamp(),$3) RETURNING id`,
+      [courseId, seconds, allowLate]);
+      const id = Number(rows[0].id);
+      const response = await request(id, lecturer, { questions: [1, 2, 3].map((points) => ({
+        content: `Weight ${points}`, points,
+        options: [{ content: 'Right', isCorrect: true }, { content: 'Wrong', isCorrect: false }],
+      })) });
+      assert.equal(response.status, 200);
+      const { items } = await response.json();
+      const answers = items.map((q: { id: number; options: { id: number }[] }) => ({ questionId: q.id, selectedOptionIds: [q.options[0].id] }));
+      return { id, items, answers };
+    };
     const snapshot = async () => (await pool!.query(`
       SELECT q.id, q.content, q.points, q.position, o.id AS option_id, o.content AS option_content,
              o.is_correct, o.position AS option_position
@@ -196,6 +220,169 @@ test('A8b with real PostgreSQL', { skip: !testUrl, timeout: 60000 }, async (t) =
     await t.test('schema rejects attaching quiz questions to a FILE assignment', async () => {
       await assert.rejects(pool!.query(`INSERT INTO quiz_questions (assignment_id,content,points,position)
         VALUES ($1,'Invalid',1,1)`, [fileId]), (error: unknown) => (error as { code: string }).code === '23503');
+    });
+
+    await t.test('A9b protects submit/history by role, course, publication and JSON content type', async () => {
+      for (const userId of [adminUser, lecturer]) {
+        assert.equal((await submit(quizId, userId, { answers: [] })).status, 403);
+        assert.equal((await history(quizId, userId)).status, 403);
+      }
+      assert.equal((await submit(quizId, outsideStudent, { answers: [] })).status, 404);
+      assert.equal((await history(quizId, outsideStudent)).status, 404);
+      assert.equal((await submit(draftId, student, { answers: [] })).status, 404);
+      assert.equal((await submit(fileId, student, { answers: [] })).status, 409);
+      assert.equal((await submit(999999, student, { answers: [] })).status, 404);
+      const response = await fetch(`${base}/${quizId}/submissions`, {
+        method: 'POST', headers: { Authorization: `Bearer ${jwt.sign({ userId: student })}`, 'Content-Type': 'text/plain' },
+        body: '{}',
+      });
+      assert.equal(response.status, 415);
+    });
+
+    await t.test('A9b grades immediately, saves answers and preserves private attempt history', async () => {
+      const quiz = await makeQuiz();
+      const response = await submit(quiz.id, student, { answers: [
+        { questionId: quiz.answers[0].questionId, selectedOptionIds: [] }, quiz.answers[1],
+      ] });
+      assert.equal(response.status, 201);
+      const first = await response.json();
+      assert.equal(first.score, 3.33);
+      assert.equal(first.status, 'GRADED');
+      assert.equal(first.attemptNo, 1);
+      assert.equal(first.studentId, student);
+      assert.equal(first.isLate, false);
+      assert.equal(first.gradedBy, null);
+      assert.equal(first.file, null);
+      assert.ok(Date.parse(first.gradedAt) >= Date.parse(first.submittedAt));
+      assert.equal(JSON.stringify(first).includes('isCorrect'), false);
+      const answers = await pool!.query('SELECT question_id,selected_option_id FROM quiz_answers WHERE submission_id=$1', [first.id]);
+      assert.deepEqual(answers.rows, [{ question_id: String(quiz.answers[1].questionId), selected_option_id: String(quiz.answers[1].selectedOptionIds[0]) }]);
+      const second = await (await submit(quiz.id, student, { answers: [] })).json();
+      assert.equal(second.attemptNo, 2);
+      assert.equal(second.score, 0);
+      const mine = await (await history(quiz.id, student)).json();
+      assert.deepEqual(mine.items.map((item: { attemptNo: number }) => item.attemptNo), [2, 1]);
+      assert.deepEqual(mine.items.map((item: { score: number }) => item.score), [0, 3.33]);
+      assert.deepEqual(await (await history(quiz.id, secondStudent)).json(), { items: [] });
+      assert.equal((await request(quiz.id, lecturer, payload('Blocked'))).status, 409);
+    });
+
+    await t.test('A9b rejects foreign/stale options, duplicate questions and client-supplied results without writes', async () => {
+      const quiz = await makeQuiz();
+      const invalid = [
+        { answers: [{ questionId: 999999, selectedOptionIds: [] }] },
+        { answers: [{ questionId: quiz.answers[0].questionId, selectedOptionIds: quiz.answers[1].selectedOptionIds }] },
+        { answers: [quiz.answers[0], quiz.answers[0]] },
+        { answers: [{ ...quiz.answers[0], selectedOptionIds: [quiz.items[0].options[0].id, quiz.items[0].options[1].id] }] },
+        { answers: [], score: 10 }, { answers: [], studentId: secondStudent },
+        { answers: [{ ...quiz.answers[0], questionId: String(quiz.answers[0].questionId) }] },
+      ];
+      for (const input of invalid) {
+        const response = await submit(quiz.id, student, input);
+        assert.equal(response.status, 400);
+        assert.equal((await response.json()).error.code, 'VALIDATION_ERROR');
+      }
+      assert.equal((await pool!.query('SELECT COUNT(*)::int AS count FROM submissions WHERE assignment_id=$1', [quiz.id])).rows[0].count, 0);
+    });
+
+    await t.test('A9b enforces server deadline, allows flagged late attempts and keeps historical flags', async () => {
+      const closed = await makeQuiz(-60, false);
+      assert.equal((await submit(closed.id, student, { answers: closed.answers })).status, 409);
+      const late = await makeQuiz(-60, true);
+      const response = await submit(late.id, student, { answers: late.answers });
+      assert.equal(response.status, 201);
+      const result = await response.json();
+      assert.equal(result.isLate, true);
+      assert.equal(result.score, 10);
+      await pool!.query("UPDATE assignments SET deadline_at=clock_timestamp() + INTERVAL '1 day',allow_late=false WHERE id=$1", [late.id]);
+      const prior = await (await history(late.id, student)).json();
+      assert.equal(prior.items[0].isLate, true);
+      assert.equal(prior.items[0].score, 10);
+    });
+
+    await t.test('A9b rejects invalid stored quiz configuration', async () => {
+      const quiz = await makeQuiz();
+      await pool!.query('UPDATE assignments SET max_score=101 WHERE id=$1', [quiz.id]);
+      assert.equal((await submit(quiz.id, student, { answers: [] })).status, 409);
+      await pool!.query('UPDATE assignments SET max_score=10 WHERE id=$1', [quiz.id]);
+      await pool!.query('UPDATE quiz_options SET is_correct=false WHERE question_id=$1', [quiz.answers[0].questionId]);
+      assert.equal((await submit(quiz.id, student, { answers: [] })).status, 409);
+      await pool!.query('DELETE FROM quiz_questions WHERE assignment_id=$1', [quiz.id]);
+      assert.equal((await submit(quiz.id, student, { answers: [] })).status, 409);
+      assert.deepEqual(await (await history(quiz.id, student)).json(), { items: [] });
+    });
+
+    await t.test('A9b answer-write failure rolls back submission, score and answers', async () => {
+      const quiz = await makeQuiz();
+      await pool!.query(`CREATE FUNCTION fail_quiz_answer() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'Test answer write failure'; END $$;
+        CREATE TRIGGER quiz_answer_failure BEFORE INSERT ON quiz_answers
+        FOR EACH ROW EXECUTE FUNCTION fail_quiz_answer()`);
+      try {
+        assert.equal((await submit(quiz.id, student, { answers: quiz.answers })).status, 500);
+        assert.equal((await pool!.query('SELECT COUNT(*)::int AS count FROM submissions WHERE assignment_id=$1', [quiz.id])).rows[0].count, 0);
+      } finally {
+        await pool!.query('DROP TRIGGER quiz_answer_failure ON quiz_answers');
+      }
+      const after = await submit(quiz.id, student, { answers: quiz.answers });
+      assert.equal(after.status, 201);
+      assert.equal((await after.json()).attemptNo, 1);
+    });
+
+    await t.test('A9b concurrent submissions produce distinct sequential attempts', async () => {
+      const quiz = await makeQuiz();
+      const blocker = await pool!.connect();
+      const pending: Promise<Response>[] = [];
+      try {
+        await blocker.query('BEGIN');
+        await blocker.query('SELECT id FROM assignments WHERE id=$1 FOR UPDATE', [quiz.id]);
+        pending.push(submit(quiz.id, student, { answers: quiz.answers }), submit(quiz.id, student, { answers: [] }));
+        await waitForBlockedRequests(2);
+        await blocker.query('COMMIT');
+        const responses = await Promise.all(pending);
+        assert.deepEqual(responses.map((response) => response.status), [201, 201]);
+        const attempts = await Promise.all(responses.map((response) => response.json()));
+        assert.deepEqual(attempts.map((item) => item.attemptNo).sort(), [1, 2]);
+        assert.deepEqual(attempts.map((item) => item.score).sort((a, b) => a - b), [0, 10]);
+      } finally {
+        await blocker.query('ROLLBACK'); blocker.release(); await Promise.allSettled(pending);
+      }
+    });
+
+    await t.test('A9b checks deadline after waiting for the assignment lock', async () => {
+      const quiz = await makeQuiz();
+      const blocker = await pool!.connect();
+      const pending: Promise<Response>[] = [];
+      try {
+        await blocker.query('BEGIN');
+        await blocker.query('SELECT id FROM assignments WHERE id=$1 FOR UPDATE', [quiz.id]);
+        pending.push(submit(quiz.id, student, { answers: quiz.answers }));
+        await waitForBlockedRequests(1);
+        await blocker.query("UPDATE assignments SET deadline_at=clock_timestamp() - INTERVAL '1 second' WHERE id=$1", [quiz.id]);
+        await blocker.query('COMMIT');
+        assert.equal((await pending[0]).status, 409);
+        assert.deepEqual(await (await history(quiz.id, student)).json(), { items: [] });
+      } finally {
+        await blocker.query('ROLLBACK'); blocker.release(); await Promise.allSettled(pending);
+      }
+    });
+
+    await t.test('A8b PUT and A9b POST racing cannot mix a replaced set with stale answers', async () => {
+      const quiz = await makeQuiz();
+      const blocker = await pool!.connect();
+      const pending: Promise<Response>[] = [];
+      try {
+        await blocker.query('BEGIN');
+        await blocker.query('SELECT id FROM assignments WHERE id=$1 FOR UPDATE', [quiz.id]);
+        pending.push(request(quiz.id, lecturer, payload('New race set')));
+        pending.push(submit(quiz.id, student, { answers: quiz.answers }));
+        await waitForBlockedRequests(2);
+        await blocker.query('COMMIT');
+        const [put, post] = await Promise.all(pending);
+        assert.ok((put.status === 200 && post.status === 400) || (put.status === 409 && post.status === 201), `${put.status}/${post.status}`);
+      } finally {
+        await blocker.query('ROLLBACK'); blocker.release(); await Promise.allSettled(pending);
+      }
     });
   } finally {
     if (app) await app.close();

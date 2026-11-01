@@ -1,6 +1,6 @@
 # Đặc tả backend A8b và A9b
 
-Cập nhật: 01/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai và kiểm thử backend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi; A9b hiện mới có DTO, chưa có API nộp/chấm/lịch sử. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Schema chung có lỗi enum; kết quả PostgreSQL được xác minh với điều chỉnh riêng cho schema test, không phải xác nhận schema gốc triển khai được.
+Cập nhật: 01/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai và kiểm thử backend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi; Đã có API A9b nộp quiz, chấm tự động và lịch sử cá nhân; nhánh nộp FILE của A9a chưa được tích hợp. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Schema chung có lỗi enum; kết quả PostgreSQL được xác minh với điều chỉnh riêng cho schema test, không phải xác nhận schema gốc triển khai được.
 
 Tài liệu xác định hợp đồng API và quy tắc backend cho A8b (bài tập trắc nghiệm và chấm tự động) và A9b (sinh viên làm bài trắc nghiệm). Kết quả cần đạt là giảng viên lưu được đề, sinh viên nộp được đáp án và backend chấm, lưu, trả điểm cùng lịch sử. Có thể nghiệm thu bằng HTTP API và PostgreSQL, không phụ thuộc giao diện.
 
@@ -101,7 +101,7 @@ Thành công trả 200 với `{ "items": [...] }` chứa ID mới và đáp án 
 
 ID minh họa phải được thay bằng ID lấy từ GET đề hiện tại. Giữ tên `selectedOptionIds` để tương thích hợp đồng chung, nhưng mảng chỉ được chứa 0 hoặc 1 ID. Câu bỏ trống được biểu diễn bằng mảng rỗng hoặc không xuất hiện trong answers; `answers: []` hợp lệ và được 0 điểm nếu đề hợp lệ.
 
-Mỗi questionId chỉ xuất hiện một lần; mọi ID phải là số nguyên dương trong miền số nguyên an toàn của JavaScript. Backend từ chối câu ngoài đề, option ngoài câu, nhiều lựa chọn, ID trùng và dữ liệu sai kiểu; không tự bỏ qua dữ liệu sai. JSON chỉ dành cho QUIZ; nhánh FILE tiếp tục dùng multipart theo A9a.
+Mỗi questionId chỉ xuất hiện một lần; mọi ID phải là số nguyên dương trong miền số nguyên an toàn của JavaScript. Backend từ chối câu ngoài đề, option ngoài câu, nhiều lựa chọn, ID trùng và dữ liệu sai kiểu; không tự bỏ qua dữ liệu sai. JSON chỉ dành cho QUIZ. Hợp đồng A9a dành cho multipart giữ nguyên, nhưng A9a chưa có handler hoạt động trong ứng dụng hiện tại. QuizController đang sở hữu route nộp bài, trả 415 nếu không phải application/json; cần phối hợp chuyển thành dispatcher khi tích hợp FILE.
 
 Thành công trả 201 với schema Submission hiện có. Ví dụ kết quả chấm tự động:
 
@@ -141,7 +141,7 @@ Trình tự giao dịch dự kiến cho POST:
 1. Lấy một kết nối qua DatabaseService.connect(), BEGIN và khóa bản ghi assignments bằng `SELECT ... FOR UPDATE`.
 2. Kiểm tra quyền theo môn, công bố, loại bài, giờ nộp và tính hợp lệ của đề/answers trên dữ liệu đã khóa.
 3. Sinh attemptNo = số lớn nhất hiện có của sinh viên trong bài + 1. Khóa bài tập tuần tự hóa các lần nộp cùng bài; vẫn giữ UNIQUE hiện có làm lớp bảo vệ cuối.
-4. Chấm theo Q-07/Q-08; lưu submissions với GRADED và quiz_answers cho các câu có lựa chọn. Câu bỏ trống không tạo dòng quiz_answers.
+4. Chấm theo Q-07/Q-08 bằng BigInt quy đổi phần trăm điểm, làm tròn half-up ở cuối; lưu submissions với GRADED và quiz_answers cho các câu có lựa chọn. Câu bỏ trống không tạo dòng quiz_answers.
 5. COMMIT rồi trả 201. Nếu bất kỳ thao tác ghi bài nộp/đáp án nào lỗi, ROLLBACK toàn bộ và giải phóng kết nối trong finally. Việc phát thông báo thuộc điểm phối hợp A11, không triển khai hoặc quy định transaction của A11 trong phần việc này.
 
 PUT câu hỏi của A8b phải khóa cùng bản ghi assignments với POST quiz của A9b trước khi kiểm tra có bài nộp và thay đề. Khi PUT xảy ra trước POST quiz, request mang ID câu hỏi cũ trả 400 và client phải tải lại đề; khi POST quiz thành công trước, PUT trả 409. Cam kết xử lý đồng thời ở đây chỉ bao gồm hai luồng A8b/A9b.
@@ -187,7 +187,7 @@ Ví dụ details.field: `questions[0].options`, `answers[1].selectedOptionIds`, 
 
 ## 9. Cấu trúc và trạng thái triển khai
 
-QuizModule đã được import vào AppModule, có GET và PUT `/api/v1/assignments/:assignmentId/questions`. GET kiểm tra quyền và loại đáp án đúng khỏi dữ liệu sinh viên; PUT khóa bản ghi bài tập, kiểm tra chưa có bài nộp rồi thay toàn bộ đề trong transaction. A9b nộp/chấm/lịch sử chưa được triển khai. Không thay đổi schema/migration chung.
+QuizModule đã được import vào AppModule, có GET và PUT `/api/v1/assignments/:assignmentId/questions`. GET kiểm tra quyền và loại đáp án đúng khỏi dữ liệu sinh viên; PUT khóa bản ghi bài tập, kiểm tra chưa có bài nộp rồi thay toàn bộ đề trong transaction. Đã có POST `/api/v1/assignments/:assignmentId/submissions` và GET `/api/v1/assignments/:assignmentId/submissions/me` cho QUIZ. Không thay đổi schema/migration chung.
 
 ```text
 backend/src/quiz/
@@ -198,6 +198,9 @@ backend/src/quiz/
   quiz.types.ts
   quiz-auth.guard.ts
   quiz-assignment-id.pipe.ts
+  quiz-json.guard.ts
+  quiz-grading.ts
+  quiz-grading.test.ts
   dto/
     replace-quiz-questions.dto.ts
     submit-quiz.dto.ts
@@ -212,12 +215,12 @@ backend/src/quiz/
 
 | Thành phần | Đã triển khai | Phần còn lại |
 | --- | --- | --- |
-| QuizModule | Import AuthModule/DatabaseModule; đăng ký controller, service, repository; export QuizService | Đã đăng ký vào AppModule để bật A8b |
-| QuizController | GET/PUT câu hỏi, RolesGuard và QuizAuthGuard ủy quyền cho AuthGuard hiện có | Xác định nơi sở hữu route nộp bài dùng chung trước khi nối A9b |
-| QuizService | Quyền theo môn, loại bài/công bố, chặn thay đề khi có bài nộp, mapper phản hồi | Deadline, kiểm tra answers thuộc đề, chấm điểm và lịch sử A9b |
-| QuizRepository | Transaction trên một PoolClient; truy vấn có tham số; FOR SHARE khi GET, FOR UPDATE khi PUT; đọc/thay câu hỏi | Truy vấn ghi bài nộp, đáp án và lịch sử A9b |
+| QuizModule | Import AuthModule/DatabaseModule; đăng ký controller, service, repository; export QuizService | Đã đăng ký vào AppModule để bật A8b/A9b |
+| QuizController | GET/PUT câu hỏi, POST nộp quiz và GET lịch sử; guard theo vai trò và JSON | Khi A9a tích hợp, chuyển thành một dispatcher chung, không tạo handler trùng |
+| QuizService | Quyền theo môn, loại bài/công bố, deadline, chặn thay đề khi có bài nộp, kiểm tra đáp án và lịch sử A9b | Điểm phối hợp A9a/A11; không tự thay module ngoài quiz |
+| QuizRepository | Transaction trên một PoolClient; FOR SHARE khi đọc, FOR UPDATE khi PUT/POST; đồng hồ CSDL, lưu kết quả/đáp án và đọc lịch sử | Migration thuộc quiz chưa được bổ sung; schema chung còn lỗi enum |
 | DTO | Validation cấu trúc đề và answers, không tự chuyển chuỗi số/boolean sang số/boolean | Kiểm tra quan hệ trong CSDL tiếp tục thuộc service |
-| Kiểu phản hồi | Kiểu lựa chọn sinh viên không khai báo isCorrect; kiểu giảng viên có isCorrect; kết quả riêng của A9b | Mapper A8b đã tạo object mới và bỏ isCorrect ở runtime cho sinh viên; kiểu kết quả A9b chưa có API sử dụng |
+| Kiểu phản hồi | Kiểu lựa chọn sinh viên không khai báo isCorrect; kiểu giảng viên có isCorrect; kết quả riêng của A9b | Mapper A8b bỏ isCorrect ở runtime; A9b trả điểm và metadata lần nộp, không trả đáp án đúng |
 
 Không sửa các file trống trong controllers/models/routes để tránh nhận triển khai toàn bộ module bài tập hoặc nộp file của thành viên khác.
 
@@ -229,7 +232,7 @@ SubmitQuizDto nhận đúng `{ answers: [...] }`. QuestionId/lựa chọn là s�
 
 DTO được thiết kế cho ValidationPipe hiện có với `transform`, `whitelist`, `forbidNonWhitelisted`. Khi nối route phải khai báo đúng lớp DTO để pipeline chạy. Không dùng DTO quiz cho nhánh FILE.
 
-Các kiểm tra chưa thể làm bằng DTO: người dùng thuộc môn, bài đã công bố, deadline, questionId thuộc bài, optionId thuộc câu, cấu hình maxScore, đề đã có bài nộp. A8b đã xử lý membership, công bố, loại bài và bài nộp trong service. Các kiểm tra riêng A9b còn lại sẽ được triển khai cùng luồng nộp bài.
+Các kiểm tra chưa thể làm bằng DTO: người dùng thuộc môn, bài đã công bố, deadline, questionId thuộc bài, optionId thuộc câu, cấu hình maxScore, đề đã có bài nộp. A8b đã xử lý membership, công bố, loại bài và bài nộp trong service. A9b đã xử lý deadline, cấu hình maxScore, câu hỏi/lựa chọn thuộc đề trong transaction. Các ràng buộc SQL bổ sung cho quiz vẫn chưa được tạo migration.
 
 ## 10. Rà soát SQL thực tế
 
@@ -262,10 +265,10 @@ Kết luận: SQL nghiệp vụ A8b đã chạy được trên PostgreSQL 16 v�
 
 ## 11. Điểm nối kỹ thuật
 
-- AppModule: đã thêm import QuizModule để bật hai API A8b; đây là thay đổi duy nhất vào mã module dùng chung. Không thêm route nộp bài.
+- AppModule: đã thêm import QuizModule để bật API A8b/A9b; không thêm module nghiệp vụ khác.
 - QuizAuthGuard: ủy quyền cho instance AuthGuard do AuthModule export; tránh khởi tạo AuthGuard trong QuizModule nơi JwtService không được export. Không sửa AuthModule hoặc đăng ký một cấu hình JWT riêng.
-- POST `/assignments/:assignmentId/submissions`: phải có một HTTP handler điều phối FILE và QUIZ. QuizService xử lý phần QUIZ; không tạo handler trùng route hoặc áp DTO quiz cho multipart A9a.
-- GET `/assignments/:assignmentId/submissions/me`: giữ quyền sở hữu route chung; nhánh QUIZ dùng logic lịch sử riêng, không thay hành vi FILE.
+- POST `/assignments/:assignmentId/submissions`: hiện chỉ có một handler trong QuizController, nhận JSON cho QUIZ. Các file controller/routes/submission dùng chung trước đó đều trống, nên chưa có handler A9a để điều phối. Khi A9a được tích hợp phải thống nhất một dispatcher, tách validation theo content type; không thêm controller trùng route.
+- GET `/assignments/:assignmentId/submissions/me`: hiện QuizController trả lịch sử QUIZ của chính sinh viên; chưa hỗ trợ FILE, cần nối nhánh A9a khi tích hợp. Không sửa mã nộp file của thành viên khác.
 - AuthModule, RolesGuard, DatabaseService, ApiError: chỉ sử dụng lại, không sửa cấu hình, cách xác thực hoặc lỗi của các module hiện có.
 - A8a/A10/A11/A12: ghi nhận các phụ thuộc ở mục 6; không thêm điều kiện công bố, khóa maxScore, cấm chấm tay, thông báo hoặc thay view trong phần việc A8b/A9b.
 
@@ -277,10 +280,10 @@ Chạy trong thư mục backend sau khi cài dependency từ package-lock:
 
 ```powershell
 npm.cmd run build
-node --test dist/quiz/quiz-dto.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js dist/auth.test.js
+node --test dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js dist/auth.test.js
 ```
 
-Kiểm thử gồm validation DTO, vòng đời transaction, HTTP A8b và hồi quy A5. Test HTTP dùng fixture chỉ thay DatabaseService; JWT/guard, ValidationPipe, controller, service và repository là mã thật. Kết quả: 19 test/subtest qua. Không sửa script npm test dùng chung; script đó hiện chỉ chạy A5.
+Kiểm thử nhanh gồm validation DTO, chấm điểm chính xác/làm tròn, vòng đời transaction, HTTP A8b và hồi quy A5. Test HTTP dùng fixture chỉ thay DatabaseService; JWT/guard, ValidationPipe, controller, service và repository là mã thật. Kết quả: 23 test/subtest qua. Không sửa script npm test dùng chung; script đó hiện chỉ chạy A5.
 
 ### PostgreSQL 16 trong Docker
 
@@ -310,19 +313,29 @@ Script tự build rồi chạy test quiz, PostgreSQL và A5. File quiz-postgres.
 
 ### Kết quả và giới hạn
 
-Kết quả ngày 01/11/2026: build thành công; 26 test/subtest qua, không skip, khi bật fixture tương thích. Sáu tình huống PostgreSQL thật:
+Kết quả ngày 01/11/2026: build thành công; 39 test/subtest qua, không skip, khi bật fixture tương thích. Các tình huống PostgreSQL thật bao gồm:
 
 1. JWT, membership, bài nháp, bài FILE và quyền sửa đề.
 2. Lưu/đọc đúng trọng số, thứ tự, ẩn đáp án và cascade lựa chọn cũ khi thay đề.
 3. Trigger gây lỗi ghi giữa chừng trong schema test; toàn bộ thay đề rollback, đề cũ còn nguyên.
 4. Hai HTTP PUT cùng chờ khóa assignments trên PostgreSQL, sau đó thực hiện tuần tự và chỉ còn một bộ đề hoàn chỉnh.
-5. Mô phỏng transaction nộp bài giữ khóa rồi commit khi PUT đang chờ; PUT trả 409 và giữ nguyên đề. Đây chưa phải API A9b đã triển khai.
+5. Mô phỏng transaction nộp bài giữ khóa rồi commit khi PUT đang chờ; PUT trả 409 và giữ nguyên đề. Đây là test mô phỏng bằng SQL; test đua với API A9b thật cũng được bổ sung bên dưới.
 6. FK ghép ngăn câu hỏi QUIZ gắn vào bài FILE.
+7. POST/GET lịch sử chỉ cho sinh viên đúng môn, đúng bài đã công bố; request không phải JSON bị từ chối.
+8. Chấm điểm có trọng số, bỏ trống, lưu lựa chọn đã chọn và từng attempt; lịch sử chỉ trả của chính sinh viên.
+9. Từ chối câu ngoài đề, option thuộc câu khác, câu trùng, trường giả mạo điểm/người nộp mà không tạo bài nộp.
+10. Chặn quá hạn, cho nộp trễ có isLate=true, giữ nguyên cờ/điểm lịch sử khi cấu hình deadline đổi.
+11. Từ chối đề rỗng, không có đáp án đúng hoặc maxScore ngoài miền hỗ trợ.
+12. Ghi quiz_answers lỗi làm rollback cả submission và điểm; lần thử sau vẫn bắt đầu từ attemptNo=1.
+13. Hai POST thật cùng chờ khóa tạo attemptNo khác nhau, không ghi đè kết quả.
+14. Deadline được kiểm tra sau khi lấy khóa, không lấy thời gian bắt đầu transaction trước khi chờ.
+15. PUT A8b đua với POST A9b: chỉ có hai kết quả hợp lệ, hoặc POST thành công và PUT bị chặn, hoặc PUT thành công và POST bị từ chối do ID câu hỏi cũ.
 
-Có thể xác nhận khóa/transaction của A8b trên PostgreSQL thật trong các ca trên. Chưa xác nhận API nộp quiz, chấm điểm, attemptNo hoặc mọi trường hợp AT-08 của A9b. Schema gốc chưa triển khai được; 26 test qua với fixture tương thích không xóa bỏ lỗi 42804. Không sửa mã/test A5, schema, seed hoặc migration chung. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
+Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Schema gốc vẫn chưa triển khai được; 39 test qua với fixture tương thích không xóa bỏ lỗi 42804. Chưa có migration tăng ràng buộc quiz hoặc tích hợp A9a/A11. Không sửa mã/test A5, schema, seed hoặc migration chung. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
 
 ## 13. Công việc còn lại
 
 - Gửi phát hiện enum 42804 cho người phụ trách CSDL; sau khi schema chung được sửa, chạy lại test Docker không bật AllowSchemaCompatibility.
-- Triển khai A9b: kiểm tra điều kiện nộp/answers, chấm điểm chính xác, lưu lần nộp và lịch sử; thống nhất nơi sở hữu endpoint dùng chung trước khi nối route.
+- Hoàn thiện ràng buộc schema/migration thuộc quiz sau khi thống nhất phạm vi; hiện các kiểm tra quan hệ nằm ở service.
+- Phối hợp A9a để tích hợp FILE trên cùng handler; phối hợp A11 về thông báo nếu thuộc phạm vi bàn giao.
 - Tiếp tục cập nhật tài liệu này theo chức năng, không tạo tài liệu riêng cho từng bước.

@@ -29,7 +29,7 @@ try {
     else {
         $env:QUIZ_TEST_ALLOW_SCHEMA_COMPATIBILITY = $null
     }
-    node --test dist/quiz/quiz-dto.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js dist/quiz/quiz-postgres.test.js dist/auth.test.js
+    node --test dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js dist/quiz/quiz-postgres.test.js dist/auth.test.js
     if ($LASTEXITCODE -ne 0) { throw 'Quiz test suite failed.' }
 }
 finally {

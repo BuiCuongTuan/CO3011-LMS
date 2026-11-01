@@ -22,18 +22,27 @@ export interface QuizQuestionsResponse<TOption extends StudentQuizOption = Stude
 }
 
 // A9b result only; does not replace the shared Submission contract used by A9a/A10.
-export interface QuizSubmissionResult {
+export interface QuizSubmissionHistoryItem {
   id: number;
   assignmentId: number;
   studentId: number;
   attemptNo: number;
-  status: 'GRADED';
+  status: 'SUBMITTED' | 'GRADED';
   isLate: boolean;
   submittedAt: string;
+  score: number | null;
+  gradedAt: string | null;
+  gradedBy: number | null;
+  file: null;
+  note: string | null;
+  feedback: string | null;
+}
+
+export interface QuizSubmissionResult extends QuizSubmissionHistoryItem {
+  status: 'GRADED';
   score: number;
   gradedAt: string;
   gradedBy: null;
-  file: null;
   note: null;
   feedback: null;
 }
