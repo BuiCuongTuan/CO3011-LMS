@@ -57,6 +57,9 @@ export interface Course {
 export type MaterialKind = "slide" | "pdf" | "video" | "link" | "doc";
 
 export interface Material {
+  id?: string; // id tài liệu trên backend
+  fileId?: string; // dùng để tải file
+  chapter?: string; // nhóm/chương
   t: string;
   kind: MaterialKind;
   size: string;
@@ -196,6 +199,8 @@ export interface AppContextValue {
   users: AdminUser[];
   materials: MaterialsByCourse;
   setMaterials: React.Dispatch<React.SetStateAction<MaterialsByCourse>>;
+  reloadCourses: () => Promise<void>;
+  reloadMaterials: (courseId: string) => Promise<void>;
   myCourses: string[];
   setMyCourses: React.Dispatch<React.SetStateAction<string[]>>;
   setCourses: React.Dispatch<React.SetStateAction<Course[]>>;

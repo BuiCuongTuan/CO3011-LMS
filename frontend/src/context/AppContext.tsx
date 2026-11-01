@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { AppContextValue, ConfirmOptions, CourseTab, GoParams, Modal, NewNotification, Role, Toast, View } from "../types";
-import { COURSES, INITIAL_ASSIGNMENTS, INITIAL_NOTIFS, INITIAL_USERS, MATERIALS } from "../data/mockData";
+import { INITIAL_ASSIGNMENTS, INITIAL_NOTIFS, INITIAL_USERS } from "../data/mockData";
+import type { Course, MaterialsByCourse } from "../types";
+import { courseService } from "../services/course.service";
+import { materialService } from "../services/material.service";
+import { toCourse, toMaterial } from "../data/apiMappers";
 import { Icon } from "../components/Icon";
 import { pathnameToView, resolveViewPath } from "../routes/navigation";
 import { useAuth } from "./AuthContext";
@@ -54,10 +58,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setView(v);
   }, [location.pathname]);
 
-  const [courses, setCourses] = useState(COURSES);
-  const [myCourses, setMyCourses] = useState(["c1"]); // courses taught by the lecturer persona
-  const [materials, setMaterials] = useState(MATERIALS);
-  const [assignments, setAssignments] = useState(INITIAL_ASSIGNMENTS);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [myCourses, setMyCourses] = useState<string[]>([]); // môn giảng viên phụ trách (backend chỉ trả môn của họ)
+  const [materials, setMaterials] = useState<MaterialsByCourse>({});
+  const [allAssignments, setAssignments] = useState(INITIAL_ASSIGNMENTS);
   const [notifs, setNotifs] = useState(INITIAL_NOTIFS);
   const [users, setUsers] = useState(INITIAL_USERS);
 
@@ -67,6 +71,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [modalClosing, setModalClosing] = useState(false);
   const toastId = useRef(0);
   const notifId = useRef(100);
+
+  const reloadMaterials = useCallback(async (id: string) => {
+    const items = await materialService.getMaterials(id);
+    setMaterials((m) => ({ ...m, [id]: items.map(toMaterial) }));
+  }, []);
+
+  const reloadCourses = useCallback(async () => {
+    const items = await courseService.getCourses();
+    const list = items.map(toCourse);
+    setCourses(list);
+    setMyCourses(list.map((c) => c.id));
+    await Promise.allSettled(list.map((c) => reloadMaterials(c.id)));
+  }, [reloadMaterials]);
+
+  // Tải môn học + tài liệu từ backend sau khi đăng nhập
+  useEffect(() => {
+    if (!auth.isAuthenticated) return;
+    reloadCourses().catch(() => undefined);
+  }, [auth.isAuthenticated, auth.role, reloadCourses]);
+
+  // Bài tập vẫn là dữ liệu mẫu (chưa có API A8): chỉ hiện bài thuộc môn học có thật
+  const assignments = useMemo(
+    () => allAssignments.filter((a) => courses.some((c) => c.id === a.course)),
+    [allAssignments, courses]
+  );
 
   const toast = useCallback((html: string, icon = "checkCircle") => {
     const id = ++toastId.current;
@@ -158,7 +187,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     logout: auth.logout,
     people: auth.people,
     view, courseId, assignId, courseTab, gradeSel, userFilter, setUserFilter,
-    courses, assignments, notifs, users, materials, setMaterials, myCourses, setMyCourses,
+    courses, assignments, notifs, users, materials, setMaterials, reloadCourses, reloadMaterials, myCourses, setMyCourses,
     setCourses, setAssignments, setNotifs, setUsers,
     go, toast, openModal, closeModal, openConfirm,
     settingsOpen, setSettingsOpen,

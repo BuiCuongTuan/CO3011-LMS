@@ -85,11 +85,12 @@ export default function StudentCourse() {
   const { courses, assignments, materials, courseId, courseTab, go } = app;
   const activeCourseId = paramCourseId || courseId;
   const c = courses.find((x) => x.id === activeCourseId) || courses[0];
+  const preview = useMatPreview();
+  if (!c) return <p style={{ color: "var(--muted)" }}>Đang tải môn học…</p>;
   const mats = materials[c.id] || [];
   const assigns = assignments.filter((a) => a.course === c.id);
   const activeTabCandidate = tabParam || courseTab;
   const tab = ["overview", "materials", "assigns", "grades"].includes(activeTabCandidate) ? activeTabCandidate : "overview";
-  const preview = useMatPreview();
   const setTab = (t: CourseTab) => app.go("s-course", { courseId: c.id, tab: t });
 
   let body;

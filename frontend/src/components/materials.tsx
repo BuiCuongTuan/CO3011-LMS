@@ -1,6 +1,11 @@
 import type { Course, Material, MaterialKind } from "../types";
 import { Icon } from "./Icon";
 import { useApp } from "../context/AppContext";
+import { materialService } from "../services/material.service";
+
+export const downloadMaterial = (m: Material) => {
+  if (m.fileId) window.location.assign(materialService.getFileDownloadUrl(m.fileId));
+};
 
 export const MAT_KIND: Record<MaterialKind, { lab: string; icon: string }> = {
   slide: { lab: "Slide bài giảng", icon: "present" },
@@ -16,12 +21,7 @@ function parseMatDate(d: string): Date {
   return m ? new Date(+m[3], +m[2] - 1, +m[1]) : new Date(0);
 }
 
-// Simulated document preview modal (paper sheet), as in the original app.
-export function openMatPreview(course: Course | undefined, m: Material): { course: Course | undefined; m: Material } {
-  return { course, m };
-}
-
-export function MatRow({ m, lect, delay, onPreview, onDelete }: { m: Material; lect?: boolean; delay?: number; onPreview?: (m: Material) => void; onDelete?: (m: Material) => void }) {
+export function MatRow({ m, lect, delay, onPreview, onDelete, onRename }: { m: Material; lect?: boolean; delay?: number; onPreview?: (m: Material) => void; onDelete?: (m: Material) => void; onRename?: (m: Material) => void }) {
   const { toast } = useApp();
   const k = matKind(m);
   return (
@@ -40,12 +40,19 @@ export function MatRow({ m, lect, delay, onPreview, onDelete }: { m: Material; l
         </div>
       </div>
       <div className="mat-actions">
-        <button className="btn ghost sm" onClick={() => onPreview && onPreview(m)}>
-          <Icon name="eye" size={15} /> Xem trước
-        </button>
-        <button className="btn ghost sm" onClick={() => toast("Đang tải xuống <b>" + m.t + "</b>", "download")}>
+        {m.kind === "pdf" ? (
+          <button className="btn ghost sm" onClick={() => onPreview && onPreview(m)}>
+            <Icon name="eye" size={15} /> Xem trước
+          </button>
+        ) : null}
+        <button className="btn ghost sm" onClick={() => { downloadMaterial(m); toast("Đang tải xuống <b>" + m.t + "</b>", "download"); }}>
           <Icon name="download" size={15} /> Tải xuống
         </button>
+        {lect ? (
+          <button className="mat-del" aria-label="Đổi tên tài liệu" title="Đổi tên tài liệu" onClick={() => onRename && onRename(m)}>
+            <Icon name="edit" size={16} />
+          </button>
+        ) : null}
         {lect ? (
           <button className="mat-del" aria-label="Xóa tài liệu" title="Xóa tài liệu" onClick={() => onDelete && onDelete(m)}>
             <Icon name="x" size={16} />
@@ -56,82 +63,45 @@ export function MatRow({ m, lect, delay, onPreview, onDelete }: { m: Material; l
   );
 }
 
-// Materials grouped by kind (Slide / PDF / Video / Link / Doc), newest first.
-export function MatList({ mats, lect, onPreview, onDelete }: { mats: Material[]; lect?: boolean; onPreview?: (m: Material) => void; onDelete?: (m: Material) => void }) {
-  const order: MaterialKind[] = ["slide", "pdf", "video", "link", "doc"];
-  const groups: Record<string, Material[]> = {};
+// Materials grouped by chapter (tự nhiên: "Chương 2" trước "Chương 10"; không có chương -> "Khác" cuối), newest first.
+export function MatList({ mats, lect, onPreview, onDelete, onRename }: { mats: Material[]; lect?: boolean; onPreview?: (m: Material) => void; onDelete?: (m: Material) => void; onRename?: (m: Material) => void }) {
+  const OTHER = "Khác";
+  const groups = new Map<string, Material[]>();
   mats.forEach((m) => {
-    const key = MAT_KIND[m.kind] ? m.kind : "doc";
-    (groups[key] = groups[key] || []).push(m);
+    const key = m.chapter || OTHER;
+    groups.set(key, [...(groups.get(key) || []), m]);
   });
+  const keys = Array.from(groups.keys()).sort((a, b) =>
+    a === OTHER ? 1 : b === OTHER ? -1 : a.localeCompare(b, "vi", { numeric: true })
+  );
   let delay = 0;
   return (
     <>
-      {order
-        .filter((k) => groups[k])
-        .map((k) => {
-          const items = groups[k].slice().sort((a, b) => parseMatDate(b.date).getTime() - parseMatDate(a.date).getTime());
-          return (
-            <div key={k}>
-              <div className="mat-group-head">
-                <span className="mg-label">{MAT_KIND[k].lab}</span>
-                <span className="mg-count">{items.length} tài liệu</span>
-              </div>
-              {items.map((m, i) => {
-                const d = delay;
-                delay += 55;
-                return <MatRow key={k + "-" + i} m={m} lect={lect} delay={d} onPreview={onPreview} onDelete={onDelete} />;
-              })}
+      {keys.map((k) => {
+        const items = groups.get(k)!.slice().sort((a, b) => parseMatDate(b.date).getTime() - parseMatDate(a.date).getTime());
+        return (
+          <div key={k}>
+            <div className="mat-group-head">
+              <span className="mg-label">{k}</span>
+              <span className="mg-count">{items.length} tài liệu</span>
             </div>
-          );
-        })}
+            {items.map((m, i) => {
+              const d = delay;
+              delay += 55;
+              return <MatRow key={m.id ?? k + "-" + i} m={m} lect={lect} delay={d} onPreview={onPreview} onDelete={onDelete} onRename={onRename} />;
+            })}
+          </div>
+        );
+      })}
     </>
   );
 }
 
-// Preview modal body used with the app modal system.
-export function MatPreviewBody({ course: _course, m }: { course: Course | undefined; m: Material }) {
-  const { closeModal, toast } = useApp();
-  const k = matKind(m);
-  return (
-    <>
-      <div className="preview-sheet">
-        <div className="pv-kicker">{k.lab}</div>
-        <h4>{m.t}</h4>
-        <div className="pv-line" style={{ width: "88%" }} />
-        <div className="pv-line" style={{ width: "94%" }} />
-        <div className="pv-line" style={{ width: "76%" }} />
-        <div className="pv-line" style={{ width: "90%" }} />
-        <div className="pv-line" style={{ width: "58%" }} />
-      </div>
-      <p style={{ fontSize: 13, color: "var(--muted)", margin: "14px 0 0" }}>
-        Đây là khung xem trước trong bản demo — tải xuống để mở file đầy đủ trên máy của bạn.
-      </p>
-      <div className="modal-foot">
-        <button className="btn ghost" onClick={closeModal}>Đóng</button>
-        <button
-          className="btn"
-          onClick={() => {
-            closeModal();
-            toast("Đang tải xuống <b>" + m.t + "</b>", "download");
-          }}
-        >
-          <Icon name="download" size={16} /> Tải xuống
-        </button>
-      </div>
-    </>
-  );
-}
-
+// "Xem trước": PDF mở ở tab mới, các loại khác tải về.
 export function useMatPreview() {
-  const { openModal } = useApp();
-  return (course: Course | undefined, m: Material) => {
-    const k = matKind(m);
-    openModal({
-      icon: k.icon,
-      title: "Xem trước tài liệu",
-      desc: (course ? course.code + " · " : "") + k.lab + " · " + m.size + " · Đăng ngày " + m.date,
-      body: <MatPreviewBody course={course} m={m} />,
-    });
+  return (_course: Course | undefined, m: Material) => {
+    if (!m.fileId) return;
+    if (m.kind === "pdf") window.open(materialService.getFilePreviewUrl(m.fileId), "_blank", "noopener");
+    else downloadMaterial(m);
   };
 }

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { materialService } from "../../services/material.service";
+import { getApiErrorMessage } from "../../services/apiClient";
 import { useParams, useSearchParams } from "react-router-dom";
 import type { Assignment, Course, CourseTab, Material } from "../../types";
 import { Icon } from "../../components/Icon";
@@ -9,7 +11,7 @@ import { EmptyIllo } from "../../components/art";
 import { Avatar } from "../../components/ui";
 import { useApp } from "../../context/AppContext";
 import { fmtScore, initials, parseDeadline, scoreClass, subCounts } from "../../data/helpers";
-import { useAddMaterial, useCreateAssign } from "./modals";
+import { useAddMaterial, useCreateAssign, useRenameMaterial } from "./modals";
 
 function Overview({ c, assigns, mats, onShowAssigns }: { c: Course; assigns: Assignment[]; mats: Material[]; onShowAssigns: () => void }) {
   let done = 0, slots = 0, pending = 0;
@@ -120,14 +122,16 @@ export default function LecturerCourse() {
   const tabParam = searchParams.get("tab") as CourseTab | null;
   const { courses, assignments, materials, courseId, courseTab, go, setMaterials, openConfirm, toast } = app;
   const activeCourseId = paramCourseId || courseId;
-  const c = courses.find((x) => x.id === activeCourseId) || courses.find((x) => x.id === "c1") || courses[0];
+  const c = courses.find((x) => x.id === activeCourseId) || courses[0];
+  const preview = useMatPreview();
+  const addMaterial = useAddMaterial();
+  const renameMaterial = useRenameMaterial();
+  const createAssign = useCreateAssign();
+  if (!c) return <p style={{ color: "var(--muted)" }}>Đang tải môn học…</p>;
   const mats = materials[c.id] || [];
   const assigns = assignments.filter((a) => a.course === c.id);
   const activeTabCandidate = tabParam || courseTab;
   const tab = ["overview", "materials", "assigns", "roster"].includes(activeTabCandidate) ? activeTabCandidate : "overview";
-  const preview = useMatPreview();
-  const addMaterial = useAddMaterial();
-  const createAssign = useCreateAssign();
   const setTab = (t: CourseTab) => go("l-course", { courseId: c.id, tab: t });
 
   const deleteMat = (m: Material) =>
@@ -136,9 +140,14 @@ export default function LecturerCourse() {
       desc: "Tài liệu “" + m.t + "” sẽ bị gỡ khỏi môn " + c.code + ". Sinh viên sẽ không còn thấy tài liệu này.",
       confirmLabel: "Xóa tài liệu",
       danger: true,
-      onConfirm: () => {
-        setMaterials((all) => ({ ...all, [c.id]: (all[c.id] || []).filter((x) => x !== m) }));
-        toast("Đã xóa tài liệu khỏi môn học.", "check");
+      onConfirm: async () => {
+        try {
+          await materialService.deleteMaterial(m.id as string);
+          setMaterials((all) => ({ ...all, [c.id]: (all[c.id] || []).filter((x) => x.id !== m.id) }));
+          toast("Đã xóa tài liệu khỏi môn học.", "check");
+        } catch (err) {
+          toast("<b>Không xóa được tài liệu</b> — " + getApiErrorMessage(err), "alert");
+        }
       },
     });
 
@@ -154,7 +163,7 @@ export default function LecturerCourse() {
           </button>
         </div>
         {mats.length ? (
-          <MatList mats={mats} lect onPreview={(m) => preview(c, m)} onDelete={deleteMat} />
+          <MatList mats={mats} lect onPreview={(m) => preview(c, m)} onDelete={deleteMat} onRename={(m) => renameMaterial(c, m)} />
         ) : (
           <EmptyIllo name="materials" title="Chưa có tài liệu nào" sub="Bấm “Đăng tài liệu mới” ở trên để chia sẻ slide và bài giảng cho lớp." />
         )}

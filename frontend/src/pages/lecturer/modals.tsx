@@ -1,11 +1,12 @@
-import type { Assignment, AssignmentType, Course, Submission } from "../../types";
+import type { Assignment, AssignmentType, Course, Material, Submission } from "../../types";
 import { useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { Dropdown, StatusChip, Switch } from "../../components/ui";
-import { randomArt } from "../../components/art";
+import { courseService } from "../../services/course.service";
+import { materialService } from "../../services/material.service";
+import { getApiErrorMessage } from "../../services/apiClient";
 import { useApp } from "../../context/AppContext";
 import { QUIZ_C3 } from "../../data/mockData";
-import { demoNow } from "../../data/helpers";
 
 export const ART_NAMES: Record<string, string> = {
   network: "Mạng lưới liên kết",
@@ -17,11 +18,6 @@ export const ART_NAMES: Record<string, string> = {
   circuit: "Mạch điện tử",
   grad: "Mũ tốt nghiệp",
 };
-
-function fmtDate(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
-}
 
 /* ---------------- Create assignment ---------------- */
 function CreateAssignBody({ courseId }: { courseId: string }) {
@@ -165,31 +161,31 @@ function CreateCourseBody() {
   const app = useApp();
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
-  const [students, setStudents] = useState<number | string>(45);
   const [desc, setDesc] = useState("");
-  const save = () => {
-    if (!name.trim() || !code.trim()) {
-      app.toast("<b>Thiếu thông tin</b> — hãy nhập tên và mã môn học.", "alert");
+  const [semester, setSemester] = useState("HK261");
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    if (!name.trim() || !code.trim() || !semester.trim()) {
+      app.toast("<b>Thiếu thông tin</b> — hãy nhập tên, mã môn học và học kỳ.", "alert");
       return;
     }
-    const art = randomArt();
-    const nc: Course = {
-      id: "c" + Date.now(),
-      art,
-      code: code.trim().toUpperCase(),
-      name: name.trim(),
-      lecturer: app.people.name,
-      students: Number(students) || 45,
-      banner: "cb-" + ((app.courses.length % 4) + 1),
-      icon: "layers",
-      desc: desc.trim() || "Môn học mới được tạo trên hệ thống HCMUT Learn.",
-    };
-    app.setCourses((list) => [...list, nc]);
-    app.setMyCourses((list) => [...list, nc.id]);
-    app.setMaterials((m) => ({ ...m, [nc.id]: [] }));
-    app.closeModal();
-    app.toast("<b>Đã tạo môn học " + nc.code + "</b> — nền minh họa được chọn ngẫu nhiên: <b>" + ART_NAMES[art] + "</b>.", "checkCircle");
-    app.go("l-courses");
+    setBusy(true);
+    try {
+      const created = await courseService.createCourse({
+        code: code.trim().toUpperCase(),
+        name: name.trim(),
+        semester: semester.trim(),
+        description: desc.trim() || undefined,
+      });
+      await app.reloadCourses();
+      app.closeModal();
+      app.toast("<b>Đã tạo môn học " + created.code + "</b> — nền minh họa được chọn ngẫu nhiên.", "checkCircle");
+      if (app.role === "lecturer") app.go("l-courses");
+    } catch (err) {
+      app.toast("<b>Không tạo được môn học</b> — " + getApiErrorMessage(err), "alert");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <>
@@ -205,8 +201,8 @@ function CreateCourseBody() {
             <input placeholder="VD: CO4021" value={code} onChange={(e) => setCode(e.target.value)} />
           </div>
           <div className="field">
-            <label>Số sinh viên dự kiến</label>
-            <input type="number" value={students} min={1} max={300} onChange={(e) => setStudents(e.target.value)} />
+            <label>Học kỳ</label>
+            <input placeholder="VD: HK261" value={semester} onChange={(e) => setSemester(e.target.value)} />
           </div>
         </div>
         <div className="field">
@@ -217,12 +213,12 @@ function CreateCourseBody() {
       <div className="form-sec">
         <div className="form-sec-t">Hình nền minh họa</div>
         <p style={{ fontSize: 13.5, color: "var(--muted)", margin: 0 }}>
-          Hệ thống sẽ <b style={{ color: "var(--ink-2)" }}>tự động chọn ngẫu nhiên</b> một illustration trong bộ nền BK (mạng lưới, mã nguồn, bánh răng, biểu đồ, sách, ý tưởng, mạch điện, tốt nghiệp) — mỗi môn một nền khác nhau, không trùng với môn vừa tạo trước đó.
+          Backend không lưu ảnh: hệ thống <b style={{ color: "var(--ink-2)" }}>tự động chọn ngẫu nhiên</b> một illustration trong bộ nền BK cho mỗi môn học.
         </p>
       </div>
       <div className="modal-foot">
         <button className="btn ghost" onClick={app.closeModal}>Hủy</button>
-        <button className="btn" onClick={save}>
+        <button className="btn" onClick={save} disabled={busy}>
           <Icon name="plus" size={15} /> Tạo môn học
         </button>
       </div>
@@ -236,7 +232,7 @@ export function useCreateCourse() {
     openModal({
       icon: "book",
       title: "Tạo môn học mới",
-      desc: "Môn học xuất hiện ngay trong danh sách bạn phụ trách, kèm một nền minh họa BK được chọn ngẫu nhiên.",
+      desc: "Môn học được tạo trong hệ thống, kèm một nền minh họa BK được chọn ngẫu nhiên. Thêm giảng viên và sinh viên vào môn sau khi tạo.",
       body: <CreateCourseBody />,
     });
 }
@@ -244,46 +240,126 @@ export function useCreateCourse() {
 /* ---------------- Add material ---------------- */
 function AddMaterialBody({ course: c }: { course: Course }) {
   const app = useApp();
+  const [chapter, setChapter] = useState("");
   const [title, setTitle] = useState("");
-  const [picked, setPicked] = useState("TaiLieuMoi.pdf");
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const save = () => {
-    const t = title.trim() || picked.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ");
-    app.setMaterials((m) => ({
-      ...m,
-      [c.id]: [{ t, kind: "pdf", size: "2,4 MB", date: fmtDate(demoNow()) }, ...(m[c.id] || [])],
-    }));
-    app.closeModal();
-    app.toast("<b>Đã đăng tài liệu</b> vào môn " + c.code + ". Sinh viên sẽ thấy ngay trong mục Tài liệu.", "checkCircle");
+  const chapters = Array.from(new Set((app.materials[c.id] || []).map((m) => m.chapter).filter(Boolean))) as string[];
+  const save = async () => {
+    if (!files.length) {
+      app.toast("<b>Thiếu file</b> — hãy chọn ít nhất một file tài liệu.", "alert");
+      return;
+    }
+    setBusy(true);
+    let done = 0;
+    try {
+      for (const file of files) {
+        // Tên tài liệu chỉ áp dụng khi đăng 1 file; nhiều file thì lấy theo tên file
+        const t = (files.length === 1 && title.trim()) || file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ");
+        await materialService.uploadMaterial(c.id, { title: t, chapter: chapter.trim() || undefined, kind: "doc", file });
+        done++;
+      }
+      app.closeModal();
+      app.toast("<b>Đã đăng " + done + " tài liệu</b> vào môn " + c.code + (chapter.trim() ? " · " + chapter.trim() : "") + ".", "checkCircle");
+    } catch (err) {
+      app.toast("<b>Không đăng được tài liệu" + (done ? " (đã đăng " + done + "/" + files.length + ")" : "") + "</b> — " + getApiErrorMessage(err), "alert");
+    } finally {
+      if (done) await app.reloadMaterials(c.id).catch(() => undefined);
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <div className="field">
+        <label>Chương / nhóm tài liệu</label>
+        <input list="chapter-options" placeholder="VD: Chương 1" value={chapter} onChange={(e) => setChapter(e.target.value)} />
+        <datalist id="chapter-options">
+          {chapters.map((ch) => <option key={ch} value={ch} />)}
+        </datalist>
+        <div className="hint">Các tài liệu cùng chương sẽ được gom thành một nhóm. Bỏ trống nếu không thuộc chương nào.</div>
+      </div>
+      {files.length <= 1 ? (
+        <div className="field">
+          <label>Tên tài liệu</label>
+          <input placeholder="Bỏ trống để dùng tên file" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </div>
+      ) : null}
+      <div className="dropzone" role="button" tabIndex={0} onClick={() => fileRef.current?.click()}>
+        <Icon name="upload" size={32} />
+        <b>Bấm để chọn một hoặc nhiều file</b>
+        <span>PDF, PPTX, DOCX · quản lý riêng theo môn học này</span>
+      </div>
+      <input type="file" multiple ref={fileRef} className="hidden" onChange={(e) => e.target.files?.length && setFiles(Array.from(e.target.files))} />
+      {files.map((f, i) => (
+        <div className="list-row" key={i} style={{ marginTop: 10, boxShadow: "none" }}>
+          <div className="file-ic"><Icon name="fileText" size={20} /></div>
+          <div className="grow">
+            <h5>{f.name}</h5>
+            <div className="sub">{(f.size / (1024 * 1024)).toFixed(1).replace(".", ",")} MB</div>
+          </div>
+          <StatusChip tone="green">Sẵn sàng</StatusChip>
+        </div>
+      ))}
+      <div className="modal-foot">
+        <button className="btn ghost" onClick={app.closeModal}>Hủy</button>
+        <button className="btn" onClick={save} disabled={busy}>
+          <Icon name="check" size={15} /> Đăng {files.length > 1 ? files.length + " tài liệu" : "tài liệu"}
+        </button>
+      </div>
+    </>
+  );
+}
+
+/* ---------------- Rename material ---------------- */
+function RenameMaterialBody({ course: c, material: m }: { course: Course; material: Material }) {
+  const app = useApp();
+  const [title, setTitle] = useState(m.t);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    const t = title.trim();
+    if (!t) {
+      app.toast("<b>Thiếu tên</b> — tên tài liệu không được để trống.", "alert");
+      return;
+    }
+    if (t === m.t) return app.closeModal();
+    setBusy(true);
+    try {
+      await materialService.updateMaterial(m.id as string, { title: t });
+      await app.reloadMaterials(c.id);
+      app.closeModal();
+      app.toast("<b>Đã đổi tên tài liệu</b>.", "checkCircle");
+    } catch (err) {
+      app.toast("<b>Không đổi được tên</b> — " + getApiErrorMessage(err), "alert");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <>
       <div className="field">
         <label>Tên tài liệu</label>
-        <input placeholder="VD: Slide Chương 4 — Quản lý rủi ro" value={title} onChange={(e) => setTitle(e.target.value)} />
-      </div>
-      <div className="dropzone" role="button" tabIndex={0} onClick={() => fileRef.current?.click()}>
-        <Icon name="upload" size={32} />
-        <b>Bấm để chọn file tài liệu</b>
-        <span>PDF, PPTX, DOCX · quản lý riêng theo môn học này</span>
-      </div>
-      <input type="file" ref={fileRef} className="hidden" onChange={(e) => e.target.files?.length && setPicked(e.target.files[0].name)} />
-      <div className="list-row" style={{ marginTop: 12, boxShadow: "none" }}>
-        <div className="file-ic"><Icon name="fileText" size={20} /></div>
-        <div className="grow">
-          <h5>{picked}</h5>
-          <div className="sub">Đã chọn file</div>
-        </div>
-        <StatusChip tone="green">Sẵn sàng</StatusChip>
+        <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} />
       </div>
       <div className="modal-foot">
         <button className="btn ghost" onClick={app.closeModal}>Hủy</button>
-        <button className="btn" onClick={save}>
-          <Icon name="check" size={15} /> Đăng tài liệu
+        <button className="btn" onClick={save} disabled={busy}>
+          <Icon name="check" size={15} /> Lưu
         </button>
       </div>
     </>
   );
+}
+
+export function useRenameMaterial() {
+  const { openModal } = useApp();
+  return (c: Course, m: Material) =>
+    openModal({
+      icon: "edit",
+      title: "Đổi tên tài liệu",
+      desc: c.code + " · " + m.t,
+      body: <RenameMaterialBody course={c} material={m} />,
+    });
 }
 
 export function useAddMaterial() {
