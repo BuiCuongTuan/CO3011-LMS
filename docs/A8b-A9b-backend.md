@@ -1,6 +1,6 @@
 # Đặc tả backend A8b và A9b
 
-Cập nhật: 01/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai và kiểm thử backend A8b/A9b. Đã có khung module, DTO và helper transaction; API nghiệp vụ chưa được triển khai hoặc bật trong ứng dụng.
+Cập nhật: 01/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai và kiểm thử backend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi; A9b hiện mới có DTO, chưa có API nộp/chấm/lịch sử. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Schema chung có lỗi enum; kết quả PostgreSQL được xác minh với điều chỉnh riêng cho schema test, không phải xác nhận schema gốc triển khai được.
 
 Tài liệu xác định hợp đồng API và quy tắc backend cho A8b (bài tập trắc nghiệm và chấm tự động) và A9b (sinh viên làm bài trắc nghiệm). Kết quả cần đạt là giảng viên lưu được đề, sinh viên nộp được đáp án và backend chấm, lưu, trả điểm cùng lịch sử. Có thể nghiệm thu bằng HTTP API và PostgreSQL, không phụ thuộc giao diện.
 
@@ -187,7 +187,7 @@ Ví dụ details.field: `questions[0].options`, `answers[1].selectedOptionIds`, 
 
 ## 9. Cấu trúc và trạng thái triển khai
 
-QuizModule chưa được import vào AppModule; controller chưa khai báo HTTP handler. Chưa có API đọc/lưu câu hỏi, nộp/chấm bài hoặc lịch sử hoạt động. Không thay đổi schema/migration chung.
+QuizModule đã được import vào AppModule, có GET và PUT `/api/v1/assignments/:assignmentId/questions`. GET kiểm tra quyền và loại đáp án đúng khỏi dữ liệu sinh viên; PUT khóa bản ghi bài tập, kiểm tra chưa có bài nộp rồi thay toàn bộ đề trong transaction. A9b nộp/chấm/lịch sử chưa được triển khai. Không thay đổi schema/migration chung.
 
 ```text
 backend/src/quiz/
@@ -196,21 +196,28 @@ backend/src/quiz/
   quiz.service.ts
   quiz.repository.ts
   quiz.types.ts
+  quiz-auth.guard.ts
+  quiz-assignment-id.pipe.ts
   dto/
     replace-quiz-questions.dto.ts
     submit-quiz.dto.ts
   quiz-dto.test.ts
   quiz-repository.test.ts
+  quiz-http.test.ts
+  quiz-postgres.test.ts
+  testing/
+    compose.yaml
+    run-postgres-tests.ps1
 ```
 
-| Thành phần | Đã chuẩn bị | Phần triển khai tiếp |
+| Thành phần | Đã triển khai | Phần còn lại |
 | --- | --- | --- |
-| QuizModule | Import AuthModule/DatabaseModule; đăng ký controller, service, repository; export QuizService | Đăng ký vào AppModule khi có API thật; đây là điểm nối vào file dùng chung cần báo rõ trước khi sửa |
-| QuizController | Khung controller dùng AuthGuard/RolesGuard hiện có, chưa có route | A8b GET/PUT câu hỏi; xác định nơi sở hữu route nộp bài dùng chung trước khi nối A9b |
-| QuizService | Khung service inject QuizRepository | Quyền theo môn, trạng thái/loại bài, deadline, kiểm tra ID thuộc đề, chấm điểm |
-| QuizRepository | Transaction trên một PoolClient, commit/rollback và release; loại kết nối nếu rollback thất bại | Truy vấn có tham số, khóa bản ghi bài tập, đọc/ghi câu hỏi và bài nộp |
+| QuizModule | Import AuthModule/DatabaseModule; đăng ký controller, service, repository; export QuizService | Đã đăng ký vào AppModule để bật A8b |
+| QuizController | GET/PUT câu hỏi, RolesGuard và QuizAuthGuard ủy quyền cho AuthGuard hiện có | Xác định nơi sở hữu route nộp bài dùng chung trước khi nối A9b |
+| QuizService | Quyền theo môn, loại bài/công bố, chặn thay đề khi có bài nộp, mapper phản hồi | Deadline, kiểm tra answers thuộc đề, chấm điểm và lịch sử A9b |
+| QuizRepository | Transaction trên một PoolClient; truy vấn có tham số; FOR SHARE khi GET, FOR UPDATE khi PUT; đọc/thay câu hỏi | Truy vấn ghi bài nộp, đáp án và lịch sử A9b |
 | DTO | Validation cấu trúc đề và answers, không tự chuyển chuỗi số/boolean sang số/boolean | Kiểm tra quan hệ trong CSDL tiếp tục thuộc service |
-| Kiểu phản hồi | Kiểu lựa chọn sinh viên không khai báo isCorrect; kiểu giảng viên có isCorrect; kết quả riêng của A9b | Mapper tạo object mới và loại isCorrect khi trả cho sinh viên; kiểu TypeScript tự nó không loại trường tại runtime |
+| Kiểu phản hồi | Kiểu lựa chọn sinh viên không khai báo isCorrect; kiểu giảng viên có isCorrect; kết quả riêng của A9b | Mapper A8b đã tạo object mới và bỏ isCorrect ở runtime cho sinh viên; kiểu kết quả A9b chưa có API sử dụng |
 
 Không sửa các file trống trong controllers/models/routes để tránh nhận triển khai toàn bộ module bài tập hoặc nộp file của thành viên khác.
 
@@ -222,14 +229,23 @@ SubmitQuizDto nhận đúng `{ answers: [...] }`. QuestionId/lựa chọn là s�
 
 DTO được thiết kế cho ValidationPipe hiện có với `transform`, `whitelist`, `forbidNonWhitelisted`. Khi nối route phải khai báo đúng lớp DTO để pipeline chạy. Không dùng DTO quiz cho nhánh FILE.
 
-Các kiểm tra chưa thể làm bằng DTO: người dùng thuộc môn, bài đã công bố, deadline, questionId thuộc bài, optionId thuộc câu, cấu hình maxScore, đề đã có bài nộp. Chúng cần truy vấn và xử lý trong service khi triển khai nghiệp vụ.
+Các kiểm tra chưa thể làm bằng DTO: người dùng thuộc môn, bài đã công bố, deadline, questionId thuộc bài, optionId thuộc câu, cấu hình maxScore, đề đã có bài nộp. A8b đã xử lý membership, công bố, loại bài và bài nộp trong service. Các kiểm tra riêng A9b còn lại sẽ được triển khai cùng luồng nộp bài.
 
 ## 10. Rà soát SQL thực tế
 
-Nguồn rà soát: [database/schema.sql](../database/schema.sql). Đây là kiểm tra tĩnh nội dung file, chưa xác minh database đang chạy có cùng schema. Không dựa vào mô tả trong tài liệu Word để kết luận một ràng buộc đã tồn tại.
+Nguồn rà soát: [database/schema.sql](../database/schema.sql), đối chiếu bằng PostgreSQL 16 trong Docker. Chạy nguyên file gặp lỗi `42804` khi tạo khóa ngoại `fk_course_member_user_role`: cột `course_members.member_role` dùng enum member_role, còn `users.role` dùng enum user_role. Hai enum khác nhau không phải cùng kiểu dữ liệu dù có nhãn trùng nhau; xem [tài liệu PostgreSQL 16](https://www.postgresql.org/docs/16/datatype-enum.html#DATATYPE-ENUM-TYPE-SAFETY).
+
+Không sửa schema chung. Test mặc định giữ nguyên schema và báo lỗi này. Chỉ khi bật rõ `-AllowSchemaCompatibility`, bộ test thay định nghĩa cột membership trong bản DDL được nạp vào schema test tạm thành:
+
+```sql
+member_role user_role NOT NULL CHECK (member_role IN ('LECTURER', 'STUDENT')),
+```
+
+Điều chỉnh này chỉ có trong bộ nhớ khi dựng CSDL test, giữ kiểm tra vai trò membership và FK ghép; không ghi vào schema.sql, migration, seed hoặc CSDL ứng dụng. Đây là điều kiện để kiểm tra độc lập phần quiz, chưa thay thế quyết định sửa schema của người phụ trách CSDL.
 
 | Hạng mục | SQL thực tế | Cách xử lý trong phạm vi quiz |
 | --- | --- | --- |
+| FK vai trò thành viên | Khai báo FK ghép có lỗi kiểu enum 42804, schema gốc chưa tạo thành công | Chuyển phát hiện cho người phụ trách CSDL; chỉ điều chỉnh fixture test khi bật tùy chọn rõ ràng |
 | Câu hỏi chỉ gắn với QUIZ | Có FK ghép assignment_id/assignment_type và CHECK assignment_type=QUIZ | Dùng lại; service vẫn kiểm tra để trả lỗi nghiệp vụ |
 | Lựa chọn thuộc câu hỏi | quiz_options.question_id có FK | Khi nộp, đối chiếu selected_option_id với question_id; FK riêng lẻ hiện chưa đủ |
 | Câu trả lời gắn đúng câu và đúng bài nộp | quiz_answers có ba FK độc lập | Service đối chiếu toàn bộ quan hệ trong transaction trước khi ghi |
@@ -242,11 +258,12 @@ Nguồn rà soát: [database/schema.sql](../database/schema.sql). Đây là ki�
 | Thời gian nộp | submitted_at/deadline_at là TIMESTAMPTZ; mặc định CURRENT_TIMESTAMP là thời điểm bắt đầu transaction | A9b lấy clock_timestamp() sau khi khóa, lưu và so sánh cùng thời điểm |
 | Index hỗ trợ truy vấn quiz | Có PK và UNIQUE nói trên; FK không tự tạo index phía tham chiếu | Khi có truy vấn thật, đo và đề xuất index riêng nếu cần; chưa sửa schema |
 
-Kết luận: có thể triển khai A8b/A9b trên schema hiện tại bằng validation tại service và transaction, không cần tự sửa schema chung hiện tại. Các bảo vệ tại service chỉ áp dụng cho luồng qua module quiz; không bảo đảm dữ liệu do module khác hoặc SQL trực tiếp ghi. Nếu nhóm muốn tăng bảo vệ ở mức DB, cần đề xuất migration riêng và thống nhất với người phụ trách CSDL trước.
+Kết luận: SQL nghiệp vụ A8b đã chạy được trên PostgreSQL 16 với fixture tương thích; schema chung nguyên bản vẫn cần xử lý lỗi enum trước khi dựng ứng dụng từ đầu. Chưa sửa schema chung trong phạm vi quiz. Các bảo vệ tại service chỉ áp dụng cho luồng qua module quiz; không bảo đảm dữ liệu do module khác hoặc SQL trực tiếp ghi. Nếu nhóm muốn tăng bảo vệ ở mức DB, cần đề xuất migration riêng và thống nhất với người phụ trách CSDL trước.
 
 ## 11. Điểm nối kỹ thuật
 
-- AppModule: cần một lần import QuizModule để bật API A8b khi đã triển khai. Hiện chưa sửa.
+- AppModule: đã thêm import QuizModule để bật hai API A8b; đây là thay đổi duy nhất vào mã module dùng chung. Không thêm route nộp bài.
+- QuizAuthGuard: ủy quyền cho instance AuthGuard do AuthModule export; tránh khởi tạo AuthGuard trong QuizModule nơi JwtService không được export. Không sửa AuthModule hoặc đăng ký một cấu hình JWT riêng.
 - POST `/assignments/:assignmentId/submissions`: phải có một HTTP handler điều phối FILE và QUIZ. QuizService xử lý phần QUIZ; không tạo handler trùng route hoặc áp DTO quiz cho multipart A9a.
 - GET `/assignments/:assignmentId/submissions/me`: giữ quyền sở hữu route chung; nhánh QUIZ dùng logic lịch sử riêng, không thay hành vi FILE.
 - AuthModule, RolesGuard, DatabaseService, ApiError: chỉ sử dụng lại, không sửa cấu hình, cách xác thực hoặc lỗi của các module hiện có.
@@ -254,18 +271,58 @@ Kết luận: có thể triển khai A8b/A9b trên schema hiện tại bằng va
 
 ## 12. Chạy và kiểm thử
 
+### Kiểm tra nhanh
+
 Chạy trong thư mục backend sau khi cài dependency từ package-lock:
 
 ```powershell
 npm.cmd run build
-node --test dist/quiz/quiz-dto.test.js dist/quiz/quiz-repository.test.js
-npm.cmd test
+node --test dist/quiz/quiz-dto.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js dist/auth.test.js
 ```
 
-Hai file test quiz kiểm tra validation đầu vào và vòng đời transaction bằng client giả. npm test hiện chỉ chạy bộ test A5; chưa sửa script dùng chung. Các kiểm tra hiện có không thay thế kiểm thử HTTP quiz và PostgreSQL thật khi API được triển khai.
+Kiểm thử gồm validation DTO, vòng đời transaction, HTTP A8b và hồi quy A5. Test HTTP dùng fixture chỉ thay DatabaseService; JWT/guard, ValidationPipe, controller, service và repository là mã thật. Kết quả: 19 test/subtest qua. Không sửa script npm test dùng chung; script đó hiện chỉ chạy A5.
 
-Kết quả xác minh ngày 01/11/2026: build thành công; 9/9 test quiz và 2/2 test A5 qua. Test A5 được chạy bằng `node --test dist/auth.test.js` sau build; lần chạy trong sandbox lỗi fetch localhost, chạy lại ngoài sandbox thành công. Không sửa test hoặc mã A5 để khắc phục lỗi môi trường.
+### PostgreSQL 16 trong Docker
+
+Chạy từ thư mục gốc repo:
+
+```powershell
+& './backend/src/quiz/testing/run-postgres-tests.ps1'
+```
+
+Script tạo project Compose riêng `lms-quiz-test`, PostgreSQL 16 tại `127.0.0.1:55432`, database `lms_quiz_test`. Mật khẩu trong compose chỉ dành cho CSDL test localhost. Dữ liệu dùng tmpfs, không dùng volume CSDL ứng dụng. Mỗi lần chạy tạo schema có tên ngẫu nhiên, nạp DDL và dữ liệu test riêng rồi dọn schema; script dọn container/network ở finally, kể cả khi test thất bại. Không nạp seed.sql hoặc sửa backend/.env, DATABASE_URL của phiên làm việc được giữ nguyên.
+
+Mặc định test nạp nguyên schema.sql và hiện thất bại với lỗi 42804 đã nêu ở mục 10. Để chỉ kiểm tra module quiz bằng fixture tương thích, phải bật tùy chọn rõ ràng:
+
+```powershell
+& './backend/src/quiz/testing/run-postgres-tests.ps1' -AllowSchemaCompatibility
+```
+
+Trong phiên xác minh, Docker Hub/ECR gặp lỗi DNS ở endpoint tải layer. Đã tải được cùng dòng image PostgreSQL 16 qua [cache Docker Hub do Google vận hành](https://docs.cloud.google.com/artifact-registry/docs/pull-cached-dockerhub-images); không thay cấu hình Docker toàn máy. Lệnh đã chạy thành công:
+
+```powershell
+& './backend/src/quiz/testing/run-postgres-tests.ps1' `
+  -PostgresImage 'mirror.gcr.io/library/postgres:16-alpine' `
+  -AllowSchemaCompatibility
+```
+
+Script tự build rồi chạy test quiz, PostgreSQL và A5. File quiz-postgres.test.ts chỉ chạy khi có QUIZ_TEST_DATABASE_URL, nếu chạy riêng không có biến này thì được đánh dấu skip. Bộ test giới hạn URL vào localhost:55432/lms_quiz_test để tránh nạp DDL vào database khác. Ứng dụng dùng DatabaseService thật, không override provider. Khi kết thúc, các biến môi trường do runner đặt được khôi phục.
+
+### Kết quả và giới hạn
+
+Kết quả ngày 01/11/2026: build thành công; 26 test/subtest qua, không skip, khi bật fixture tương thích. Sáu tình huống PostgreSQL thật:
+
+1. JWT, membership, bài nháp, bài FILE và quyền sửa đề.
+2. Lưu/đọc đúng trọng số, thứ tự, ẩn đáp án và cascade lựa chọn cũ khi thay đề.
+3. Trigger gây lỗi ghi giữa chừng trong schema test; toàn bộ thay đề rollback, đề cũ còn nguyên.
+4. Hai HTTP PUT cùng chờ khóa assignments trên PostgreSQL, sau đó thực hiện tuần tự và chỉ còn một bộ đề hoàn chỉnh.
+5. Mô phỏng transaction nộp bài giữ khóa rồi commit khi PUT đang chờ; PUT trả 409 và giữ nguyên đề. Đây chưa phải API A9b đã triển khai.
+6. FK ghép ngăn câu hỏi QUIZ gắn vào bài FILE.
+
+Có thể xác nhận khóa/transaction của A8b trên PostgreSQL thật trong các ca trên. Chưa xác nhận API nộp quiz, chấm điểm, attemptNo hoặc mọi trường hợp AT-08 của A9b. Schema gốc chưa triển khai được; 26 test qua với fixture tương thích không xóa bỏ lỗi 42804. Không sửa mã/test A5, schema, seed hoặc migration chung. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
 
 ## 13. Công việc còn lại
 
-Triển khai A8b theo thứ tự: truy vấn bài tập và membership; GET đề với mapper bảo vệ đáp án; PUT thay bộ câu hỏi dưới khóa và transaction, chặn khi có bài nộp; kiểm thử API bằng dữ liệu fixture. Trước khi bật API cần xác nhận điểm import QuizModule vào AppModule. Luồng A9b nộp/chấm/lịch sử được triển khai sau khi A8b chạy được.
+- Gửi phát hiện enum 42804 cho người phụ trách CSDL; sau khi schema chung được sửa, chạy lại test Docker không bật AllowSchemaCompatibility.
+- Triển khai A9b: kiểm tra điều kiện nộp/answers, chấm điểm chính xác, lưu lần nộp và lịch sử; thống nhất nơi sở hữu endpoint dùng chung trước khi nối route.
+- Tiếp tục cập nhật tài liệu này theo chức năng, không tạo tài liệu riêng cho từng bước.

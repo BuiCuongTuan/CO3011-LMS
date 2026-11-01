@@ -5,7 +5,6 @@ import { QuizController } from './quiz.controller';
 import { QuizRepository } from './quiz.repository';
 import { QuizService } from './quiz.service';
 
-// Intentionally not imported into AppModule until real quiz routes are ready.
 @Module({
   imports: [AuthModule, DatabaseModule],
   controllers: [QuizController],
