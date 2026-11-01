@@ -1,6 +1,6 @@
 # Đặc tả backend A8b và A9b
 
-Ngày lập: 01/11/2026. Trạng thái: đặc tả để triển khai; chưa phải chức năng đã hoàn thành hoặc bằng chứng kiểm thử.
+Cập nhật: 01/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai và kiểm thử backend A8b/A9b. Đã có khung module, DTO và helper transaction; API nghiệp vụ chưa được triển khai hoặc bật trong ứng dụng.
 
 Tài liệu xác định hợp đồng API và quy tắc backend cho A8b (bài tập trắc nghiệm và chấm tự động) và A9b (sinh viên làm bài trắc nghiệm). Kết quả cần đạt là giảng viên lưu được đề, sinh viên nộp được đáp án và backend chấm, lưu, trả điểm cùng lịch sử. Có thể nghiệm thu bằng HTTP API và PostgreSQL, không phụ thuộc giao diện.
 
@@ -170,7 +170,7 @@ Giữ các mã lỗi chung hiện có để tương thích OpenAPI; phân biệt
 
 Ví dụ details.field: `questions[0].options`, `answers[1].selectedOptionIds`, `deadlineAt`. Lỗi nội bộ trả lỗi server qua cơ chế chung, không trả chi tiết SQL hoặc đáp án đúng.
 
-## 8. Điều kiện nghiệm thu và đầu ra tiếp theo
+## 8. Điều kiện nghiệm thu
 
 | Mã kiểm thử | Kết quả cần chứng minh |
 | --- | --- |
@@ -185,6 +185,87 @@ Ví dụ details.field: `questions[0].options`, `answers[1].selectedOptionIds`, 
 | AT-09 | Lỗi ghi đáp án làm rollback bài nộp và điểm; transaction không để dữ liệu dang dở |
 | AT-10 | A8b chặn thay đề sau khi có bài nộp; A9b không tự sửa bài nộp cũ hoặc cấu hình assignments |
 
-Bước tiếp theo: chuẩn bị thành phần quiz thuộc A8b/A9b theo NestJS hiện có, dùng lại DatabaseService với pg. Rà soát SQL để xác định phụ thuộc; thay đổi schema chung hoặc đăng ký vào module dùng chung cần phối hợp với người phụ trách. Không triển khai toàn bộ AssignmentModule/SubmissionModule thay cho các phần A8a/A9a. Những file controllers/models/routes trống chưa phải module đã được đăng ký trong AppModule.
+## 9. Cấu trúc và trạng thái triển khai
 
-Đặc tả này chưa thay đổi mã backend, CSDL hoặc kết quả kiểm thử. Khi triển khai, cập nhật script chạy test và ghi bằng chứng thực tế vào [tests/test-evidence.md](../tests/test-evidence.md).
+QuizModule chưa được import vào AppModule; controller chưa khai báo HTTP handler. Chưa có API đọc/lưu câu hỏi, nộp/chấm bài hoặc lịch sử hoạt động. Không thay đổi schema/migration chung.
+
+```text
+backend/src/quiz/
+  quiz.module.ts
+  quiz.controller.ts
+  quiz.service.ts
+  quiz.repository.ts
+  quiz.types.ts
+  dto/
+    replace-quiz-questions.dto.ts
+    submit-quiz.dto.ts
+  quiz-dto.test.ts
+  quiz-repository.test.ts
+```
+
+| Thành phần | Đã chuẩn bị | Phần triển khai tiếp |
+| --- | --- | --- |
+| QuizModule | Import AuthModule/DatabaseModule; đăng ký controller, service, repository; export QuizService | Đăng ký vào AppModule khi có API thật; đây là điểm nối vào file dùng chung cần báo rõ trước khi sửa |
+| QuizController | Khung controller dùng AuthGuard/RolesGuard hiện có, chưa có route | A8b GET/PUT câu hỏi; xác định nơi sở hữu route nộp bài dùng chung trước khi nối A9b |
+| QuizService | Khung service inject QuizRepository | Quyền theo môn, trạng thái/loại bài, deadline, kiểm tra ID thuộc đề, chấm điểm |
+| QuizRepository | Transaction trên một PoolClient, commit/rollback và release; loại kết nối nếu rollback thất bại | Truy vấn có tham số, khóa bản ghi bài tập, đọc/ghi câu hỏi và bài nộp |
+| DTO | Validation cấu trúc đề và answers, không tự chuyển chuỗi số/boolean sang số/boolean | Kiểm tra quan hệ trong CSDL tiếp tục thuộc service |
+| Kiểu phản hồi | Kiểu lựa chọn sinh viên không khai báo isCorrect; kiểu giảng viên có isCorrect; kết quả riêng của A9b | Mapper tạo object mới và loại isCorrect khi trả cho sinh viên; kiểu TypeScript tự nó không loại trường tại runtime |
+
+Không sửa các file trống trong controllers/models/routes để tránh nhận triển khai toàn bộ module bài tập hoặc nộp file của thành viên khác.
+
+### Validation đầu vào
+
+ReplaceQuizQuestionsDto nhận đúng `{ questions: [...] }`. Nội dung được trim và không rỗng; ít nhất một câu, mỗi câu ít nhất hai lựa chọn và đúng một lựa chọn đúng. Points là số từ 0.1 đến 999.99, tối đa hai chữ số thập phân. Không nhận ID hoặc position từ client.
+
+SubmitQuizDto nhận đúng `{ answers: [...] }`. QuestionId/lựa chọn là số nguyên dương an toàn trong JavaScript; mỗi câu xuất hiện tối đa một lần và chọn tối đa một lựa chọn. Mảng answers/lựa chọn rỗng hợp lệ. Từ chối object thừa trường, phần tử null, mảng lồng thay object, ID dạng chuỗi và kết quả giả mạo từ client.
+
+DTO được thiết kế cho ValidationPipe hiện có với `transform`, `whitelist`, `forbidNonWhitelisted`. Khi nối route phải khai báo đúng lớp DTO để pipeline chạy. Không dùng DTO quiz cho nhánh FILE.
+
+Các kiểm tra chưa thể làm bằng DTO: người dùng thuộc môn, bài đã công bố, deadline, questionId thuộc bài, optionId thuộc câu, cấu hình maxScore, đề đã có bài nộp. Chúng cần truy vấn và xử lý trong service khi triển khai nghiệp vụ.
+
+## 10. Rà soát SQL thực tế
+
+Nguồn rà soát: [database/schema.sql](../database/schema.sql). Đây là kiểm tra tĩnh nội dung file, chưa xác minh database đang chạy có cùng schema. Không dựa vào mô tả trong tài liệu Word để kết luận một ràng buộc đã tồn tại.
+
+| Hạng mục | SQL thực tế | Cách xử lý trong phạm vi quiz |
+| --- | --- | --- |
+| Câu hỏi chỉ gắn với QUIZ | Có FK ghép assignment_id/assignment_type và CHECK assignment_type=QUIZ | Dùng lại; service vẫn kiểm tra để trả lỗi nghiệp vụ |
+| Lựa chọn thuộc câu hỏi | quiz_options.question_id có FK | Khi nộp, đối chiếu selected_option_id với question_id; FK riêng lẻ hiện chưa đủ |
+| Câu trả lời gắn đúng câu và đúng bài nộp | quiz_answers có ba FK độc lập | Service đối chiếu toàn bộ quan hệ trong transaction trước khi ghi |
+| Một đáp án đúng, ít nhất hai lựa chọn | Chưa có ràng buộc liên dòng | DTO kiểm tra lúc PUT; service kiểm tra đề đọc từ DB trước chấm |
+| Không trùng câu trong một lần nộp | Chưa có UNIQUE(submission_id, question_id) | DTO từ chối câu trùng; service không ghi trùng; chưa thêm UNIQUE vào schema chung |
+| Points dương và position hợp lệ | Có kiểu NUMERIC/INT, nhưng chưa có CHECK giá trị dương | DTO/service bảo vệ dữ liệu quiz do module ghi |
+| Số lần nộp không trùng | Có UNIQUE(assignment_id, student_id, attempt_no), chưa có CHECK attempt_no > 0 | Sinh từ 1 tại service dưới khóa; giữ UNIQUE làm lớp bảo vệ cuối |
+| Điểm và trạng thái GRADED | Có CHECK score trong [0,100], cho phép NULL; chưa có CHECK GRADED bắt buộc score/graded_at | Service ghi đầy đủ score/graded_at/status trong cùng transaction |
+| Vai trò người nộp | submissions.student_id chỉ FK users.id, không chặn GV/Admin trực tiếp bằng DB | Dùng guard và kiểm tra membership STUDENT trong service |
+| Thời gian nộp | submitted_at/deadline_at là TIMESTAMPTZ; mặc định CURRENT_TIMESTAMP là thời điểm bắt đầu transaction | A9b lấy clock_timestamp() sau khi khóa, lưu và so sánh cùng thời điểm |
+| Index hỗ trợ truy vấn quiz | Có PK và UNIQUE nói trên; FK không tự tạo index phía tham chiếu | Khi có truy vấn thật, đo và đề xuất index riêng nếu cần; chưa sửa schema |
+
+Kết luận: có thể triển khai A8b/A9b trên schema hiện tại bằng validation tại service và transaction, không cần tự sửa schema chung hiện tại. Các bảo vệ tại service chỉ áp dụng cho luồng qua module quiz; không bảo đảm dữ liệu do module khác hoặc SQL trực tiếp ghi. Nếu nhóm muốn tăng bảo vệ ở mức DB, cần đề xuất migration riêng và thống nhất với người phụ trách CSDL trước.
+
+## 11. Điểm nối kỹ thuật
+
+- AppModule: cần một lần import QuizModule để bật API A8b khi đã triển khai. Hiện chưa sửa.
+- POST `/assignments/:assignmentId/submissions`: phải có một HTTP handler điều phối FILE và QUIZ. QuizService xử lý phần QUIZ; không tạo handler trùng route hoặc áp DTO quiz cho multipart A9a.
+- GET `/assignments/:assignmentId/submissions/me`: giữ quyền sở hữu route chung; nhánh QUIZ dùng logic lịch sử riêng, không thay hành vi FILE.
+- AuthModule, RolesGuard, DatabaseService, ApiError: chỉ sử dụng lại, không sửa cấu hình, cách xác thực hoặc lỗi của các module hiện có.
+- A8a/A10/A11/A12: ghi nhận các phụ thuộc ở mục 6; không thêm điều kiện công bố, khóa maxScore, cấm chấm tay, thông báo hoặc thay view trong phần việc A8b/A9b.
+
+## 12. Chạy và kiểm thử
+
+Chạy trong thư mục backend sau khi cài dependency từ package-lock:
+
+```powershell
+npm.cmd run build
+node --test dist/quiz/quiz-dto.test.js dist/quiz/quiz-repository.test.js
+npm.cmd test
+```
+
+Hai file test quiz kiểm tra validation đầu vào và vòng đời transaction bằng client giả. npm test hiện chỉ chạy bộ test A5; chưa sửa script dùng chung. Các kiểm tra hiện có không thay thế kiểm thử HTTP quiz và PostgreSQL thật khi API được triển khai.
+
+Kết quả xác minh ngày 01/11/2026: build thành công; 9/9 test quiz và 2/2 test A5 qua. Test A5 được chạy bằng `node --test dist/auth.test.js` sau build; lần chạy trong sandbox lỗi fetch localhost, chạy lại ngoài sandbox thành công. Không sửa test hoặc mã A5 để khắc phục lỗi môi trường.
+
+## 13. Công việc còn lại
+
+Triển khai A8b theo thứ tự: truy vấn bài tập và membership; GET đề với mapper bảo vệ đáp án; PUT thay bộ câu hỏi dưới khóa và transaction, chặn khi có bài nộp; kiểm thử API bằng dữ liệu fixture. Trước khi bật API cần xác nhận điểm import QuizModule vào AppModule. Luồng A9b nộp/chấm/lịch sử được triển khai sau khi A8b chạy được.
