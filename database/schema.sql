@@ -93,7 +93,8 @@ CREATE TABLE assignments (
     max_score NUMERIC(5, 2) NOT NULL DEFAULT 10.00,
     published_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT uq_assignment_id_type UNIQUE (id, type)
+    CONSTRAINT uq_assignment_id_type UNIQUE (id, type),
+    CONSTRAINT chk_quiz_max_score CHECK (type <> 'QUIZ' OR max_score BETWEEN 1 AND 100)
 );
 
 CREATE TABLE assignment_attachments (
@@ -113,7 +114,12 @@ CREATE TABLE quiz_questions (
     CONSTRAINT fk_quiz_assignment 
         FOREIGN KEY (assignment_id, assignment_type) 
         REFERENCES assignments(id, type) ON DELETE CASCADE,
-    CONSTRAINT chk_quiz_assignment_type CHECK (assignment_type = 'QUIZ')
+    CONSTRAINT chk_quiz_assignment_type CHECK (assignment_type = 'QUIZ'),
+    CONSTRAINT chk_quiz_question_content CHECK (content ~ '[^[:space:]]'),
+    CONSTRAINT chk_quiz_question_points CHECK (points BETWEEN 0.1 AND 999.99),
+    CONSTRAINT chk_quiz_question_position CHECK (position > 0),
+    CONSTRAINT uq_quiz_question_position UNIQUE (assignment_id, position),
+    CONSTRAINT uq_quiz_question_assignment UNIQUE (id, assignment_id)
 );
 
 CREATE TABLE quiz_options (
@@ -121,8 +127,15 @@ CREATE TABLE quiz_options (
     question_id BIGINT NOT NULL REFERENCES quiz_questions(id) ON DELETE CASCADE,
     content TEXT NOT NULL,
     is_correct BOOLEAN NOT NULL DEFAULT FALSE,
-    position INT NOT NULL DEFAULT 1
+    position INT NOT NULL DEFAULT 1,
+    CONSTRAINT chk_quiz_option_content CHECK (content ~ '[^[:space:]]'),
+    CONSTRAINT chk_quiz_option_position CHECK (position > 0),
+    CONSTRAINT uq_quiz_option_position UNIQUE (question_id, position),
+    CONSTRAINT uq_quiz_option_question UNIQUE (id, question_id)
 );
+
+-- At most one correct option; DTO/service require exactly one and at least two options.
+CREATE UNIQUE INDEX uq_quiz_option_correct ON quiz_options (question_id) WHERE is_correct;
 
 -- 7. SUBMISSIONS & ANSWERS
 CREATE TABLE submissions (
@@ -140,15 +153,27 @@ CREATE TABLE submissions (
     graded_at TIMESTAMPTZ,
     submitted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_student_assignment_attempt UNIQUE (assignment_id, student_id, attempt_no),
+    CONSTRAINT uq_quiz_submission_assignment UNIQUE (id, assignment_id),
     CONSTRAINT chk_score_valid CHECK (score IS NULL OR (score >= 0 AND score <= 100))
 );
 
 CREATE TABLE quiz_answers (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    submission_id BIGINT NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
-    question_id BIGINT NOT NULL REFERENCES quiz_questions(id) ON DELETE CASCADE,
-    selected_option_id BIGINT NOT NULL REFERENCES quiz_options(id) ON DELETE CASCADE
+    submission_id BIGINT NOT NULL,
+    assignment_id BIGINT NOT NULL,
+    question_id BIGINT NOT NULL,
+    selected_option_id BIGINT NOT NULL,
+    CONSTRAINT uq_quiz_answer_question UNIQUE (submission_id, question_id),
+    CONSTRAINT fk_quiz_answer_submission FOREIGN KEY (submission_id, assignment_id)
+        REFERENCES submissions(id, assignment_id) ON DELETE CASCADE,
+    CONSTRAINT fk_quiz_answer_question FOREIGN KEY (question_id, assignment_id)
+        REFERENCES quiz_questions(id, assignment_id) ON DELETE CASCADE,
+    CONSTRAINT fk_quiz_answer_option FOREIGN KEY (selected_option_id, question_id)
+        REFERENCES quiz_options(id, question_id) ON DELETE CASCADE
 );
+
+CREATE INDEX idx_quiz_answers_question_assignment ON quiz_answers (question_id, assignment_id);
+CREATE INDEX idx_quiz_answers_option_question ON quiz_answers (selected_option_id, question_id);
 
 -- 8. NOTIFICATIONS
 CREATE TABLE notifications (

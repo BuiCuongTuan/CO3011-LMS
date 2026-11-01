@@ -49,7 +49,7 @@ export class QuizService {
       }
       const result = gradeQuiz(await this.repository.readQuestions(client, assignmentId), input, assignment.maxScore);
       const submission = await this.repository.createSubmission(client, assignmentId, user.id, result.score, clock.submittedAt, clock.isLate);
-      await this.repository.saveAnswers(client, submission.id, result.selectedAnswers);
+      await this.repository.saveAnswers(client, submission.id, assignmentId, result.selectedAnswers);
       return {
         ...this.mapSubmission(submission), status: 'GRADED', score: result.score,
         gradedAt: submission.gradedAt!.toISOString(), gradedBy: null, note: null, feedback: null,

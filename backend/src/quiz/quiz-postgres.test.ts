@@ -302,9 +302,8 @@ test('A8b/A9b with real PostgreSQL', { skip: !testUrl, timeout: 60000 }, async (
 
     await t.test('A9b rejects invalid stored quiz configuration', async () => {
       const quiz = await makeQuiz();
-      await pool!.query('UPDATE assignments SET max_score=101 WHERE id=$1', [quiz.id]);
-      assert.equal((await submit(quiz.id, student, { answers: [] })).status, 409);
-      await pool!.query('UPDATE assignments SET max_score=10 WHERE id=$1', [quiz.id]);
+      await assert.rejects(pool!.query('UPDATE assignments SET max_score=101 WHERE id=$1', [quiz.id]),
+        (error: unknown) => (error as { code: string }).code === '23514');
       await pool!.query('UPDATE quiz_options SET is_correct=false WHERE question_id=$1', [quiz.answers[0].questionId]);
       assert.equal((await submit(quiz.id, student, { answers: [] })).status, 409);
       await pool!.query('DELETE FROM quiz_questions WHERE assignment_id=$1', [quiz.id]);
@@ -383,6 +382,61 @@ test('A8b/A9b with real PostgreSQL', { skip: !testUrl, timeout: 60000 }, async (
       } finally {
         await blocker.query('ROLLBACK'); blocker.release(); await Promise.allSettled(pending);
       }
+    });
+
+    await t.test('fresh quiz schema rejects invalid points/content/positions and multiple correct options', async () => {
+      const quiz = await makeQuiz();
+      const code = (expected: string) => (error: unknown) => (error as { code: string }).code === expected;
+      for (const [content, points, position] of [['', 1, 4], ['Valid', 0, 4], ['Valid', 1, 0]]) {
+        await assert.rejects(pool!.query(`INSERT INTO quiz_questions (assignment_id,content,points,position)
+          VALUES ($1,$2,$3,$4)`, [quiz.id, content, points, position]), code('23514'));
+      }
+      await assert.rejects(pool!.query(`INSERT INTO quiz_questions (assignment_id,content,points,position)
+        VALUES ($1,'Duplicate position',1,1)`, [quiz.id]), code('23505'));
+      const question = quiz.answers[0].questionId;
+      await assert.rejects(pool!.query(`INSERT INTO quiz_options (question_id,content,is_correct,position)
+        VALUES ($1,'Second correct',true,3)`, [question]), code('23505'));
+      await assert.rejects(pool!.query(`INSERT INTO quiz_options (question_id,content,is_correct,position)
+        VALUES ($1,'Duplicate position',false,1)`, [question]), code('23505'));
+      await assert.rejects(pool!.query(`INSERT INTO quiz_options (question_id,content,is_correct,position)
+        VALUES ($1,E' \\t\\n',false,3)`, [question]), code('23514'));
+      await assert.rejects(pool!.query(`INSERT INTO quiz_options (question_id,content,is_correct,position)
+        VALUES ($1,'Bad position',false,0)`, [question]), code('23514'));
+      // The new assignment CHECK is conditional on QUIZ and does not cap FILE metadata.
+      await pool!.query('UPDATE assignments SET max_score=200 WHERE id=$1', [fileId]);
+    });
+
+    await t.test('fresh answer keys enforce assignment/question ownership, uniqueness and cascade', async () => {
+      const first = await makeQuiz();
+      const second = await makeQuiz();
+      const firstResponse = await submit(first.id, student, { answers: [] });
+      const secondResponse = await submit(second.id, student, { answers: [] });
+      assert.equal(firstResponse.status, 201);
+      assert.equal(secondResponse.status, 201);
+      const firstSubmission = await firstResponse.json();
+      const secondSubmission = await secondResponse.json();
+      const insert = (submission: number, assignment: number, question: number, option: number) => pool!.query(`
+        INSERT INTO quiz_answers (submission_id,assignment_id,question_id,selected_option_id) VALUES ($1,$2,$3,$4)`,
+      [submission, assignment, question, option]);
+      const code = (expected: string) => (error: unknown) => (error as { code: string }).code === expected;
+      await assert.rejects(insert(firstSubmission.id, first.id, first.answers[0].questionId, first.answers[1].selectedOptionIds[0]), code('23503'));
+      await assert.rejects(insert(firstSubmission.id, second.id, second.answers[0].questionId, second.answers[0].selectedOptionIds[0]), code('23503'));
+      await assert.rejects(insert(secondSubmission.id, second.id, first.answers[0].questionId, first.answers[0].selectedOptionIds[0]), code('23503'));
+      await insert(firstSubmission.id, first.id, first.answers[0].questionId, first.answers[0].selectedOptionIds[0]);
+      await assert.rejects(insert(firstSubmission.id, first.id, first.answers[0].questionId, first.items[0].options[1].id), code('23505'));
+      await pool!.query('DELETE FROM quiz_options WHERE id=$1', [first.answers[0].selectedOptionIds[0]]);
+      assert.equal((await pool!.query('SELECT COUNT(*)::int AS count FROM quiz_answers WHERE submission_id=$1', [firstSubmission.id])).rows[0].count, 0);
+      await insert(secondSubmission.id, second.id, second.answers[0].questionId, second.answers[0].selectedOptionIds[0]);
+      await pool!.query('DELETE FROM submissions WHERE id=$1', [secondSubmission.id]);
+      assert.equal((await pool!.query('SELECT COUNT(*)::int AS count FROM quiz_answers WHERE submission_id=$1', [secondSubmission.id])).rows[0].count, 0);
+    });
+
+    await t.test('existing seed.sql remains compatible with the updated quiz schema', async () => {
+      // Seed truncates tables; this assertion confines it to the disposable schema.
+      assert.equal((await pool!.query('SELECT current_schema() AS name')).rows[0].name, schema);
+      await pool!.query(readFileSync(resolve(__dirname, '../../../database/seed.sql'), 'utf8'));
+      assert.equal((await pool!.query('SELECT COUNT(*)::int AS count FROM quiz_questions')).rows[0].count, 2);
+      assert.equal((await pool!.query('SELECT COUNT(*)::int AS count FROM quiz_options')).rows[0].count, 5);
     });
   } finally {
     if (app) await app.close();

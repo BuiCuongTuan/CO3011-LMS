@@ -1,6 +1,6 @@
 # Đặc tả backend A8b và A9b
 
-Cập nhật: 01/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai và kiểm thử backend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi; Đã có API A9b nộp quiz, chấm tự động và lịch sử cá nhân; nhánh nộp FILE của A9a chưa được tích hợp. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Schema chung có lỗi enum; kết quả PostgreSQL được xác minh với điều chỉnh riêng cho schema test, không phải xác nhận schema gốc triển khai được.
+Cập nhật: 01/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai và kiểm thử backend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi và API A9b nộp quiz, chấm tự động và lịch sử cá nhân; nhánh nộp FILE của A9a chưa được tích hợp. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Đã bổ sung schema và migration riêng cho tính toàn vẹn quiz. Phần membership trong schema chung vẫn có lỗi enum; kết quả PostgreSQL được xác minh với điều chỉnh riêng cho schema test, không phải xác nhận schema gốc triển khai được.
 
 Tài liệu xác định hợp đồng API và quy tắc backend cho A8b (bài tập trắc nghiệm và chấm tự động) và A9b (sinh viên làm bài trắc nghiệm). Kết quả cần đạt là giảng viên lưu được đề, sinh viên nộp được đáp án và backend chấm, lưu, trả điểm cùng lịch sử. Có thể nghiệm thu bằng HTTP API và PostgreSQL, không phụ thuộc giao diện.
 
@@ -187,7 +187,7 @@ Ví dụ details.field: `questions[0].options`, `answers[1].selectedOptionIds`, 
 
 ## 9. Cấu trúc và trạng thái triển khai
 
-QuizModule đã được import vào AppModule, có GET và PUT `/api/v1/assignments/:assignmentId/questions`. GET kiểm tra quyền và loại đáp án đúng khỏi dữ liệu sinh viên; PUT khóa bản ghi bài tập, kiểm tra chưa có bài nộp rồi thay toàn bộ đề trong transaction. Đã có POST `/api/v1/assignments/:assignmentId/submissions` và GET `/api/v1/assignments/:assignmentId/submissions/me` cho QUIZ. Không thay đổi schema/migration chung.
+QuizModule đã được import vào AppModule, có GET và PUT `/api/v1/assignments/:assignmentId/questions`. GET kiểm tra quyền và loại đáp án đúng khỏi dữ liệu sinh viên; PUT khóa bản ghi bài tập, kiểm tra chưa có bài nộp rồi thay toàn bộ đề trong transaction. Đã có POST `/api/v1/assignments/:assignmentId/submissions` và GET `/api/v1/assignments/:assignmentId/submissions/me` cho QUIZ. Đã cập nhật phần quiz trong schema.sql và thêm migration 003; không sửa lỗi enum membership ngoài quiz.
 
 ```text
 backend/src/quiz/
@@ -208,9 +208,11 @@ backend/src/quiz/
   quiz-repository.test.ts
   quiz-http.test.ts
   quiz-postgres.test.ts
+  quiz-schema.test.ts
   testing/
     compose.yaml
     run-postgres-tests.ps1
+    legacy-quiz-schema.sql
 ```
 
 | Thành phần | Đã triển khai | Phần còn lại |
@@ -218,7 +220,7 @@ backend/src/quiz/
 | QuizModule | Import AuthModule/DatabaseModule; đăng ký controller, service, repository; export QuizService | Đã đăng ký vào AppModule để bật A8b/A9b |
 | QuizController | GET/PUT câu hỏi, POST nộp quiz và GET lịch sử; guard theo vai trò và JSON | Khi A9a tích hợp, chuyển thành một dispatcher chung, không tạo handler trùng |
 | QuizService | Quyền theo môn, loại bài/công bố, deadline, chặn thay đề khi có bài nộp, kiểm tra đáp án và lịch sử A9b | Điểm phối hợp A9a/A11; không tự thay module ngoài quiz |
-| QuizRepository | Transaction trên một PoolClient; FOR SHARE khi đọc, FOR UPDATE khi PUT/POST; đồng hồ CSDL, lưu kết quả/đáp án và đọc lịch sử | Migration thuộc quiz chưa được bổ sung; schema chung còn lỗi enum |
+| QuizRepository | Transaction trên một PoolClient; FOR SHARE khi đọc, FOR UPDATE khi PUT/POST; đồng hồ CSDL, lưu kết quả/đáp án và đọc lịch sử | Đã có migration 003 và schema mới; lỗi enum membership vẫn tách riêng |
 | DTO | Validation cấu trúc đề và answers, không tự chuyển chuỗi số/boolean sang số/boolean | Kiểm tra quan hệ trong CSDL tiếp tục thuộc service |
 | Kiểu phản hồi | Kiểu lựa chọn sinh viên không khai báo isCorrect; kiểu giảng viên có isCorrect; kết quả riêng của A9b | Mapper A8b bỏ isCorrect ở runtime; A9b trả điểm và metadata lần nộp, không trả đáp án đúng |
 
@@ -232,36 +234,56 @@ SubmitQuizDto nhận đúng `{ answers: [...] }`. QuestionId/lựa chọn là s�
 
 DTO được thiết kế cho ValidationPipe hiện có với `transform`, `whitelist`, `forbidNonWhitelisted`. Khi nối route phải khai báo đúng lớp DTO để pipeline chạy. Không dùng DTO quiz cho nhánh FILE.
 
-Các kiểm tra chưa thể làm bằng DTO: người dùng thuộc môn, bài đã công bố, deadline, questionId thuộc bài, optionId thuộc câu, cấu hình maxScore, đề đã có bài nộp. A8b đã xử lý membership, công bố, loại bài và bài nộp trong service. A9b đã xử lý deadline, cấu hình maxScore, câu hỏi/lựa chọn thuộc đề trong transaction. Các ràng buộc SQL bổ sung cho quiz vẫn chưa được tạo migration.
+Các kiểm tra chưa thể làm bằng DTO: người dùng thuộc môn, bài đã công bố, deadline, questionId thuộc bài, optionId thuộc câu, cấu hình maxScore, đề đã có bài nộp. A8b đã xử lý membership, công bố, loại bài và bài nộp trong service. A9b đã xử lý deadline, cấu hình maxScore, câu hỏi/lựa chọn thuộc đề trong transaction. Các quan hệ đáp án còn được bảo vệ bằng UNIQUE/CHECK/FK ghép trong schema mới và migration 003.
 
-## 10. Rà soát SQL thực tế
+## 10. Schema và migration
 
-Nguồn rà soát: [database/schema.sql](../database/schema.sql), đối chiếu bằng PostgreSQL 16 trong Docker. Chạy nguyên file gặp lỗi `42804` khi tạo khóa ngoại `fk_course_member_user_role`: cột `course_members.member_role` dùng enum member_role, còn `users.role` dùng enum user_role. Hai enum khác nhau không phải cùng kiểu dữ liệu dù có nhãn trùng nhau; xem [tài liệu PostgreSQL 16](https://www.postgresql.org/docs/16/datatype-enum.html#DATATYPE-ENUM-TYPE-SAFETY).
+Nguồn: [database/schema.sql](../database/schema.sql) và [003_quiz_integrity.sql](../database/migrations/003_quiz_integrity.sql), đã kiểm thử bằng PostgreSQL 16 trong Docker.
 
-Không sửa schema chung. Test mặc định giữ nguyên schema và báo lỗi này. Chỉ khi bật rõ `-AllowSchemaCompatibility`, bộ test thay định nghĩa cột membership trong bản DDL được nạp vào schema test tạm thành:
+### Ràng buộc thuộc quiz
+
+| Bảng | Bảo vệ trong CSDL | Phần tiếp tục kiểm tra tại backend |
+| --- | --- | --- |
+| assignments | CHECK max_score trong [1,100] chỉ khi type=QUIZ; FILE không chịu giới hạn mới này | Quyền tạo/sửa thuộc A8a; A9b vẫn kiểm tra maxScore trước chấm |
+| quiz_questions | FK ghép chỉ cho phép QUIZ; nội dung có ký tự không phải khoảng trắng; points trong [0.1,999.99]; position > 0; UNIQUE(assignment_id,position) và UNIQUE(id,assignment_id) | Đề có ít nhất một câu trước nộp; sinh position theo thứ tự mảng |
+| quiz_options | Nội dung không trắng; position > 0; UNIQUE(question_id,position), UNIQUE(id,question_id); partial unique index chặn nhiều hơn một lựa chọn đúng | Đúng một đáp án đúng và ít nhất hai lựa chọn được DTO/service kiểm tra; DB vẫn cho phép trạng thái chưa đủ lựa chọn khi dựng đề |
+| submissions | Thêm UNIQUE(id,assignment_id) để FK đáp án tham chiếu cùng bài; giữ nguyên UNIQUE số lần nộp và CHECK score có sẵn | Vai trò, membership, deadline, attemptNo, trạng thái GRADED/score/gradedAt trong transaction A9b |
+| quiz_answers | Thêm assignment_id NOT NULL; UNIQUE(submission_id,question_id); ba FK ghép liên kết submission-bài, câu hỏi-bài và lựa chọn-câu hỏi, đều ON DELETE CASCADE | Chỉ lưu lựa chọn đã chọn; trường assignment_id lấy từ bài đã kiểm tra, không lấy từ client |
+
+Các unique index theo vị trí hỗ trợ đọc câu hỏi/lựa chọn theo bài/câu. Thêm index `(question_id,assignment_id)` và `(selected_option_id,question_id)` trên quiz_answers để hỗ trợ FK/cascade. Unique theo submission/question hỗ trợ truy vấn đáp án của lần nộp.
+
+Không bổ sung chính sách chấm tay A10 hoặc sửa view, thông báo, tài khoản/membership. CHECK maxScore chỉ áp dụng cho QUIZ; khóa bổ sung trên submissions không thay đổi định dạng hoặc quy tắc của lần nộp FILE. Đã có test xác nhận FILE metadata và lịch sử cũ vẫn được giữ nguyên.
+
+### Áp dụng cho database mới hoặc đã tồn tại
+
+- Database mới: dùng schema.sql sau khi người phụ trách CSDL xử lý lỗi enum membership bên dưới. Không chạy thêm migration 003 lên schema đã có các ràng buộc mới.
+- Database có schema cũ: chạy đúng một lần file migration 003, bằng công cụ SQL hoặc psql có `ON_ERROR_STOP=1`. Migration yêu cầu các bảng và tên FK cơ sở tương ứng schema cũ của repo; 001_init_schema.sql hiện trống, không phải bootstrap hoàn chỉnh.
+
+Ví dụ từ thư mục gốc repo, với DATABASE_URL đã cấu hình cho database cần nâng cấp:
+
+```powershell
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/003_quiz_integrity.sql
+```
+
+Migration dùng một transaction, khóa các bảng liên quan để kiểm tra dữ liệu ổn định; lock_timeout=5s và statement_timeout=60s. Việc giữ khóa có thể tạm chặn thao tác khác trên assignments/submissions. Không tự thực thi migration khi ứng dụng khởi động.
+
+Trước khi thay đổi cấu trúc, migration kiểm tra nội dung/điểm/vị trí sai, vị trí trùng, nhiều đáp án đúng, câu trả lời trùng và liên kết đáp án sai. Nếu vi phạm, báo lỗi 23514 với nguyên nhân và dừng; không tự xóa, đổi lựa chọn hoặc sửa điểm cũ. Nếu dữ liệu hợp lệ, chỉ điền cột mới quiz_answers.assignment_id từ submissions, rồi thêm ràng buộc/index. Lịch sử, lựa chọn, điểm và metadata FILE được giữ nguyên. File không thiết kế để chạy lặp lại; khi lỗi, kết thúc/rollback transaction và xử lý nguyên nhân trước khi chạy lại.
+
+Backend hiện ghi assignment_id khi lưu đáp án. Phải áp dụng migration và chuyển sang phiên bản backend này trong cùng đợt triển khai quiz: backend cũ không truyền cột mới NOT NULL, còn backend mới không chạy với bảng quiz_answers thiếu cột đó. Tạm dừng nhận bài quiz trong khoảng chuyển đổi; chưa có cơ chế rolling upgrade cho hai phiên bản cùng chạy. Chưa áp dụng migration vào database nào ngoài môi trường test Docker.
+
+Bộ test migration dùng fixture legacy chỉ chứa các bảng liên quan quiz, xác nhận dữ liệu cũ được bảo toàn, dữ liệu sai không bị tự chỉnh/xóa và các ràng buộc/index mới khớp giữa schema tạo mới với schema nâng cấp.
+
+### Lỗi enum membership ngoài phạm vi quiz
+
+Chạy nguyên schema.sql vẫn gặp lỗi 42804 ở fk_course_member_user_role: course_members.member_role dùng enum member_role, users.role dùng enum user_role. Hai enum là hai kiểu riêng; xem [tài liệu PostgreSQL 16](https://www.postgresql.org/docs/16/datatype-enum.html#DATATYPE-ENUM-TYPE-SAFETY).
+
+Không sửa định nghĩa membership. Test mặc định giữ nguyên schema và báo lỗi; chỉ khi bật rõ AllowSchemaCompatibility mới thay cột trong bản DDL được nạp vào schema test tạm thành:
 
 ```sql
 member_role user_role NOT NULL CHECK (member_role IN ('LECTURER', 'STUDENT')),
 ```
 
-Điều chỉnh này chỉ có trong bộ nhớ khi dựng CSDL test, giữ kiểm tra vai trò membership và FK ghép; không ghi vào schema.sql, migration, seed hoặc CSDL ứng dụng. Đây là điều kiện để kiểm tra độc lập phần quiz, chưa thay thế quyết định sửa schema của người phụ trách CSDL.
-
-| Hạng mục | SQL thực tế | Cách xử lý trong phạm vi quiz |
-| --- | --- | --- |
-| FK vai trò thành viên | Khai báo FK ghép có lỗi kiểu enum 42804, schema gốc chưa tạo thành công | Chuyển phát hiện cho người phụ trách CSDL; chỉ điều chỉnh fixture test khi bật tùy chọn rõ ràng |
-| Câu hỏi chỉ gắn với QUIZ | Có FK ghép assignment_id/assignment_type và CHECK assignment_type=QUIZ | Dùng lại; service vẫn kiểm tra để trả lỗi nghiệp vụ |
-| Lựa chọn thuộc câu hỏi | quiz_options.question_id có FK | Khi nộp, đối chiếu selected_option_id với question_id; FK riêng lẻ hiện chưa đủ |
-| Câu trả lời gắn đúng câu và đúng bài nộp | quiz_answers có ba FK độc lập | Service đối chiếu toàn bộ quan hệ trong transaction trước khi ghi |
-| Một đáp án đúng, ít nhất hai lựa chọn | Chưa có ràng buộc liên dòng | DTO kiểm tra lúc PUT; service kiểm tra đề đọc từ DB trước chấm |
-| Không trùng câu trong một lần nộp | Chưa có UNIQUE(submission_id, question_id) | DTO từ chối câu trùng; service không ghi trùng; chưa thêm UNIQUE vào schema chung |
-| Points dương và position hợp lệ | Có kiểu NUMERIC/INT, nhưng chưa có CHECK giá trị dương | DTO/service bảo vệ dữ liệu quiz do module ghi |
-| Số lần nộp không trùng | Có UNIQUE(assignment_id, student_id, attempt_no), chưa có CHECK attempt_no > 0 | Sinh từ 1 tại service dưới khóa; giữ UNIQUE làm lớp bảo vệ cuối |
-| Điểm và trạng thái GRADED | Có CHECK score trong [0,100], cho phép NULL; chưa có CHECK GRADED bắt buộc score/graded_at | Service ghi đầy đủ score/graded_at/status trong cùng transaction |
-| Vai trò người nộp | submissions.student_id chỉ FK users.id, không chặn GV/Admin trực tiếp bằng DB | Dùng guard và kiểm tra membership STUDENT trong service |
-| Thời gian nộp | submitted_at/deadline_at là TIMESTAMPTZ; mặc định CURRENT_TIMESTAMP là thời điểm bắt đầu transaction | A9b lấy clock_timestamp() sau khi khóa, lưu và so sánh cùng thời điểm |
-| Index hỗ trợ truy vấn quiz | Có PK và UNIQUE nói trên; FK không tự tạo index phía tham chiếu | Khi có truy vấn thật, đo và đề xuất index riêng nếu cần; chưa sửa schema |
-
-Kết luận: SQL nghiệp vụ A8b đã chạy được trên PostgreSQL 16 với fixture tương thích; schema chung nguyên bản vẫn cần xử lý lỗi enum trước khi dựng ứng dụng từ đầu. Chưa sửa schema chung trong phạm vi quiz. Các bảo vệ tại service chỉ áp dụng cho luồng qua module quiz; không bảo đảm dữ liệu do module khác hoặc SQL trực tiếp ghi. Nếu nhóm muốn tăng bảo vệ ở mức DB, cần đề xuất migration riêng và thống nhất với người phụ trách CSDL trước.
+Điều chỉnh membership chỉ trong bộ nhớ của bộ test, không ghi vào schema.sql hoặc migration. Kết quả test với tùy chọn này không xác nhận toàn bộ schema chung triển khai được.
 
 ## 11. Điểm nối kỹ thuật
 
@@ -293,7 +315,7 @@ Chạy từ thư mục gốc repo:
 & './backend/src/quiz/testing/run-postgres-tests.ps1'
 ```
 
-Script tạo project Compose riêng `lms-quiz-test`, PostgreSQL 16 tại `127.0.0.1:55432`, database `lms_quiz_test`. Mật khẩu trong compose chỉ dành cho CSDL test localhost. Dữ liệu dùng tmpfs, không dùng volume CSDL ứng dụng. Mỗi lần chạy tạo schema có tên ngẫu nhiên, nạp DDL và dữ liệu test riêng rồi dọn schema; script dọn container/network ở finally, kể cả khi test thất bại. Không nạp seed.sql hoặc sửa backend/.env, DATABASE_URL của phiên làm việc được giữ nguyên.
+Script tạo project Compose riêng `lms-quiz-test`, PostgreSQL 16 tại `127.0.0.1:55432`, database `lms_quiz_test`. Mật khẩu trong compose chỉ dành cho CSDL test localhost. Dữ liệu dùng tmpfs, không dùng volume CSDL ứng dụng. Mỗi lần chạy tạo schema có tên ngẫu nhiên, nạp DDL và dữ liệu test riêng rồi dọn schema; script dọn container/network ở finally, kể cả khi test thất bại. Seed.sql chỉ được nạp trong schema test tạm ở ca xác minh seed, không nạp vào CSDL ứng dụng. Không sửa backend/.env; DATABASE_URL của phiên làm việc được giữ nguyên.
 
 Mặc định test nạp nguyên schema.sql và hiện thất bại với lỗi 42804 đã nêu ở mục 10. Để chỉ kiểm tra module quiz bằng fixture tương thích, phải bật tùy chọn rõ ràng:
 
@@ -309,11 +331,11 @@ Trong phiên xác minh, Docker Hub/ECR gặp lỗi DNS ở endpoint tải layer.
   -AllowSchemaCompatibility
 ```
 
-Script tự build rồi chạy test quiz, PostgreSQL và A5. File quiz-postgres.test.ts chỉ chạy khi có QUIZ_TEST_DATABASE_URL, nếu chạy riêng không có biến này thì được đánh dấu skip. Bộ test giới hạn URL vào localhost:55432/lms_quiz_test để tránh nạp DDL vào database khác. Ứng dụng dùng DatabaseService thật, không override provider. Khi kết thúc, các biến môi trường do runner đặt được khôi phục.
+Script tự build rồi chạy test quiz, PostgreSQL, migration và A5. Các file test chạy tuần tự để tránh tranh chấp extension chung của DB test; các ca HTTP bên trong vẫn chủ động tạo request đồng thời. File quiz-postgres.test.ts chỉ chạy khi có QUIZ_TEST_DATABASE_URL, nếu chạy riêng không có biến này thì được đánh dấu skip. Bộ test giới hạn URL vào localhost:55432/lms_quiz_test để tránh nạp DDL vào database khác. Ứng dụng dùng DatabaseService thật, không override provider. Khi kết thúc, các biến môi trường do runner đặt được khôi phục.
 
 ### Kết quả và giới hạn
 
-Kết quả ngày 01/11/2026: build thành công; 39 test/subtest qua, không skip, khi bật fixture tương thích. Các tình huống PostgreSQL thật bao gồm:
+Kết quả ngày 01/11/2026: build thành công; 55 test/subtest qua, không skip, khi bật fixture tương thích. Các tình huống PostgreSQL thật bao gồm:
 
 1. JWT, membership, bài nháp, bài FILE và quyền sửa đề.
 2. Lưu/đọc đúng trọng số, thứ tự, ẩn đáp án và cascade lựa chọn cũ khi thay đề.
@@ -325,17 +347,22 @@ Kết quả ngày 01/11/2026: build thành công; 39 test/subtest qua, không sk
 8. Chấm điểm có trọng số, bỏ trống, lưu lựa chọn đã chọn và từng attempt; lịch sử chỉ trả của chính sinh viên.
 9. Từ chối câu ngoài đề, option thuộc câu khác, câu trùng, trường giả mạo điểm/người nộp mà không tạo bài nộp.
 10. Chặn quá hạn, cho nộp trễ có isLate=true, giữ nguyên cờ/điểm lịch sử khi cấu hình deadline đổi.
-11. Từ chối đề rỗng, không có đáp án đúng hoặc maxScore ngoài miền hỗ trợ.
+11. Từ chối đề rỗng/không có đáp án đúng; DB chặn maxScore QUIZ ngoài miền hỗ trợ, service vẫn có kiểm tra cấu hình.
 12. Ghi quiz_answers lỗi làm rollback cả submission và điểm; lần thử sau vẫn bắt đầu từ attemptNo=1.
 13. Hai POST thật cùng chờ khóa tạo attemptNo khác nhau, không ghi đè kết quả.
 14. Deadline được kiểm tra sau khi lấy khóa, không lấy thời gian bắt đầu transaction trước khi chờ.
 15. PUT A8b đua với POST A9b: chỉ có hai kết quả hợp lệ, hoặc POST thành công và PUT bị chặn, hoặc PUT thành công và POST bị từ chối do ID câu hỏi cũ.
+16. CHECK/UNIQUE/partial index chặn nội dung, điểm, vị trí sai và nhiều lựa chọn đúng.
+17. FK ghép/UNIQUE chặn đáp án sai câu/bài và câu trả lời trùng; cascade vẫn hoạt động.
+18. Seed.sql hiện có nạp được với schema quiz mới trong schema test tạm.
 
-Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Schema gốc vẫn chưa triển khai được; 39 test qua với fixture tương thích không xóa bỏ lỗi 42804. Chưa có migration tăng ràng buộc quiz hoặc tích hợp A9a/A11. Không sửa mã/test A5, schema, seed hoặc migration chung. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
+Bộ test migration có 12 ca con: nâng cấp dữ liệu hợp lệ không đổi điểm/lựa chọn/lịch sử FILE; kiểm tra FK sau nâng cấp; chặn chín dạng dữ liệu cũ sai và giữ nguyên dữ liệu/cấu trúc cũ; đối chiếu ràng buộc/index giữa schema mới và schema được nâng cấp.
+
+Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Schema gốc vẫn chưa triển khai được; 55 test qua với fixture tương thích không xóa bỏ lỗi 42804. Đã có migration 003 thuộc quiz; chưa tích hợp A9a/A11 hoặc sửa enum membership. Không sửa mã/test A5 hoặc seed.sql; schema.sql chỉ đổi phần ràng buộc phục vụ quiz. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
 
 ## 13. Công việc còn lại
 
 - Gửi phát hiện enum 42804 cho người phụ trách CSDL; sau khi schema chung được sửa, chạy lại test Docker không bật AllowSchemaCompatibility.
-- Hoàn thiện ràng buộc schema/migration thuộc quiz sau khi thống nhất phạm vi; hiện các kiểm tra quan hệ nằm ở service.
+- Chuẩn bị bàn giao và đối chiếu schema thực tế của môi trường đích trước khi áp dụng migration 003; hiện chưa triển khai ngoài Docker test.
 - Phối hợp A9a để tích hợp FILE trên cùng handler; phối hợp A11 về thông báo nếu thuộc phạm vi bàn giao.
 - Tiếp tục cập nhật tài liệu này theo chức năng, không tạo tài liệu riêng cho từng bước.

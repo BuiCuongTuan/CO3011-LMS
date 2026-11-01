@@ -94,11 +94,11 @@ export class QuizRepository {
     return rows[0];
   }
 
-  async saveAnswers(client: PoolClient, submissionId: string, answers: SelectedQuizAnswer[]): Promise<void> {
+  async saveAnswers(client: PoolClient, submissionId: string, assignmentId: number, answers: SelectedQuizAnswer[]): Promise<void> {
     for (const answer of answers) {
       await client.query(
-        `INSERT INTO quiz_answers (submission_id, question_id, selected_option_id) VALUES ($1, $2, $3)`,
-        [submissionId, answer.questionId, answer.selectedOptionId],
+        `INSERT INTO quiz_answers (submission_id, assignment_id, question_id, selected_option_id) VALUES ($1, $2, $3, $4)`,
+        [submissionId, assignmentId, answer.questionId, answer.selectedOptionId],
       );
     }
   }
