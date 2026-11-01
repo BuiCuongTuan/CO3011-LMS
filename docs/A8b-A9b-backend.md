@@ -212,6 +212,7 @@ backend/src/quiz/
   quiz-upgrade-e2e.test.ts
   testing/
     compose.yaml
+    run-postgres-tests.mjs
     run-postgres-tests.ps1
     legacy-quiz-schema.sql
     legacy-full-schema.sql
@@ -303,37 +304,34 @@ member_role user_role NOT NULL CHECK (member_role IN ('LECTURER', 'STUDENT')),
 Chạy trong thư mục backend sau khi cài dependency từ package-lock:
 
 ```powershell
-npm.cmd run build
-node --test dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js dist/auth.test.js
+npm.cmd test
 ```
 
-Kiểm thử nhanh gồm validation DTO, chấm điểm chính xác/làm tròn, vòng đời transaction, HTTP A8b và hồi quy A5. Test HTTP dùng fixture chỉ thay DatabaseService; JWT/guard, ValidationPipe, controller, service và repository là mã thật. Kết quả: 23 test/subtest qua. Không sửa script npm test dùng chung; script đó hiện chỉ chạy A5.
+Kiểm thử nhanh gồm validation DTO, chấm điểm chính xác/làm tròn, vòng đời transaction, HTTP A8b và hồi quy A5. Test HTTP dùng fixture chỉ thay DatabaseService; JWT/guard, ValidationPipe, controller, service và repository là mã thật. Kết quả: 23 test/subtest qua. npm test tự build rồi chạy các test nhanh A5 và quiz; không khởi động Docker, không kết nối PostgreSQL thật và không chạy các file integration.
 
 ### PostgreSQL 16 trong Docker
 
-Chạy từ thư mục gốc repo:
+Chạy trong thư mục backend:
 
 ```powershell
-& './backend/src/quiz/testing/run-postgres-tests.ps1'
+npm.cmd run test:integration
 ```
 
-Script tạo project Compose riêng `lms-quiz-test`, PostgreSQL 16 tại `127.0.0.1:55432`, database `lms_quiz_test`. Mật khẩu trong compose chỉ dành cho CSDL test localhost. Dữ liệu dùng tmpfs, không dùng volume CSDL ứng dụng. Mỗi lần chạy tạo schema có tên ngẫu nhiên, nạp DDL và dữ liệu test riêng rồi dọn schema; script dọn container/network ở finally, kể cả khi test thất bại. Seed.sql chỉ được nạp trong schema test tạm ở ca xác minh seed, không nạp vào CSDL ứng dụng. Không sửa backend/.env; DATABASE_URL của phiên làm việc được giữ nguyên.
+Script tạo project Compose riêng `lms-quiz-test`, PostgreSQL 16 tại `127.0.0.1:55432`, database `lms_quiz_test`. Mật khẩu trong compose chỉ dành cho CSDL test localhost. Dữ liệu dùng tmpfs, không dùng volume CSDL ứng dụng. Mỗi lần chạy tạo schema có tên ngẫu nhiên, nạp DDL và dữ liệu test riêng rồi dọn schema; runner dọn container/network ở finally, kể cả khi test thất bại; lỗi test hoặc lỗi cleanup đều làm lệnh trả mã khác 0. Seed.sql chỉ được nạp trong schema test tạm ở ca xác minh seed, không nạp vào CSDL ứng dụng. Không sửa backend/.env; DATABASE_URL của phiên làm việc được giữ nguyên.
 
 Mặc định test nạp nguyên schema.sql và hiện thất bại với lỗi 42804 đã nêu ở mục 10. Để chỉ kiểm tra module quiz bằng fixture tương thích, phải bật tùy chọn rõ ràng:
 
 ```powershell
-& './backend/src/quiz/testing/run-postgres-tests.ps1' -AllowSchemaCompatibility
+npm.cmd run test:integration -- --allow-schema-compatibility
 ```
 
 Trong phiên xác minh, Docker Hub/ECR gặp lỗi DNS ở endpoint tải layer. Đã tải được cùng dòng image PostgreSQL 16 qua [cache Docker Hub do Google vận hành](https://docs.cloud.google.com/artifact-registry/docs/pull-cached-dockerhub-images); không thay cấu hình Docker toàn máy. Lệnh đã chạy thành công:
 
 ```powershell
-& './backend/src/quiz/testing/run-postgres-tests.ps1' `
-  -PostgresImage 'mirror.gcr.io/library/postgres:16-alpine' `
-  -AllowSchemaCompatibility
+npm.cmd run test:integration -- --image mirror.gcr.io/library/postgres:16-alpine --allow-schema-compatibility
 ```
 
-Script tự build rồi chạy test quiz, PostgreSQL, migration, E2E sau nâng cấp và A5. Các file test chạy tuần tự để tránh tranh chấp extension chung của DB test; các ca HTTP bên trong vẫn chủ động tạo request đồng thời. File quiz-postgres.test.ts chỉ chạy khi có QUIZ_TEST_DATABASE_URL, nếu chạy riêng không có biến này thì được đánh dấu skip. Bộ test giới hạn URL vào localhost:55432/lms_quiz_test để tránh nạp DDL vào database khác. Ứng dụng dùng DatabaseService thật. Các ca HTTP PostgreSQL không override provider; riêng E2E nâng cấp chỉ thay MailService bằng nơi nhận OTP nội bộ, không gửi email ra ngoài. OTP/JWT, guard và truy vấn CSDL vẫn là mã thật. Khi kết thúc, các biến môi trường do runner đặt được khôi phục.
+Lệnh integration tự build rồi chỉ chạy ba file PostgreSQL, migration và E2E sau nâng cấp (38 test/subtest), không chạy lặp các test nhanh. Kết hợp với npm test (23 test/subtest) cho tổng cộng 61 test/subtest. Các file test chạy tuần tự để tránh tranh chấp extension chung của DB test; các ca HTTP bên trong vẫn chủ động tạo request đồng thời. File quiz-postgres.test.ts chỉ chạy khi có QUIZ_TEST_DATABASE_URL, nếu chạy riêng không có biến này thì được đánh dấu skip. Bộ test giới hạn URL vào localhost:55432/lms_quiz_test để tránh nạp DDL vào database khác. Ứng dụng dùng DatabaseService thật. Các ca HTTP PostgreSQL không override provider; riêng E2E nâng cấp chỉ thay MailService bằng nơi nhận OTP nội bộ, không gửi email ra ngoài. OTP/JWT, guard và truy vấn CSDL vẫn là mã thật. Runner Node chỉ truyền biến môi trường riêng cho tiến trình con, không sửa môi trường của terminal. Không yêu cầu PowerShell cho npm scripts. File run-postgres-tests.ps1 được giữ làm wrapper tương thích cho cách gọi cũ, nay cũng chỉ chạy bộ integration.
 
 ### Kết quả và giới hạn
 

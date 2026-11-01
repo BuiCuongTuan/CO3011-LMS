@@ -6,7 +6,8 @@
     "dev": "node --watch -r ts-node/register src/main.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "test": "npm run build && node --test dist/auth.test.js"
+    "test": "npm run build && node --test dist/auth.test.js dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js",
+    "test:integration": "node src/quiz/testing/run-postgres-tests.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.3.2",

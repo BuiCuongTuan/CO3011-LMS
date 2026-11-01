@@ -68,11 +68,34 @@ trong bảng `users` và có email thuộc `ALLOWED_EMAIL_DOMAINS` mới nhận 
 ```powershell
 cd backend
 npm.cmd test
-npm.cmd run build
 ```
 
-Kiểm thử HTTP của A5 dùng PostgreSQL giả lập trong bộ test để kiểm tra luồng
-và các quy tắc bảo mật. Chưa có kiểm thử tích hợp với PostgreSQL thật trong môi
-trường này; cần chạy lại với database thật trước khi đưa lên production.
+`npm test` tự build và chạy 23 test/subtest nhanh của A5 và quiz: DTO, chấm điểm,
+transaction và HTTP với CSDL giả lập. Không cần Docker hoặc PostgreSQL đang chạy.
 
-Các module nghiệp vụ A6–A12 hiện vẫn là khung file, chưa được triển khai.
+`npm run test:integration` tự build, dựng PostgreSQL 16 trong Docker, chạy 38
+test/subtest CSDL, migration và E2E, rồi dọn container/network kể cả khi test lỗi.
+Các npm scripts dùng Node, không yêu cầu PowerShell; cần Docker Engine/Compose
+đang hoạt động cho integration.
+
+```powershell
+npm.cmd run test:integration
+```
+
+Schema chung hiện có lỗi enum membership ngoài quiz. Mặc định integration giữ
+nguyên schema và báo lỗi; để tạm kiểm tra phần quiz với điều chỉnh chỉ trong
+schema test, dùng tùy chọn rõ ràng:
+
+```powershell
+npm.cmd run test:integration -- --allow-schema-compatibility
+```
+
+Nếu Docker Hub lỗi DNS, có thể chọn image cache đã dùng khi kiểm thử:
+
+```powershell
+npm.cmd run test:integration -- --image mirror.gcr.io/library/postgres:16-alpine --allow-schema-compatibility
+```
+
+Chi tiết phạm vi, migration và demo API: [docs/A8b-A9b-backend.md](docs/A8b-A9b-backend.md).
+A8b/A9b được triển khai trong `backend/src/quiz`; các module nghiệp vụ khác ngoài
+A5 và quiz hiện vẫn là khung file.
