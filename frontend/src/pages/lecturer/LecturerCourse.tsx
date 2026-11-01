@@ -122,12 +122,12 @@ export default function LecturerCourse() {
   const tabParam = searchParams.get("tab") as CourseTab | null;
   const { courses, assignments, materials, courseId, courseTab, go, setMaterials, openConfirm, toast } = app;
   const activeCourseId = paramCourseId || courseId;
-  const c = courses.find((x) => x.id === activeCourseId) || courses[0];
+  const c = activeCourseId ? courses.find((x) => x.id === activeCourseId) : courses[0];
   const preview = useMatPreview();
   const addMaterial = useAddMaterial();
   const renameMaterial = useRenameMaterial();
   const createAssign = useCreateAssign();
-  if (!c) return <p style={{ color: "var(--muted)" }}>Đang tải môn học…</p>;
+  if (!c) return <p style={{ color: "var(--muted)" }}>{courses.length ? "Không tìm thấy môn học." : "Đang tải môn học…"}</p>;
   const mats = materials[c.id] || [];
   const assigns = assignments.filter((a) => a.course === c.id);
   const activeTabCandidate = tabParam || courseTab;

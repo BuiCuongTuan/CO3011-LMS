@@ -2,10 +2,47 @@ import type { Course, Material, MaterialKind } from "../types";
 import { Icon } from "./Icon";
 import { useApp } from "../context/AppContext";
 import { materialService } from "../services/material.service";
+import { getApiErrorMessage } from "../services/apiClient";
 
-export const downloadMaterial = (m: Material) => {
-  if (m.fileId) window.location.assign(materialService.getFileDownloadUrl(m.fileId));
-};
+type Notify = (html: string, icon?: string) => void;
+
+/** Tải file qua fetch để lỗi (403/404/...) hiện thành thông báo thay vì làm app điều hướng sang trang lỗi. */
+export async function downloadMaterial(m: Material, toast: Notify) {
+  if (!m.fileId) return;
+  try {
+    const blob = await materialService.fetchFile(m.fileId);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = m.fileName || m.t;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast("Đã tải xuống <b>" + m.t + "</b>", "download");
+  } catch (err) {
+    toast("<b>Không tải được tài liệu</b> — " + getApiErrorMessage(err), "alert");
+  }
+}
+
+/** Mở PDF ở tab mới. Tab được mở ngay trong lúc click (tránh bị chặn popup), nạp nội dung sau khi tải xong. */
+async function previewPdf(m: Material, toast: Notify) {
+  if (!m.fileId) return;
+  const tab = window.open("", "_blank");
+  try {
+    const blob = await materialService.fetchFile(m.fileId, true);
+    const url = URL.createObjectURL(blob);
+    if (tab) tab.location.href = url;
+    else window.open(url, "_blank");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) {
+    tab?.close();
+    toast("<b>Không xem được tài liệu</b> — " + getApiErrorMessage(err), "alert");
+  }
+}
+
+/** Khóa gom nhóm chương: bỏ khác biệt hoa/thường và khoảng trắng thừa. */
+export const chapterKey = (c: string) => c.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
 
 export const MAT_KIND: Record<MaterialKind, { lab: string; icon: string }> = {
   slide: { lab: "Slide bài giảng", icon: "present" },
@@ -45,7 +82,7 @@ export function MatRow({ m, lect, delay, onPreview, onDelete, onRename }: { m: M
             <Icon name="eye" size={15} /> Xem trước
           </button>
         ) : null}
-        <button className="btn ghost sm" onClick={() => { downloadMaterial(m); toast("Đang tải xuống <b>" + m.t + "</b>", "download"); }}>
+        <button className="btn ghost sm" onClick={() => downloadMaterial(m, toast)}>
           <Icon name="download" size={15} /> Tải xuống
         </button>
         {lect ? (
@@ -67,8 +104,10 @@ export function MatRow({ m, lect, delay, onPreview, onDelete, onRename }: { m: M
 export function MatList({ mats, lect, onPreview, onDelete, onRename }: { mats: Material[]; lect?: boolean; onPreview?: (m: Material) => void; onDelete?: (m: Material) => void; onRename?: (m: Material) => void }) {
   const OTHER = "Khác";
   const groups = new Map<string, Material[]>();
+  const labels = new Map<string, string>(); // khóa chuẩn hóa -> tên hiển thị (lấy cách viết đầu tiên)
   mats.forEach((m) => {
-    const key = m.chapter || OTHER;
+    const key = m.chapter ? chapterKey(m.chapter) : OTHER;
+    if (!labels.has(key)) labels.set(key, m.chapter ? m.chapter.replace(/\s+/g, " ").trim() : OTHER);
     groups.set(key, [...(groups.get(key) || []), m]);
   });
   const keys = Array.from(groups.keys()).sort((a, b) =>
@@ -82,7 +121,7 @@ export function MatList({ mats, lect, onPreview, onDelete, onRename }: { mats: M
         return (
           <div key={k}>
             <div className="mat-group-head">
-              <span className="mg-label">{k}</span>
+              <span className="mg-label">{labels.get(k)}</span>
               <span className="mg-count">{items.length} tài liệu</span>
             </div>
             {items.map((m, i) => {
@@ -99,9 +138,9 @@ export function MatList({ mats, lect, onPreview, onDelete, onRename }: { mats: M
 
 // "Xem trước": PDF mở ở tab mới, các loại khác tải về.
 export function useMatPreview() {
+  const { toast } = useApp();
   return (_course: Course | undefined, m: Material) => {
-    if (!m.fileId) return;
-    if (m.kind === "pdf") window.open(materialService.getFilePreviewUrl(m.fileId), "_blank", "noopener");
-    else downloadMaterial(m);
+    if (m.kind === "pdf") void previewPdf(m, toast);
+    else void downloadMaterial(m, toast);
   };
 }

@@ -1,6 +1,7 @@
 import type { Assignment, AssignmentType, Course, Material, Submission } from "../../types";
 import { useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
+import { chapterKey } from "../../components/materials";
 import { Dropdown, StatusChip, Switch } from "../../components/ui";
 import { courseService } from "../../services/course.service";
 import { materialService } from "../../services/material.service";
@@ -245,7 +246,9 @@ function AddMaterialBody({ course: c }: { course: Course }) {
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const chapters = Array.from(new Set((app.materials[c.id] || []).map((m) => m.chapter).filter(Boolean))) as string[];
+  const chapters = Array.from(
+    new Map((app.materials[c.id] || []).filter((m) => m.chapter).map((m) => [chapterKey(m.chapter as string), m.chapter as string])).values()
+  );
   const save = async () => {
     if (!files.length) {
       app.toast("<b>Thiếu file</b> — hãy chọn ít nhất một file tài liệu.", "alert");

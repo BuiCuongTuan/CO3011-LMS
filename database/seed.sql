@@ -34,12 +34,9 @@ INSERT INTO course_members (course_id, user_id, member_role) VALUES
 
 -- 4. Seed Files
 INSERT INTO files (original_name, file_path, mime_type, size_bytes, uploaded_by) VALUES
-('de_bai_milestone_1.pdf', 'uploads/de_bai_m1.pdf', 'application/pdf', 1048576, 2),
-('slide_chuong_1.pdf', 'uploads/slide_ch1.pdf', 'application/pdf', 2097152, 2);
+('de_bai_milestone_1.pdf', 'uploads/de_bai_m1.pdf', 'application/pdf', 1048576, 2);
 
--- 5. Seed Materials
-INSERT INTO materials (course_id, file_id, title, description, chapter) VALUES
-(1, 2, 'Slide Bài giảng Chương 1', 'Tổng quan về Quản lý Dự án Phần mềm', 'Tuần 1');
+-- 5. Materials: không seed (file thật được giảng viên đăng qua API, seed không có file trên đĩa)
 
 -- 6. Seed Assignments (1 File, 1 Quiz)
 INSERT INTO assignments (course_id, title, description, type, deadline_at, allow_late, max_score, published_at) VALUES

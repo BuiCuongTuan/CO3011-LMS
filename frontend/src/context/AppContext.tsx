@@ -87,7 +87,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Tải môn học + tài liệu từ backend sau khi đăng nhập
   useEffect(() => {
-    if (!auth.isAuthenticated) return;
+    if (!auth.isAuthenticated) {
+      // Đăng xuất: xóa dữ liệu của người dùng trước để người sau không thấy
+      setCourses([]);
+      setMyCourses([]);
+      setMaterials({});
+      return;
+    }
     reloadCourses().catch(() => undefined);
   }, [auth.isAuthenticated, auth.role, reloadCourses]);
 

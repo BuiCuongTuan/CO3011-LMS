@@ -70,8 +70,11 @@ export class CoursesService {
     if (!course.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy môn học.');
 
     const email = dto.userEmail.trim().toLowerCase();
-    const found = await this.db.query('SELECT id, role FROM users WHERE email = $1', [email]);
+    const found = await this.db.query('SELECT id, role, status FROM users WHERE email = $1', [email]);
     if (!found.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy người dùng với email này.');
+    if (found.rows[0].status !== 'ACTIVE') {
+      throw new ApiError(400, 'VALIDATION_ERROR', 'Tài khoản chưa kích hoạt hoặc đã bị khóa, không thể thêm vào môn học.');
+    }
     if (found.rows[0].role !== dto.role) {
       throw new ApiError(400, 'VALIDATION_ERROR', 'Vai trò không khớp với vai trò của người dùng.');
     }

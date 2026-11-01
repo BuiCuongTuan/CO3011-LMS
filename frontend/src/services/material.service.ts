@@ -59,6 +59,15 @@ export const materialService = {
     return `${base}/files/${fileId}/download`;
   },
 
+  /** Tải nội dung file dạng blob (có kiểm tra quyền); lỗi được chuẩn hóa bởi apiClient */
+  fetchFile(fileId: string, inline = false): Promise<Blob> {
+    return apiClient.get(`/files/${fileId}/download`, {
+      params: inline ? { inline: 1 } : undefined,
+      responseType: "blob",
+      timeout: 120000,
+    });
+  },
+
   /** Đường dẫn xem trực tiếp (chỉ PDF) để mở ở tab mới */
   getFilePreviewUrl(fileId: string): string {
     return `${this.getFileDownloadUrl(fileId)}?inline=1`;

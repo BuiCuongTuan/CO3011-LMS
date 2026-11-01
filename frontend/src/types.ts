@@ -59,6 +59,7 @@ export type MaterialKind = "slide" | "pdf" | "video" | "link" | "doc";
 export interface Material {
   id?: string; // id tài liệu trên backend
   fileId?: string; // dùng để tải file
+  fileName?: string; // tên file gốc, dùng khi tải về
   chapter?: string; // nhóm/chương
   t: string;
   kind: MaterialKind;

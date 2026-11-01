@@ -26,6 +26,12 @@ function kindOf(name: string, mime: string): string {
   return 'doc';
 }
 
+/** Chuẩn hóa tên chương: Unicode NFC, gộp khoảng trắng thừa; rỗng -> null. */
+export function normalizeChapter(raw: string | undefined | null): string | null {
+  const v = (raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  return v || null;
+}
+
 function toItem(r: any) {
   return {
     id: r.id,
@@ -61,6 +67,7 @@ export class MaterialsService {
   async create(user: AuthUser, courseId: string, title: string, chapter: string | undefined, file?: UploadedFile) {
     try {
       await this.courses.assertCanManage(user, courseId);
+      const cleanTitle = this.cleanTitle(title);
       if (!file) throw new ApiError(400, 'VALIDATION_ERROR', 'Vui lòng đính kèm file tài liệu.');
       const exists = await this.db.query('SELECT 1 FROM courses WHERE id = $1', [courseId]);
       if (!exists.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy môn học.');
@@ -75,7 +82,7 @@ export class MaterialsService {
         );
         const m = await client.query(
           'INSERT INTO materials (course_id, file_id, title, chapter) VALUES ($1, $2, $3, $4) RETURNING id::text',
-          [courseId, f.rows[0].id, title, chapter?.trim() || null],
+          [courseId, f.rows[0].id, cleanTitle, await this.canonicalChapter(courseId, chapter)],
         );
         await client.query('COMMIT');
         return this.getOne(m.rows[0].id);
@@ -94,10 +101,12 @@ export class MaterialsService {
   async update(user: AuthUser, materialId: string, dto: { title?: string; chapter?: string }) {
     const current = await this.getOne(materialId);
     await this.courses.assertCanManage(user, current.courseId);
+    const title = dto.title === undefined ? null : this.cleanTitle(dto.title);
+    const chapter = dto.chapter === undefined ? null : await this.canonicalChapter(current.courseId, dto.chapter);
     await this.db.query(
       `UPDATE materials SET title = COALESCE($2, title),
-         chapter = CASE WHEN $3::boolean THEN NULLIF(TRIM($4), '') ELSE chapter END WHERE id = $1`,
-      [materialId, dto.title ?? null, dto.chapter !== undefined, dto.chapter ?? null], // chapter rỗng = bỏ khỏi nhóm
+         chapter = CASE WHEN $3::boolean THEN $4 ELSE chapter END WHERE id = $1`,
+      [materialId, title, dto.chapter !== undefined, chapter], // chapter rỗng = bỏ khỏi nhóm
     );
     return this.getOne(materialId);
   }
@@ -105,8 +114,14 @@ export class MaterialsService {
   async remove(user: AuthUser, materialId: string) {
     const current = await this.getOne(materialId);
     await this.courses.assertCanManage(user, current.courseId);
+    await this.db.query('DELETE FROM materials WHERE id = $1', [materialId]);
+    // Chỉ xóa file khi không còn nơi nào dùng chung (tài liệu khác, đính kèm bài tập, bài nộp)
     const { rows } = await this.db.query(
-      'DELETE FROM files WHERE id = $1 RETURNING file_path', // materials xóa theo ON DELETE CASCADE
+      `DELETE FROM files WHERE id = $1
+         AND NOT EXISTS (SELECT 1 FROM materials WHERE file_id = $1)
+         AND NOT EXISTS (SELECT 1 FROM assignment_attachments WHERE file_id = $1)
+         AND NOT EXISTS (SELECT 1 FROM submissions WHERE file_id = $1)
+       RETURNING file_path`,
       [current.fileId],
     );
     if (rows[0]) await unlink(rows[0].file_path).catch(() => undefined);
@@ -124,6 +139,25 @@ export class MaterialsService {
     if (!rows.length) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy tệp.');
     await this.courses.assertAccess(user, rows[0].courseId);
     return { path: rows[0].file_path as string, name: rows[0].original_name as string };
+  }
+
+  private cleanTitle(title: string): string {
+    const t = title.normalize('NFC').replace(/\s+/g, ' ').trim();
+    if (!t) throw new ApiError(400, 'VALIDATION_ERROR', 'Tên tài liệu không được để trống.');
+    return t;
+  }
+
+  /** Chuẩn hóa chương; nếu môn đã có chương trùng (không phân biệt hoa thường) thì dùng đúng cách viết sẵn có. */
+  private async canonicalChapter(courseId: string, raw: string | undefined | null): Promise<string | null> {
+    const chapter = normalizeChapter(raw);
+    if (!chapter) return null;
+    const { rows } = await this.db.query(
+      'SELECT DISTINCT chapter FROM materials WHERE course_id = $1 AND chapter IS NOT NULL',
+      [courseId],
+    );
+    const key = chapter.toLowerCase();
+    const same = rows.find((r) => normalizeChapter(r.chapter)?.toLowerCase() === key);
+    return same ? normalizeChapter(same.chapter) : chapter;
   }
 
   private async getOne(materialId: string) {

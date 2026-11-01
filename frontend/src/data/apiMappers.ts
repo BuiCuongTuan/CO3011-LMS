@@ -35,6 +35,7 @@ export function toMaterial(m: MaterialItem): Material {
   return {
     id: m.id,
     fileId: m.fileId,
+    fileName: m.file?.originalName,
     t: m.title,
     chapter: m.chapter || undefined,
     kind: m.kind,
