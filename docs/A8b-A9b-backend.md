@@ -209,10 +209,12 @@ backend/src/quiz/
   quiz-http.test.ts
   quiz-postgres.test.ts
   quiz-schema.test.ts
+  quiz-upgrade-e2e.test.ts
   testing/
     compose.yaml
     run-postgres-tests.ps1
     legacy-quiz-schema.sql
+    legacy-full-schema.sql
 ```
 
 | Thành phần | Đã triển khai | Phần còn lại |
@@ -271,7 +273,7 @@ Trước khi thay đổi cấu trúc, migration kiểm tra nội dung/điểm/v�
 
 Backend hiện ghi assignment_id khi lưu đáp án. Phải áp dụng migration và chuyển sang phiên bản backend này trong cùng đợt triển khai quiz: backend cũ không truyền cột mới NOT NULL, còn backend mới không chạy với bảng quiz_answers thiếu cột đó. Tạm dừng nhận bài quiz trong khoảng chuyển đổi; chưa có cơ chế rolling upgrade cho hai phiên bản cùng chạy. Chưa áp dụng migration vào database nào ngoài môi trường test Docker.
 
-Bộ test migration dùng fixture legacy chỉ chứa các bảng liên quan quiz, xác nhận dữ liệu cũ được bảo toàn, dữ liệu sai không bị tự chỉnh/xóa và các ràng buộc/index mới khớp giữa schema tạo mới với schema nâng cấp.
+Bộ test migration dùng fixture nhỏ cho các bảng liên quan quiz để kiểm tra dữ liệu và ràng buộc. Ngoài ra, E2E dùng snapshot toàn bộ schema cũ (trước migration 003, nguồn a0367ff), nạp seed và lịch sử cũ rồi chạy migration thật trước khi khởi động ứng dụng; không dựng database nâng cấp bằng cách gỡ ràng buộc từ schema mới.
 
 ### Lỗi enum membership ngoài phạm vi quiz
 
@@ -331,11 +333,11 @@ Trong phiên xác minh, Docker Hub/ECR gặp lỗi DNS ở endpoint tải layer.
   -AllowSchemaCompatibility
 ```
 
-Script tự build rồi chạy test quiz, PostgreSQL, migration và A5. Các file test chạy tuần tự để tránh tranh chấp extension chung của DB test; các ca HTTP bên trong vẫn chủ động tạo request đồng thời. File quiz-postgres.test.ts chỉ chạy khi có QUIZ_TEST_DATABASE_URL, nếu chạy riêng không có biến này thì được đánh dấu skip. Bộ test giới hạn URL vào localhost:55432/lms_quiz_test để tránh nạp DDL vào database khác. Ứng dụng dùng DatabaseService thật, không override provider. Khi kết thúc, các biến môi trường do runner đặt được khôi phục.
+Script tự build rồi chạy test quiz, PostgreSQL, migration, E2E sau nâng cấp và A5. Các file test chạy tuần tự để tránh tranh chấp extension chung của DB test; các ca HTTP bên trong vẫn chủ động tạo request đồng thời. File quiz-postgres.test.ts chỉ chạy khi có QUIZ_TEST_DATABASE_URL, nếu chạy riêng không có biến này thì được đánh dấu skip. Bộ test giới hạn URL vào localhost:55432/lms_quiz_test để tránh nạp DDL vào database khác. Ứng dụng dùng DatabaseService thật. Các ca HTTP PostgreSQL không override provider; riêng E2E nâng cấp chỉ thay MailService bằng nơi nhận OTP nội bộ, không gửi email ra ngoài. OTP/JWT, guard và truy vấn CSDL vẫn là mã thật. Khi kết thúc, các biến môi trường do runner đặt được khôi phục.
 
 ### Kết quả và giới hạn
 
-Kết quả ngày 01/11/2026: build thành công; 55 test/subtest qua, không skip, khi bật fixture tương thích. Các tình huống PostgreSQL thật bao gồm:
+Kết quả ngày 01/11/2026: build thành công; 61 test/subtest qua, không skip, khi bật fixture tương thích. Các tình huống PostgreSQL thật bao gồm:
 
 1. JWT, membership, bài nháp, bài FILE và quyền sửa đề.
 2. Lưu/đọc đúng trọng số, thứ tự, ẩn đáp án và cascade lựa chọn cũ khi thay đề.
@@ -358,11 +360,113 @@ Kết quả ngày 01/11/2026: build thành công; 55 test/subtest qua, không sk
 
 Bộ test migration có 12 ca con: nâng cấp dữ liệu hợp lệ không đổi điểm/lựa chọn/lịch sử FILE; kiểm tra FK sau nâng cấp; chặn chín dạng dữ liệu cũ sai và giữ nguyên dữ liệu/cấu trúc cũ; đối chiếu ràng buộc/index giữa schema mới và schema được nâng cấp.
 
-Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Schema gốc vẫn chưa triển khai được; 55 test qua với fixture tương thích không xóa bỏ lỗi 42804. Đã có migration 003 thuộc quiz; chưa tích hợp A9a/A11 hoặc sửa enum membership. Không sửa mã/test A5 hoặc seed.sql; schema.sql chỉ đổi phần ràng buộc phục vụ quiz. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
+Bộ E2E database đầy đủ sau nâng cấp có năm ca con:
 
-## 13. Công việc còn lại
+1. Giữ nguyên submissions/đáp án cũ, cả quiz và FILE, đồng thời backfill assignment_id đúng.
+2. Giảng viên và sinh viên đăng nhập qua request-otp/verify-otp; OTP được lưu và đánh dấu đã dùng trong PostgreSQL thật, cookie JWT được API phát hành.
+3. Giảng viên lưu đề mới, sinh viên chỉ đọc đề không có đáp án; sinh viên sửa đề bị từ chối.
+4. Sinh viên trả lời đúng câu trọng số 2 trên tổng 6, nhận 3.33 điểm; các khóa ghép đáp án được lưu đúng trên database đã migration.
+5. Đóng và khởi động lại ứng dụng, cookie còn hiệu lực, lịch sử mới và lịch sử cũ còn nguyên; sửa đề đã có bài nộp trả 409. Bản ghi FILE cũ không đổi.
+
+Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Schema gốc vẫn chưa triển khai được; 61 test qua với fixture tương thích không xóa bỏ lỗi 42804. Đã có migration 003 thuộc quiz; chưa tích hợp A9a/A11 hoặc sửa enum membership. Không sửa mã/test A5 hoặc seed.sql; schema.sql chỉ đổi phần ràng buộc phục vụ quiz. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
+
+## 13. Demo API thủ công
+
+Dùng backend đang chạy trên môi trường demo riêng, đã có schema quiz mới hoặc đã áp dụng migration 003. Lỗi enum membership phải được xử lý ở môi trường đó; tùy chọn tương thích Docker chỉ dành cho test, không tự sửa database ứng dụng.
+
+Cần một bài QUIZ đã công bố, maxScore=10, chưa có bài nộp, giảng viên và sinh viên cùng thuộc môn. Với database demo mới nạp seed.sql, quizId=2, giảng viên gv.tam@hcmut.edu.vn và sinh viên cuong.bui@hcmut.edu.vn đáp ứng điều kiện. Không nạp lại seed vào database cần giữ lịch sử vì seed có TRUNCATE. Nếu dùng đề khác, đổi quizId và email tương ứng. Thiết lập ứng dụng theo README; chế độ MAIL_DRIVER=console in OTP tại terminal backend trong môi trường phát triển.
+
+### Đăng nhập bằng hai phiên riêng
+
+Chạy trong PowerShell, nhập OTP của từng tài khoản khi được hỏi:
+
+```powershell
+$api = 'http://localhost:3000/api/v1'
+$quizId = 2
+
+function Login-LmsQuizDemo {
+    param([string]$Email)
+    $session = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
+    $body = @{ email = $Email } | ConvertTo-Json
+    Invoke-RestMethod -Method Post -Uri "$api/auth/request-otp" `
+        -WebSession $session -ContentType 'application/json' -Body $body | Out-Null
+    $otp = Read-Host "OTP cho $Email"
+    $body = @{ email = $Email; code = $otp } | ConvertTo-Json
+    Invoke-RestMethod -Method Post -Uri "$api/auth/verify-otp" `
+        -WebSession $session -ContentType 'application/json' -Body $body | Out-Null
+    return $session
+}
+
+$lecturerSession = Login-LmsQuizDemo 'gv.tam@hcmut.edu.vn'
+$studentSession = Login-LmsQuizDemo 'cuong.bui@hcmut.edu.vn'
+```
+
+### Giảng viên lưu đề và sinh viên đọc đề
+
+```powershell
+$questionBody = @{
+    questions = @(1, 2, 3 | ForEach-Object {
+        @{
+            content = "Câu $_"
+            points = $_
+            options = @(
+                @{ content = 'Đáp án A'; isCorrect = $true },
+                @{ content = 'Đáp án B'; isCorrect = $false }
+            )
+        }
+    })
+} | ConvertTo-Json -Depth 8
+
+$teacherView = Invoke-RestMethod -Method Put -Uri "$api/assignments/$quizId/questions" `
+    -WebSession $lecturerSession -ContentType 'application/json' -Body $questionBody
+$studentView = Invoke-RestMethod -Uri "$api/assignments/$quizId/questions" -WebSession $studentSession
+$studentView | ConvertTo-Json -Depth 8
+```
+
+Kỳ vọng PUT/GET trả 200, ba câu có trọng số 1, 2, 3. teacherView có isCorrect; studentView không có trường này.
+
+### Sinh viên nộp bài và xem lịch sử
+
+Chỉ chọn đúng câu thứ hai; câu một và ba được bỏ trống:
+
+```powershell
+$answerBody = @{
+    answers = @(
+        @{
+            questionId = $studentView.items[1].id
+            selectedOptionIds = @($studentView.items[1].options[0].id)
+        }
+    )
+} | ConvertTo-Json -Depth 6
+
+$attempt = Invoke-RestMethod -Method Post -Uri "$api/assignments/$quizId/submissions" `
+    -WebSession $studentSession -ContentType 'application/json' -Body $answerBody
+$attempt | Select-Object id, attemptNo, status, score, isLate, submittedAt, gradedAt
+$history = Invoke-RestMethod -Uri "$api/assignments/$quizId/submissions/me" -WebSession $studentSession
+$history.items | Select-Object id, attemptNo, status, score
+```
+
+Kỳ vọng POST trả 201, status=GRADED, score=3.33, attemptNo=1; lịch sử trả đúng lần nộp đó. isLate phụ thuộc deadline/allowLate của đề; nếu đã hết hạn và không cho nộp trễ thì POST trả 409 thay vì tạo lần nộp.
+
+### Xác nhận đề đã bị khóa sửa
+
+```powershell
+try {
+    Invoke-RestMethod -Method Put -Uri "$api/assignments/$quizId/questions" `
+        -WebSession $lecturerSession -ContentType 'application/json' -Body $questionBody | Out-Null
+    throw 'Không đạt: đề vẫn sửa được sau khi có bài nộp.'
+}
+catch {
+    if ([int]$_.Exception.Response.StatusCode -ne 409) { throw }
+    'Đã chặn sửa đề: HTTP 409.'
+}
+```
+
+Nếu chạy lại demo, dùng bài quiz mới chưa có bài nộp thay vì xóa lịch sử của bài cũ. Đăng nhập, lưu đề, nộp và đọc lịch sử đều dùng API thật; phần tạo thông tin bài tập/công bố thuộc A8a, không được thêm vào module quiz chỉ để phục vụ demo.
+
+## 14. Công việc còn lại
 
 - Gửi phát hiện enum 42804 cho người phụ trách CSDL; sau khi schema chung được sửa, chạy lại test Docker không bật AllowSchemaCompatibility.
-- Chuẩn bị bàn giao và đối chiếu schema thực tế của môi trường đích trước khi áp dụng migration 003; hiện chưa triển khai ngoài Docker test.
+- Đã bổ sung E2E sau migration và hướng dẫn demo tại mục 13. Còn đối chiếu schema thực tế của môi trường đích trước khi triển khai; hiện chưa áp dụng ngoài Docker test.
 - Phối hợp A9a để tích hợp FILE trên cùng handler; phối hợp A11 về thông báo nếu thuộc phạm vi bàn giao.
 - Tiếp tục cập nhật tài liệu này theo chức năng, không tạo tài liệu riêng cho từng bước.
