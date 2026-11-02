@@ -9,6 +9,9 @@ import { registerDemoFixtures } from './demo-fixtures.mjs';
 import { smokeDemo } from './smoke-demo.mjs';
 
 if (process.env.NODE_ENV === 'production') throw new Error('Quiz demo is only for a local disposable test environment.');
+const port = Number(process.env.QUIZ_DEMO_PORT || 3001);
+const frontendPort = Number(process.env.QUIZ_DEMO_FRONTEND_PORT || 5174);
+assert.ok([port, frontendPort].every((value) => Number.isInteger(value) && value >= 1024 && value <= 65535), 'Demo ports must be valid unprivileged ports.');
 
 const require = createRequire(import.meta.url);
 const url = new URL('postgresql://quiz_test:quiz_test_only@127.0.0.1:15432/lms_quiz_test');
@@ -54,18 +57,18 @@ try {
   process.env.NODE_ENV = 'development';
   process.env.MAIL_DRIVER = 'console';
   process.env.ALLOWED_EMAIL_DOMAINS = 'hcmut.edu.vn';
-  process.env.FRONTEND_URL = 'http://127.0.0.1:5174';
+  process.env.FRONTEND_URL = `http://127.0.0.1:${frontendPort}`;
   const { NestFactory } = require('@nestjs/core');
   const { AppModule } = require(fileURLToPath(new URL('../../../dist/app.module.js', import.meta.url)));
   const { configureApp } = require(fileURLToPath(new URL('../../../dist/configure-app.js', import.meta.url)));
   app = await NestFactory.create(AppModule, { logger: ['error', 'warn'] });
   configureApp(app);
   registerDemoFixtures(app, pool, process.env.JWT_SECRET);
-  await app.listen(3001, '127.0.0.1');
-  console.log('Quiz demo API: http://127.0.0.1:3001/api/v1; frontend: http://127.0.0.1:5174');
+  await app.listen(port, '127.0.0.1');
+  console.log(`Quiz demo API: http://127.0.0.1:${port}/api/v1; frontend: http://127.0.0.1:${frontendPort}`);
   console.log('A5/A7/A8a are fixtures. Choose a test account in npm run dev:quiz; no real OTP/email is needed.');
   console.log('Only the disposable quiz_demo schema is seeded. Ctrl+C drops this schema.');
-  if (process.argv.includes('--smoke')) { await smokeDemo('http://127.0.0.1:3001/api/v1'); await cleanup(); }
+  if (process.argv.includes('--smoke')) { await smokeDemo(`http://127.0.0.1:${port}/api/v1`); await cleanup(); }
 } catch (error) {
   console.error(error.message);
   await cleanup();

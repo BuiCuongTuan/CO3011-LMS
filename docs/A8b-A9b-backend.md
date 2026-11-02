@@ -466,9 +466,9 @@ Nếu chạy lại demo, dùng bài quiz mới chưa có bài nộp thay vì xó
 
 ### Phạm vi tích hợp
 
-Menu **Trắc nghiệm** chỉ có cho STUDENT và LECTURER. Sinh viên làm bài, nhận điểm và xem lịch sử; giảng viên soạn và xem đề. Không bổ sung màn hình/menu quiz cho ADMIN; quyền ADMIN ở API vẫn theo đặc tả gốc. Trang vào mặc định của ứng dụng vẫn là tổng quan. Login, AuthContext, ProtectedRoute, auth.service và apiClient dùng chung giữ nguyên để người phụ trách A5 tích hợp; module quiz đọc vai trò từ lớp bảo vệ route và dùng phiên đăng nhập của client chung. Backend tiếp tục tự xác thực, kiểm tra role và membership cho từng request, không tin vai trò của UI.
+Menu **Trắc nghiệm** chỉ có cho STUDENT và LECTURER. Sinh viên làm bài, nhận điểm và xem lịch sử; giảng viên tạo quiz nháp, soạn/lưu câu hỏi và công bố quiz. Không bổ sung màn hình/menu quiz cho ADMIN; quyền ADMIN ở API vẫn theo đặc tả gốc. Trang vào mặc định của ứng dụng vẫn là tổng quan. Login, AuthContext, ProtectedRoute, auth.service và apiClient dùng chung giữ nguyên để người phụ trách A5 tích hợp; module quiz đọc vai trò từ lớp bảo vệ route và dùng phiên đăng nhập của client chung. Backend tiếp tục tự xác thực, kiểm tra role và membership cho từng request, không tin vai trò của UI.
 
-Frontend gọi đúng các API đã đặc tả: `GET /courses` (A7), `GET /courses/{courseId}/assignments` rồi lọc `type=QUIZ`, `GET /assignments/{assignmentId}` (A8a), cùng bốn thao tác A8b/A9b. Đường dẫn `/student/quizzes`, `/lecturer/quizzes` là route React, không phải API bổ sung. OpenAPI vẫn đúng **41 thao tác**.
+Frontend gọi đúng các API đã đặc tả (vẫn 41 thao tác): tạo nháp bằng `POST /courses/{courseId}/assignments` với `type=QUIZ`, công bố bằng `POST /assignments/{assignmentId}/publish`, và `GET /courses` (A7), `GET /courses/{courseId}/assignments` rồi lọc `type=QUIZ`, `GET /assignments/{assignmentId}` (A8a), cùng bốn thao tác A8b/A9b. Đường dẫn `/student/quizzes`, `/lecturer/quizzes` là route React, không phải API bổ sung. OpenAPI vẫn đúng **41 thao tác**.
 
 A7/A8a/A5 thật chưa hoàn thiện không ngăn việc test riêng quiz. Ở chế độ thông thường, module dùng các API và phiên đăng nhập do người phụ trách module đó cung cấp. Ở chế độ `dev:quiz`, dùng fixture riêng dưới đây; không cần sửa hay triển khai module của người khác để kiểm thử A8b/A9b.
 
@@ -477,12 +477,14 @@ A7/A8a/A5 thật chưa hoàn thiện không ngăn việc test riêng quiz. Ở c
 | Thành phần | Chế độ test riêng |
 | --- | --- |
 | Đăng nhập A5 | Chọn tài khoản test; fixture phát JWT ngắn hạn cho user đã seed, không gửi OTP/email |
-| Danh sách môn/bài và metadata A7/A8a | Fixture đọc schema seed tạm và trả đúng cấu trúc các API có sẵn; không có CRUD/công bố bài |
+| Danh sách môn/bài và metadata A7/A8a | Fixture đọc schema seed tạm và trả đúng cấu trúc các API có sẵn; có giả lập tạo nháp QUIZ và công bố qua các endpoint A8a có sẵn; không triển khai sửa/xóa bài, FILE hay thông báo A11 |
 | Guard, role và membership của quiz | Mã backend thật, xác minh JWT và kiểm tra user/membership trong PostgreSQL |
 | GET/PUT câu hỏi, POST bài nộp, GET lịch sử | Controller/service/repository/DTO thật; không mock câu trả lời hoặc điểm |
 | PostgreSQL | PostgreSQL 16 Docker thật, schema `quiz_demo_*` riêng, dữ liệu bỏ sau phiên test |
 
-Fixture nằm trong `backend/src/quiz/testing/demo-fixtures.mjs`, chỉ được nạp bởi `serve-browser-demo.mjs`, không được import vào AppModule. Không thêm route production. Header `X-Quiz-Test-Fixture` đánh dấu phản hồi A5/A7/A8a; phản hồi quiz thật không có header này. Cookie demo riêng `quiz_demo_session`, không ghi localStorage hay thay cookie `lms_token` của ứng dụng chính. Server chỉ nghe `127.0.0.1:3001` và từ chối khởi chạy nếu `NODE_ENV=production`.
+Tạo/công bố là phần thông tin bài tập dùng chung A8a: giao diện quiz gọi đúng hợp đồng gốc, còn môi trường test mô phỏng nhánh QUIZ để không phải chờ module đó. Câu hỏi, chấm điểm và bài nộp không được giả lập. Công bố fixture chỉ cập nhật trạng thái bài, không phát thông báo A11. Đây không phải xác nhận backend A8a production đã được triển khai.
+
+Fixture nằm trong `backend/src/quiz/testing/demo-fixtures.mjs`, chỉ được nạp bởi `serve-browser-demo.mjs`, không được import vào AppModule. Không thêm route production. Header `X-Quiz-Test-Fixture` đánh dấu phản hồi A5/A7/A8a; phản hồi quiz thật không có header này. Cookie demo riêng `quiz_demo_session`, không ghi localStorage hay thay cookie `lms_token` của ứng dụng chính. Server chỉ nghe loopback (mặc định `127.0.0.1:3001`) và từ chối khởi chạy nếu `NODE_ENV=production`.
 
 Cả `dev` và `dev:quiz` đều nạp App, Login, Shell và router ban đầu; không có màn hình test riêng. Khi Vite đang DEV và `--mode quiz`, `QuizTestSession` đồng bộ phiên fixture theo vai trò đã đăng nhập trong frontend mẫu và hiện một thanh công cụ nhỏ ở góc dưới để đổi tài khoản test. Client riêng chỉ gọi backend test, không sửa interceptor hay mã xác thực dùng chung. Công cụ/bridge test không nằm trong build production. Khi tích hợp thật, dùng `npm run dev` như bình thường, không bật mode quiz.
 
@@ -502,7 +504,9 @@ Terminal thứ hai, trong `frontend`:
 npm.cmd run dev:quiz
 ```
 
-Mở `http://127.0.0.1:5174`. Giao diện đăng nhập giống frontend ban đầu: chọn vai trò, nhập email trường bất kỳ hợp lệ và dùng OTP mẫu `123456`; không cần A5 thật. Sau đăng nhập vẫn vào trang tổng quan; bấm menu **Trắc nghiệm** ở thanh bên. Thanh **Test quiz** nhỏ ở góc dưới cho phép đổi Giảng viên/Sinh viên/Sinh viên ngoài môn. Tài khoản quiz tương ứng được map sang user seed, email tài khoản nằm trong tooltip của ô chọn; không phải tài khoản thật của người nhập email mẫu. Mở quiz CO3011, soạn/lưu đề rồi chuyển sang sinh viên để nộp và xem lịch sử. Chuyển lại giảng viên rồi lưu đề sau khi đã có bài nộp phải nhận 409; UI thông báo chưa lưu và chuyển sang chỉ xem. API hiện không có `hasSubmissions` trong metadata A8a, nên UI không tự đoán trạng thái khóa trước phản hồi backend.
+Mở `http://127.0.0.1:5174`. Giao diện đăng nhập giống frontend ban đầu: chọn vai trò, nhập email trường bất kỳ hợp lệ và dùng OTP mẫu `123456`; không cần A5 thật. Sau đăng nhập vẫn vào trang tổng quan; bấm menu **Trắc nghiệm** ở thanh bên. Thanh **Test quiz** nhỏ ở góc dưới cho phép đổi Giảng viên/Sinh viên/Sinh viên ngoài môn. Tài khoản quiz tương ứng được map sang user seed, email tài khoản nằm trong tooltip của ô chọn; không phải tài khoản thật của người nhập email mẫu. Chọn môn CO3011, bấm **Tạo quiz mới** và nhập tên, mô tả, hạn nộp, điểm tối đa, tùy chọn nộp trễ. Bấm **Tạo bản nháp & soạn câu hỏi** để sang trình soạn. Nhập câu hỏi/lựa chọn, đánh dấu đáp án đúng rồi **Lưu bộ câu hỏi**. Nút **Công bố quiz** chỉ bật khi đã lưu đề hợp lệ và không có thay đổi chưa lưu. Sau công bố, chuyển sang sinh viên, mở menu Trắc nghiệm để làm bài và xem lịch sử. Sinh viên không thấy bản nháp. Chuyển lại giảng viên rồi lưu đề sau khi đã có bài nộp phải nhận 409; UI thông báo chưa lưu và chuyển sang chỉ xem. API hiện không có `hasSubmissions` trong metadata A8a, nên UI không tự đoán trạng thái khóa trước phản hồi backend.
+
+Nếu cổng mặc định đang có phiên demo khác, có thể chạy song song bằng biến môi trường riêng cho tiến trình: backend `QUIZ_DEMO_PORT=3002`, `QUIZ_DEMO_FRONTEND_PORT=5175`; frontend `VITE_QUIZ_TEST_API_PORT=3002` và chạy Vite `--mode quiz --host 127.0.0.1 --port 5175 --strictPort`. Mọi địa chỉ API test vẫn bị cố định ở loopback, không lấy URL production. Sau khi sửa fixture `.mjs`, cần khởi động lại backend demo để nạp mã mới.
 
 Cổng PostgreSQL demo là `127.0.0.1:15432`, database `lms_quiz_test`, project Docker `lms-quiz-demo`. Demo độc lập với project/cổng 55432 của `test:integration`. Mỗi lần chạy server tạo schema ngẫu nhiên mới và seed riêng. Cờ tương thích chỉ điều chỉnh lỗi enum 42804 trong DDL schema test; không sửa schema chung hoặc dữ liệu ngoài demo.
 
@@ -520,9 +524,9 @@ Khi container demo đang chạy và server demo chưa chiếm cổng 3001, trong
 npm.cmd run demo:quiz -- --allow-schema-compatibility --smoke
 ```
 
-Smoke test tự tạo schema, mô phỏng phiên A5, đọc metadata A7/A8a rồi gọi quiz thật: từ chối chưa đăng nhập, sai role, ngoài môn; ADMIN đọc đề; sinh viên không thấy đáp án đúng; đề trọng số 1–2–3, chỉ đúng câu hai được 3.33; lưu lịch sử; chặn sửa sau nộp. Sau đó tự dọn schema và thoát. Đây là kiểm tra bổ sung; bộ test cũ vẫn gồm 23 test/subtest nhanh và 38 test/subtest integration.
+Smoke test tự tạo schema, mô phỏng phiên A5, tạo một QUIZ nháp mới qua fixture A8a, lưu câu hỏi qua API thật, công bố qua fixture rồi sinh viên nộp: từ chối chưa đăng nhập, sai role, ngoài môn; ADMIN đọc đề ở API; sinh viên không thấy bản nháp, không được tạo/công bố và không thấy đáp án đúng; đề trọng số 1–2–3, chỉ đúng câu hai được 3.33; lưu lịch sử; chặn sửa sau nộp. Sau đó tự dọn schema và thoát. Đây là kiểm tra bổ sung; bộ test cũ vẫn gồm 23 test/subtest nhanh và 38 test/subtest integration.
 
-Đã kiểm tra trên trình duyệt ngày 02/11/2026: sinh viên nộp nhận 5/10 với một trong hai câu đúng, tải lại vẫn có lịch sử; giảng viên lưu sau bài nộp nhận 409 và UI khóa; tài khoản ngoài môn không có danh sách môn. Smoke HTTP riêng đã qua cả trường hợp người ngoài môn gọi trực tiếp quiz và nhận 404. Build frontend/backend thành công. Đã kiểm tra lại sau khi bỏ màn hình test riêng: đăng nhập mẫu vào tổng quan ban đầu, mở menu Trắc nghiệm, đổi GV/SV bằng thanh nhỏ, nộp bài qua API thật và xem lịch sử sau reload trong Shell gốc; lưu đề đã có bài nộp trả 409. Build production không chứa bridge hoặc thanh công cụ test.
+Đã kiểm tra ngày 02/11/2026: tạo quiz mới từ form trong frontend gốc, soạn/lưu câu hỏi, xác nhận nút công bố bị khóa trước khi lưu hoặc khi còn thay đổi chưa lưu, công bố thành công, đổi sang sinh viên mở đúng quiz vừa tạo rồi nộp nhận 10/10 và có lịch sử. Smoke HTTP qua trọn luồng với quiz mới, trường hợp bản nháp không hiện cho sinh viên, sai role, ngoài môn, chấm 3.33 và khóa sửa đề sau nộp. `npm test` qua 23 test/subtest; build frontend/backend thành công. Build production không chứa bridge hoặc thanh công cụ test.
 
 Giả lập chỉ dùng để nghiệm thu module độc lập. Khi toàn hệ thống được tích hợp, cần chạy lại luồng với A5/A7/A8a thật và phối hợp A9a điều phối FILE/QUIZ trên endpoint dùng chung; không cần chờ các phần đó để hoàn thành test riêng quiz.
 

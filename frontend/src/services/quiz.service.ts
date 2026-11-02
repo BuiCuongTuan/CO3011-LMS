@@ -1,10 +1,16 @@
 import { quizApiClient as apiClient } from "./quizApiClient";
-import type { QuizSummary } from "./types";
+import type { CreateQuizInput, QuizSummary } from "./types";
 
 export interface QuizCourse { id: number; code: string; name: string; semester: string }
 
 // Reuse the existing A7/A8a contracts; this adapter adds no backend routes.
 export const quizService = {
+  create(courseId: number, input: CreateQuizInput): Promise<QuizSummary> {
+    return apiClient.post(`/courses/${courseId}/assignments`, { ...input, type: 'QUIZ' });
+  },
+  publish(assignmentId: string): Promise<QuizSummary> {
+    return apiClient.post(`/assignments/${assignmentId}/publish`);
+  },
   courses(page: number): Promise<{ items: QuizCourse[]; page: number; pageSize: number; total: number }> {
     return apiClient.get('/courses', { params: { page, pageSize: 20 } });
   },

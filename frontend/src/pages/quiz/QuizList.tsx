@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { Role } from "../../types";
 import { quizService } from "../../services/quiz.service";
 import type { QuizCourse } from "../../services/quiz.service";
 import { getApiErrorMessage } from "../../services/apiClient";
 import type { QuizSummary } from "../../services/types";
 import { quizDate, quizScore } from "./QuizHistory";
+import CreateQuizForm from "../lecturer/CreateQuizForm";
 
 export default function QuizList({ role }: { role: Extract<Role, "student" | "lecturer"> }) {
+  const navigate = useNavigate();
+  const [createOpen, setCreateOpen] = useState(false);
   const [courses, setCourses] = useState<QuizCourse[]>([]);
   const [courseId, setCourseId] = useState<number | null>(null);
   const [page, setPage] = useState(1);
@@ -43,16 +46,20 @@ export default function QuizList({ role }: { role: Extract<Role, "student" | "le
   const changePage = (next: number) => { setCourseId(null); setCourses([]); setPage(next); };
   return <div className="quiz-workspace">
     <div className="quiz-heading"><div><h2>Trắc nghiệm</h2><p>{role === "student" ? "Chọn môn học để làm bài và theo dõi kết quả." : "Chọn môn học để soạn bộ câu hỏi trắc nghiệm."}</p></div>
-      <button className="btn ghost" disabled={loading || coursesLoading} onClick={() => setReload((n) => n + 1)}>Làm mới</button></div>
+      <div className="quiz-heading-actions">{role === "lecturer" && <button className="btn" disabled={createOpen || loading || coursesLoading || !selectedCourse || !!courseError}
+        onClick={() => setCreateOpen(true)}>Tạo quiz mới</button>}
+      <button className="btn ghost" disabled={createOpen || loading || coursesLoading} onClick={() => setReload((n) => n + 1)}>Làm mới</button></div></div>
     {coursesLoading && <p role="status">Đang tải môn học…</p>}
     {courseError && <p className="quiz-error" role="alert">Không tải được danh sách môn học. {courseError}</p>}
     {!coursesLoading && !courseError && <>
       {!courses.length ? <p className="quiz-notice">Chưa có môn học trong trang này.</p> : <div className="field">
-        <label htmlFor="quiz-course">Môn học</label><select id="quiz-course" value={courseId ?? ""} onChange={(event) => setCourseId(Number(event.target.value))}>
+        <label htmlFor="quiz-course">Môn học</label><select id="quiz-course" disabled={createOpen} value={courseId ?? ""} onChange={(event) => setCourseId(Number(event.target.value))}>
           {courses.map((course) => <option key={course.id} value={course.id}>{course.code} · {course.name} · {course.semester}</option>)}
         </select></div>}
-      <div className="quiz-actions"><button className="btn ghost" disabled={page <= 1 || loading} onClick={() => changePage(page - 1)}>Trang môn học trước</button>
-        <span>Trang {page}</span><button className="btn ghost" disabled={page * 20 >= total || loading} onClick={() => changePage(page + 1)}>Trang môn học sau</button></div>
+      <div className="quiz-actions"><button className="btn ghost" disabled={createOpen || page <= 1 || loading} onClick={() => changePage(page - 1)}>Trang môn học trước</button>
+        <span>Trang {page}</span><button className="btn ghost" disabled={createOpen || page * 20 >= total || loading} onClick={() => changePage(page + 1)}>Trang môn học sau</button></div>
+      {role === "lecturer" && createOpen && selectedCourse && <CreateQuizForm course={selectedCourse} onCancel={() => setCreateOpen(false)}
+        onCreated={(quiz) => navigate(`/lecturer/assignments/${quiz.id}/quiz`)} />}
       {loading && <p role="status">Đang tải bài trắc nghiệm…</p>}
       {error && <p className="quiz-error" role="alert">Không tải được danh sách bài tập. {error}</p>}
       {!loading && !error && courseId !== null && !items.length && <div className="card quiz-panel">Chưa có bài trắc nghiệm hiển thị trong môn học này.</div>}

@@ -22,9 +22,22 @@ export async function smokeDemo(base) {
   assert.equal(typeof course.createdAt, 'string');
   const courseId = course.id;
   const assignments = await (await request(`/courses/${courseId}/assignments`, lecturer)).json();
-  const quiz = assignments.items.find((item) => item.type === 'QUIZ');
-  assert.ok(quiz); assert.ok(assignments.items.some((item) => item.type === 'FILE'));
-  assert.equal((await request(`/assignments/${quiz.id}`, student)).status, 200);
+  assert.ok(assignments.items.some((item) => item.type === 'QUIZ'));
+  assert.ok(assignments.items.some((item) => item.type === 'FILE'));
+  const metadata = { type: 'QUIZ', title: 'Quiz tạo mới smoke', description: 'Tạo → soạn → công bố → nộp',
+    deadlineAt: new Date(Date.now() + 86400000).toISOString(), maxScore: 10, allowLate: false };
+  const createPath = `/courses/${courseId}/assignments`;
+  assert.equal((await request(createPath, student, metadata)).status, 403);
+  assert.equal((await request(createPath, lecturer, { ...metadata, maxScore: 0 })).status, 400);
+  assert.equal((await request(createPath, lecturer, { ...metadata, deadlineAt: 'bad-date' })).status, 400);
+  assert.equal((await request(createPath, lecturer, { ...metadata, type: 'FILE' })).status, 409);
+  const created = await request(createPath, lecturer, metadata);
+  assert.equal(created.status, 201); assert.equal(created.headers.get('x-quiz-test-fixture'), 'A5/A7/A8a');
+  const quiz = await created.json(); assert.equal(quiz.type, 'QUIZ'); assert.equal(quiz.publishedAt, null);
+  assert.equal((await request(`/assignments/${quiz.id}`, student)).status, 404);
+  assert.equal((await request(`/assignments/${quiz.id}/questions`, student)).status, 404);
+  assert.ok(!(await (await request(createPath, student)).json()).items.some((item) => item.id === quiz.id));
+  assert.equal((await request(`/assignments/${quiz.id}/publish`, lecturer, {})).status, 409);
   const questions = [1, 2, 3].map((points) => ({ content: `Câu ${points}`, points, options: [
     { content: 'Đáp án A', isCorrect: true }, { content: 'Đáp án B', isCorrect: false },
   ] }));
@@ -33,6 +46,13 @@ export async function smokeDemo(base) {
   assert.equal(saved.status, 200); assert.equal(saved.headers.get('x-quiz-test-fixture'), null);
   assert.equal((await request(path + '/questions', admin)).status, 200);
   assert.equal((await request(path + '/questions', outside)).status, 404);
+  assert.equal((await request(path + '/publish', student, {})).status, 403);
+  const published = await request(path + '/publish', lecturer, {});
+  assert.equal(published.status, 200); assert.equal(published.headers.get('x-quiz-test-fixture'), 'A5/A7/A8a');
+  const publication = await published.json(); assert.ok(publication.publishedAt);
+  assert.equal((await (await request(path + '/publish', lecturer, {})).json()).publishedAt, publication.publishedAt);
+  assert.equal((await request(path, student)).status, 200);
+  assert.ok((await (await request(createPath, student)).json()).items.some((item) => item.id === quiz.id));
   assert.equal((await request(path + '/questions', student, { questions }, 'PUT')).status, 403);
   assert.equal((await request(path + '/submissions', lecturer, { answers: [] })).status, 403);
   const view = await (await request(path + '/questions', student)).json();
@@ -43,5 +63,5 @@ export async function smokeDemo(base) {
   assert.equal((await (await request(path + '/submissions/me', student)).json()).items[0].id, result.id);
   assert.equal((await request(path + '/questions', lecturer, { questions }, 'PUT')).status, 409);
   assert.deepEqual((await (await request('/courses', outside)).json()).items, []);
-  console.log('PASS quiz demo: fixtures only for A5/A7/A8a; real quiz API, guard/roles/membership, grading 3.33, history and edit lock.');
+  console.log('PASS quiz demo: create draft → real questions → publish → student submits; metadata fixtures only, real guards/grading 3.33/history/edit lock; student cannot see drafts or publish.');
 }

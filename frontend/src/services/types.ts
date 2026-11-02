@@ -266,6 +266,14 @@ export interface QuizSummary {
   publishedAt?: string | null;
 }
 
+export interface CreateQuizInput {
+  title: string;
+  description: string | null;
+  deadlineAt: string;
+  allowLate: boolean;
+  maxScore: number;
+}
+
 export interface QuizSubmission {
   id: number;
   assignmentId: number;
