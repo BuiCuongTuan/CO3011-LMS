@@ -14,6 +14,7 @@ export type View =
   | "s-assign"
   | "s-detail"
   | "s-quiz"
+  | "s-quizzes"
   | "s-grades"
   | "s-notifs"
   | "l-home"
@@ -21,6 +22,8 @@ export type View =
   | "l-course"
   | "l-grade"
   | "l-book"
+  | "l-quizzes"
+  | "l-quiz-editor"
   | "a-home"
   | "a-users"
   | "a-perms";

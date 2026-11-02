@@ -96,6 +96,13 @@ Nếu Docker Hub lỗi DNS, có thể chọn image cache đã dùng khi kiểm t
 npm.cmd run test:integration -- --image mirror.gcr.io/library/postgres:16-alpine --allow-schema-compatibility
 ```
 
-Chi tiết phạm vi, migration và demo API: [docs/A8b-A9b-backend.md](docs/A8b-A9b-backend.md).
+Frontend A8b/A9b có menu **Trắc nghiệm** cho sinh viên và giảng viên.
+Module dùng API quiz thật; login chung và trang tổng quan giữ nguyên. Có thể test
+riêng bằng Docker demo + `npm run demo:quiz` trong backend và `npm run dev:quiz`
+trong frontend: giữ giao diện/login mẫu ban đầu, mở menu Trắc nghiệm;
+A5/A7/A8a giả lập, quiz/guard/role/membership/CSDL chạy thật.
+Không cần chờ các module khác. Hướng dẫn và ranh giới fixture nằm ở mục 14.
+
+Chi tiết phạm vi, migration và demo API/frontend: [docs/A8b-A9b-backend.md](docs/A8b-A9b-backend.md).
 A8b/A9b được triển khai trong `backend/src/quiz`; các module nghiệp vụ khác ngoài
 A5 và quiz hiện vẫn là khung file.

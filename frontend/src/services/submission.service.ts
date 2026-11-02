@@ -1,5 +1,6 @@
 import { apiClient } from "./apiClient";
-import type { GradeSubmissionPayload, SubmissionItem } from "./types";
+import { quizApiClient } from "./quizApiClient";
+import type { GradeSubmissionPayload, SubmissionItem, QuizAnswerSubmissionPayload, QuizSubmission } from "./types";
 
 export const submissionService = {
   /**
@@ -18,8 +19,12 @@ export const submissionService = {
    * [A9b] Sinh viên nộp bài trắc nghiệm (QUIZ) & nhận điểm chấm tự động
    * POST /api/v1/assignments/:assignmentId/submissions
    */
-  submitQuiz(assignmentId: string, answers: Record<string, string>): Promise<SubmissionItem> {
-    return apiClient.post(`/assignments/${assignmentId}/submissions`, { answers });
+  submitQuiz(assignmentId: string, answers: QuizAnswerSubmissionPayload["answers"]): Promise<QuizSubmission> {
+    return quizApiClient.post(`/assignments/${assignmentId}/submissions`, { answers });
+  },
+
+  getQuizHistory(assignmentId: string): Promise<{ items: QuizSubmission[] }> {
+    return quizApiClient.get(`/assignments/${assignmentId}/submissions/me`);
   },
 
   /**

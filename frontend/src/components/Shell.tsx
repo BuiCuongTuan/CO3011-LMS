@@ -17,6 +17,7 @@ const NAVS: Record<Role, { label: string; items: { view: View; icon: string; nam
       items: [
         { view: "s-home", icon: "grid", name: "Tổng quan" },
         { view: "s-courses", icon: "book", name: "Môn học của tôi" },
+        { view: "s-quizzes", icon: "zap", name: "Trắc nghiệm" },
         { view: "s-assign", icon: "clipboard", name: "Bài tập", badge: (s) => s.assignments.filter((a) => a.mine.state === "todo").length },
         { view: "s-grades", icon: "star", name: "Điểm & phản hồi" },
         { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.notifs.filter((n) => n.unread).length },
@@ -29,6 +30,7 @@ const NAVS: Record<Role, { label: string; items: { view: View; icon: string; nam
       items: [
         { view: "l-home", icon: "grid", name: "Tổng quan" },
         { view: "l-courses", icon: "book", name: "Môn học phụ trách" },
+        { view: "l-quizzes", icon: "zap", name: "Trắc nghiệm" },
         {
           view: "l-grade", icon: "edit", name: "Chấm bài",
           badge: (s) => s.assignments.filter((a) => s.myCourses.includes(a.course)).reduce((n, a) => n + a.subs.filter((x) => x[3] !== "none" && x[4] === null).length, 0),
@@ -54,8 +56,10 @@ const NAVS: Record<Role, { label: string; items: { view: View; icon: string; nam
 function isActive(itemView: View, view: View): boolean {
   return (
     view === itemView ||
+    (itemView === "s-quizzes" && view === "s-quiz") ||
+    (itemView === "l-quizzes" && view === "l-quiz-editor") ||
     (itemView === "s-courses" && view === "s-course") ||
-    (itemView === "s-assign" && (view === "s-detail" || view === "s-quiz")) ||
+    (itemView === "s-assign" && view === "s-detail") ||
     (itemView === "l-courses" && view === "l-course")
   );
 }

@@ -230,22 +230,56 @@ export interface UpdateAssignmentPayload extends Partial<CreateAssignmentPayload
 }
 
 export interface QuizChoiceDto {
-  id?: string;
-  text: string;
+  id: number;
+  content: string;
   isCorrect?: boolean;
-  orderNo: number;
+  position: number;
 }
 
 export interface QuizQuestionDto {
-  id?: string;
-  questionText: string;
+  id: number;
+  content: string;
   points: number;
-  orderNo: number;
-  choices: QuizChoiceDto[];
+  position: number;
+  options: QuizChoiceDto[];
 }
 
 export interface QuizQuestionsResponse {
-  questions: QuizQuestionDto[];
+  items: QuizQuestionDto[];
+}
+
+export interface QuizQuestionInput {
+  content: string;
+  points: number;
+  options: { content: string; isCorrect: boolean }[];
+}
+
+export interface QuizSummary {
+  id: number;
+  courseId: number;
+  title: string;
+  type: AssignmentType;
+  description?: string | null;
+  deadlineAt: string;
+  allowLate: boolean;
+  maxScore: number;
+  publishedAt?: string | null;
+}
+
+export interface QuizSubmission {
+  id: number;
+  assignmentId: number;
+  studentId: number;
+  attemptNo: number;
+  status: "SUBMITTED" | "GRADED";
+  isLate: boolean;
+  submittedAt: string;
+  score: number | null;
+  gradedAt: string | null;
+  gradedBy: number | null;
+  note: string | null;
+  feedback: string | null;
+  file: null;
 }
 
 // -------------------------------------------------------------
@@ -276,7 +310,7 @@ export interface GradeSubmissionPayload {
 }
 
 export interface QuizAnswerSubmissionPayload {
-  answers: Record<string, string>; // questionId -> choiceId
+  answers: { questionId: number; selectedOptionIds: number[] }[];
 }
 
 // -------------------------------------------------------------

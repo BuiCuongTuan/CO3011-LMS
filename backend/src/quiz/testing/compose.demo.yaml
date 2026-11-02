@@ -1,0 +1,18 @@
+name: lms-quiz-demo
+
+services:
+  postgres:
+    image: ${QUIZ_POSTGRES_IMAGE:-postgres:16-alpine}
+    environment:
+      POSTGRES_USER: quiz_test
+      POSTGRES_PASSWORD: quiz_test_only
+      POSTGRES_DB: lms_quiz_test
+    ports:
+      - "127.0.0.1:15432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quiz_test -d lms_quiz_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

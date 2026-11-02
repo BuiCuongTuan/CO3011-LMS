@@ -1,6 +1,6 @@
-# Đặc tả backend A8b và A9b
+# A8b và A9b: backend và kết nối frontend
 
-Cập nhật: 01/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai và kiểm thử backend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi và API A9b nộp quiz, chấm tự động và lịch sử cá nhân; nhánh nộp FILE của A9a chưa được tích hợp. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Đã bổ sung schema và migration riêng cho tính toàn vẹn quiz. Phần membership trong schema chung vẫn có lỗi enum; kết quả PostgreSQL được xác minh với điều chỉnh riêng cho schema test, không phải xác nhận schema gốc triển khai được.
+Cập nhật: 02/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai, kiểm thử backend và kết nối frontend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi và API A9b nộp quiz, chấm tự động và lịch sử cá nhân; nhánh nộp FILE của A9a chưa được tích hợp. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Đã bổ sung schema và migration riêng cho tính toàn vẹn quiz. Phần membership trong schema chung vẫn có lỗi enum; kết quả PostgreSQL được xác minh với điều chỉnh riêng cho schema test, không phải xác nhận schema gốc triển khai được.
 
 Tài liệu xác định hợp đồng API và quy tắc backend cho A8b (bài tập trắc nghiệm và chấm tự động) và A9b (sinh viên làm bài trắc nghiệm). Kết quả cần đạt là giảng viên lưu được đề, sinh viên nộp được đáp án và backend chấm, lưu, trả điểm cùng lịch sử. Có thể nghiệm thu bằng HTTP API và PostgreSQL, không phụ thuộc giao diện.
 
@@ -366,7 +366,7 @@ Bộ E2E database đầy đủ sau nâng cấp có năm ca con:
 4. Sinh viên trả lời đúng câu trọng số 2 trên tổng 6, nhận 3.33 điểm; các khóa ghép đáp án được lưu đúng trên database đã migration.
 5. Đóng và khởi động lại ứng dụng, cookie còn hiệu lực, lịch sử mới và lịch sử cũ còn nguyên; sửa đề đã có bài nộp trả 409. Bản ghi FILE cũ không đổi.
 
-Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Schema gốc vẫn chưa triển khai được; 61 test qua với fixture tương thích không xóa bỏ lỗi 42804. Đã có migration 003 thuộc quiz; chưa tích hợp A9a/A11 hoặc sửa enum membership. Không sửa mã/test A5 hoặc seed.sql; schema.sql chỉ đổi phần ràng buộc phục vụ quiz. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
+Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Schema gốc vẫn chưa triển khai được; 61 test qua với fixture tương thích không xóa bỏ lỗi 42804. Đã có migration 003 thuộc quiz; chưa tích hợp A9a/A11 hoặc sửa enum membership. Không sửa mã/test backend A5 hoặc seed.sql; schema.sql chỉ đổi phần ràng buộc phục vụ quiz. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
 
 ## 13. Demo API thủ công
 
@@ -462,9 +462,74 @@ catch {
 
 Nếu chạy lại demo, dùng bài quiz mới chưa có bài nộp thay vì xóa lịch sử của bài cũ. Đăng nhập, lưu đề, nộp và đọc lịch sử đều dùng API thật; phần tạo thông tin bài tập/công bố thuộc A8a, không được thêm vào module quiz chỉ để phục vụ demo.
 
-## 14. Công việc còn lại
+## 14. Frontend và kiểm thử độc lập
+
+### Phạm vi tích hợp
+
+Menu **Trắc nghiệm** chỉ có cho STUDENT và LECTURER. Sinh viên làm bài, nhận điểm và xem lịch sử; giảng viên soạn và xem đề. Không bổ sung màn hình/menu quiz cho ADMIN; quyền ADMIN ở API vẫn theo đặc tả gốc. Trang vào mặc định của ứng dụng vẫn là tổng quan. Login, AuthContext, ProtectedRoute, auth.service và apiClient dùng chung giữ nguyên để người phụ trách A5 tích hợp; module quiz đọc vai trò từ lớp bảo vệ route và dùng phiên đăng nhập của client chung. Backend tiếp tục tự xác thực, kiểm tra role và membership cho từng request, không tin vai trò của UI.
+
+Frontend gọi đúng các API đã đặc tả: `GET /courses` (A7), `GET /courses/{courseId}/assignments` rồi lọc `type=QUIZ`, `GET /assignments/{assignmentId}` (A8a), cùng bốn thao tác A8b/A9b. Đường dẫn `/student/quizzes`, `/lecturer/quizzes` là route React, không phải API bổ sung. OpenAPI vẫn đúng **41 thao tác**.
+
+A7/A8a/A5 thật chưa hoàn thiện không ngăn việc test riêng quiz. Ở chế độ thông thường, module dùng các API và phiên đăng nhập do người phụ trách module đó cung cấp. Ở chế độ `dev:quiz`, dùng fixture riêng dưới đây; không cần sửa hay triển khai module của người khác để kiểm thử A8b/A9b.
+
+### Phân biệt phần giả lập và phần chạy thật
+
+| Thành phần | Chế độ test riêng |
+| --- | --- |
+| Đăng nhập A5 | Chọn tài khoản test; fixture phát JWT ngắn hạn cho user đã seed, không gửi OTP/email |
+| Danh sách môn/bài và metadata A7/A8a | Fixture đọc schema seed tạm và trả đúng cấu trúc các API có sẵn; không có CRUD/công bố bài |
+| Guard, role và membership của quiz | Mã backend thật, xác minh JWT và kiểm tra user/membership trong PostgreSQL |
+| GET/PUT câu hỏi, POST bài nộp, GET lịch sử | Controller/service/repository/DTO thật; không mock câu trả lời hoặc điểm |
+| PostgreSQL | PostgreSQL 16 Docker thật, schema `quiz_demo_*` riêng, dữ liệu bỏ sau phiên test |
+
+Fixture nằm trong `backend/src/quiz/testing/demo-fixtures.mjs`, chỉ được nạp bởi `serve-browser-demo.mjs`, không được import vào AppModule. Không thêm route production. Header `X-Quiz-Test-Fixture` đánh dấu phản hồi A5/A7/A8a; phản hồi quiz thật không có header này. Cookie demo riêng `quiz_demo_session`, không ghi localStorage hay thay cookie `lms_token` của ứng dụng chính. Server chỉ nghe `127.0.0.1:3001` và từ chối khởi chạy nếu `NODE_ENV=production`.
+
+Cả `dev` và `dev:quiz` đều nạp App, Login, Shell và router ban đầu; không có màn hình test riêng. Khi Vite đang DEV và `--mode quiz`, `QuizTestSession` đồng bộ phiên fixture theo vai trò đã đăng nhập trong frontend mẫu và hiện một thanh công cụ nhỏ ở góc dưới để đổi tài khoản test. Client riêng chỉ gọi backend test, không sửa interceptor hay mã xác thực dùng chung. Công cụ/bridge test không nằm trong build production. Khi tích hợp thật, dùng `npm run dev` như bình thường, không bật mode quiz.
+
+### Chạy test riêng trên trình duyệt
+
+Terminal tại gốc repo, Docker Engine đang hoạt động:
+
+```powershell
+docker compose -f backend/src/quiz/testing/compose.demo.yaml up -d --wait
+cd backend
+npm.cmd run demo:quiz -- --allow-schema-compatibility
+```
+
+Terminal thứ hai, trong `frontend`:
+
+```powershell
+npm.cmd run dev:quiz
+```
+
+Mở `http://127.0.0.1:5174`. Giao diện đăng nhập giống frontend ban đầu: chọn vai trò, nhập email trường bất kỳ hợp lệ và dùng OTP mẫu `123456`; không cần A5 thật. Sau đăng nhập vẫn vào trang tổng quan; bấm menu **Trắc nghiệm** ở thanh bên. Thanh **Test quiz** nhỏ ở góc dưới cho phép đổi Giảng viên/Sinh viên/Sinh viên ngoài môn. Tài khoản quiz tương ứng được map sang user seed, email tài khoản nằm trong tooltip của ô chọn; không phải tài khoản thật của người nhập email mẫu. Mở quiz CO3011, soạn/lưu đề rồi chuyển sang sinh viên để nộp và xem lịch sử. Chuyển lại giảng viên rồi lưu đề sau khi đã có bài nộp phải nhận 409; UI thông báo chưa lưu và chuyển sang chỉ xem. API hiện không có `hasSubmissions` trong metadata A8a, nên UI không tự đoán trạng thái khóa trước phản hồi backend.
+
+Cổng PostgreSQL demo là `127.0.0.1:15432`, database `lms_quiz_test`, project Docker `lms-quiz-demo`. Demo độc lập với project/cổng 55432 của `test:integration`. Mỗi lần chạy server tạo schema ngẫu nhiên mới và seed riêng. Cờ tương thích chỉ điều chỉnh lỗi enum 42804 trong DDL schema test; không sửa schema chung hoặc dữ liệu ngoài demo.
+
+Dừng hai tiến trình bằng Ctrl+C; helper dọn schema. Tại gốc repo dọn Docker:
+
+```powershell
+docker compose -f backend/src/quiz/testing/compose.demo.yaml down --volumes --remove-orphans
+```
+
+### Kiểm tra HTTP tự động cho chế độ demo
+
+Khi container demo đang chạy và server demo chưa chiếm cổng 3001, trong `backend`:
+
+```powershell
+npm.cmd run demo:quiz -- --allow-schema-compatibility --smoke
+```
+
+Smoke test tự tạo schema, mô phỏng phiên A5, đọc metadata A7/A8a rồi gọi quiz thật: từ chối chưa đăng nhập, sai role, ngoài môn; ADMIN đọc đề; sinh viên không thấy đáp án đúng; đề trọng số 1–2–3, chỉ đúng câu hai được 3.33; lưu lịch sử; chặn sửa sau nộp. Sau đó tự dọn schema và thoát. Đây là kiểm tra bổ sung; bộ test cũ vẫn gồm 23 test/subtest nhanh và 38 test/subtest integration.
+
+Đã kiểm tra trên trình duyệt ngày 02/11/2026: sinh viên nộp nhận 5/10 với một trong hai câu đúng, tải lại vẫn có lịch sử; giảng viên lưu sau bài nộp nhận 409 và UI khóa; tài khoản ngoài môn không có danh sách môn. Smoke HTTP riêng đã qua cả trường hợp người ngoài môn gọi trực tiếp quiz và nhận 404. Build frontend/backend thành công. Đã kiểm tra lại sau khi bỏ màn hình test riêng: đăng nhập mẫu vào tổng quan ban đầu, mở menu Trắc nghiệm, đổi GV/SV bằng thanh nhỏ, nộp bài qua API thật và xem lịch sử sau reload trong Shell gốc; lưu đề đã có bài nộp trả 409. Build production không chứa bridge hoặc thanh công cụ test.
+
+Giả lập chỉ dùng để nghiệm thu module độc lập. Khi toàn hệ thống được tích hợp, cần chạy lại luồng với A5/A7/A8a thật và phối hợp A9a điều phối FILE/QUIZ trên endpoint dùng chung; không cần chờ các phần đó để hoàn thành test riêng quiz.
+
+## 15. Công việc còn lại
 
 - Gửi phát hiện enum 42804 cho người phụ trách CSDL; sau khi schema chung được sửa, chạy lại test Docker không bật AllowSchemaCompatibility.
 - Đã bổ sung E2E sau migration và hướng dẫn demo tại mục 13. Còn đối chiếu schema thực tế của môi trường đích trước khi triển khai; hiện chưa áp dụng ngoài Docker test.
 - Phối hợp A9a để tích hợp FILE trên cùng handler; phối hợp A11 về thông báo nếu thuộc phạm vi bàn giao.
+- Kiểm thử tích hợp toàn hệ thống với A5/A7/A8a thật khi các module đó sẵn sàng; test riêng quiz dùng mục 14, không bị phụ thuộc tiến độ các module đó.
 - Tiếp tục cập nhật tài liệu này theo chức năng, không tạo tài liệu riêng cho từng bước.

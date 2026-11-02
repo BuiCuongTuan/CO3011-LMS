@@ -127,7 +127,7 @@ export default function StudentDetail() {
             <div className="k"><b>{a.max}</b><span>Điểm tối đa</span></div>
           </div>
           <p className="r-sub" style={{ marginBottom: 16 }}>Hết giờ hệ thống sẽ tự nộp bài với các câu đã chọn.</p>
-          <button className="btn-light" onClick={() => go("s-quiz", { assignId: a.id })}>
+          <button className="btn-light" onClick={() => /^\d+$/.test(a.id) ? go("s-quiz", { assignId: a.id }) : go("s-quizzes")}>
             <Icon name="zap" size={17} /> Bắt đầu làm bài
           </button>
         </div>
