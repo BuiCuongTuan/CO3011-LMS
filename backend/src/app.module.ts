@@ -6,9 +6,22 @@ import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { CoursesModule } from './courses/courses.module';
 import { MaterialsModule } from './materials/materials.module';
+import { AssignmentsModule } from './assignments/assignments.module';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, HealthModule, CoursesModule, MaterialsModule],
-  providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    HealthModule,
+    CoursesModule,
+    MaterialsModule,
+    AssignmentsModule,
+  ],
+  providers: [
+    {
+      provide: APP_FILTER,
+      useClass: ApiExceptionFilter,
+    },
+  ],
 })
 export class AppModule {}
