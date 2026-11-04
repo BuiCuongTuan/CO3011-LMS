@@ -6,6 +6,7 @@ import { CoursesService } from '../courses/courses.service';
 import { DatabaseService } from '../database/database.service';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto';
+import { unlink } from 'fs/promises';
 
 @Injectable()
 export class AssignmentsService {
@@ -141,7 +142,8 @@ async getById(user: AuthUser, assignmentId: string) {
               'mimeType', f.mime_type,
               'sizeBytes', f.size_bytes,
               'downloadUrl',
-                '/api/v1/files/' || f.id::text || '/download',
+                '/api/v1/assignments/' || a.id::text ||
+                '/attachments/' || f.id::text || '/download',
               'createdAt', f.created_at
             )
             ORDER BY f.id
@@ -449,6 +451,263 @@ async remove(
     );
 
     await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+
+async addAttachment(
+  user: AuthUser,
+  assignmentId: string,
+  file?: Express.Multer.File,
+) {
+  try {
+    if (!file) {
+      throw new ApiError(
+        400,
+        'VALIDATION_ERROR',
+        'Vui lòng chọn file đề bài.',
+      );
+    }
+
+    if (!/^[1-9]\d*$/.test(assignmentId)) {
+      throw new ApiError(
+        404,
+        'NOT_FOUND',
+        'Không tìm thấy bài tập.',
+      );
+    }
+
+    const client = await this.db.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      const assignment = await client.query(
+        `SELECT course_id::text AS "courseId"
+         FROM assignments
+         WHERE id = $1
+         FOR UPDATE`,
+        [assignmentId],
+      );
+
+      if (!assignment.rows.length) {
+        throw new ApiError(
+          404,
+          'NOT_FOUND',
+          'Không tìm thấy bài tập.',
+        );
+      }
+
+      await this.courses.assertCanManage(
+        user,
+        assignment.rows[0].courseId,
+      );
+
+      const originalName = Buffer.from(
+        file.originalname,
+        'latin1',
+      ).toString('utf8');
+
+      const savedFile = await client.query(
+        `INSERT INTO files (
+          original_name,
+          file_path,
+          mime_type,
+          size_bytes,
+          uploaded_by
+        )
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING
+          id::text AS id,
+          original_name AS "originalName",
+          mime_type AS "mimeType",
+          size_bytes::text AS "sizeBytes",
+          created_at AS "createdAt"`,
+        [
+          originalName,
+          file.path,
+          file.mimetype,
+          file.size,
+          user.id,
+        ],
+      );
+
+      const fileInfo = savedFile.rows[0];
+
+      await client.query(
+        `INSERT INTO assignment_attachments (
+          assignment_id,
+          file_id
+        ) VALUES ($1, $2)`,
+        [assignmentId, fileInfo.id],
+      );
+
+      await client.query('COMMIT');
+
+      return {
+        ...fileInfo,
+        sizeBytes: Number(fileInfo.sizeBytes),
+        downloadUrl:
+        `/api/v1/assignments/${assignmentId}/attachments/${fileInfo.id}/download`,
+      };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  } catch (error) {
+    // Nếu lưu database thất bại, dọn file đã upload
+    if (file?.path) {
+      await unlink(file.path).catch(() => undefined);
+    }
+
+    throw error;
+  }
+}
+
+
+async getAttachmentDownload(
+  user: AuthUser,
+  assignmentId: string,
+  fileId: string,
+) {
+  // 1. Kiểm tra ID
+  if (
+    !/^[1-9]\d*$/.test(assignmentId) ||
+    !/^[1-9]\d*$/.test(fileId)
+  ) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Không tìm thấy file.',
+    );
+  }
+
+  // 2. Tìm file và kiểm tra quyền truy cập
+  const { rows } = await this.db.query(
+    `
+    SELECT
+      f.file_path AS path,
+      f.original_name AS name
+
+    FROM assignment_attachments aa
+
+    JOIN assignments a
+      ON a.id = aa.assignment_id
+
+    JOIN files f
+      ON f.id = aa.file_id
+
+    WHERE a.id = $1
+      AND f.id = $2
+      AND (
+        $3::text = 'ADMIN'
+
+        OR EXISTS (
+          SELECT 1
+          FROM course_members cm
+          WHERE cm.course_id = a.course_id
+            AND cm.user_id = $4
+            AND cm.member_role::text = $3::text
+            AND (
+              $3::text = 'LECTURER'
+              OR (
+                $3::text = 'STUDENT'
+                AND a.published_at IS NOT NULL
+              )
+            )
+        )
+      )
+    LIMIT 1
+    `,
+    [assignmentId, fileId, user.role, user.id],
+  );
+
+  if (!rows.length) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Không tìm thấy file hoặc bạn không có quyền tải.',
+    );
+  }
+
+  return {
+    path: rows[0].path as string,
+    name: rows[0].name as string,
+  };
+}
+
+
+async removeAttachment(
+  user: AuthUser,
+  assignmentId: string,
+  fileId: string,
+): Promise<void> {
+  // Kiểm tra ID
+  if (
+    !/^[1-9]\d*$/.test(assignmentId) ||
+    !/^[1-9]\d*$/.test(fileId)
+  ) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Không tìm thấy file đính kèm.',
+    );
+  }
+
+  const client = await this.db.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    // Khóa bài tập
+    const assignment = await client.query(
+      `SELECT course_id::text AS "courseId"
+       FROM assignments
+       WHERE id = $1
+       FOR UPDATE`,
+      [assignmentId],
+    );
+
+    if (!assignment.rows.length) {
+      throw new ApiError(
+        404,
+        'NOT_FOUND',
+        'Không tìm thấy bài tập.',
+      );
+    }
+
+    // Chỉ giảng viên quản lý môn hoặc ADMIN
+    await this.courses.assertCanManage(
+      user,
+      assignment.rows[0].courseId,
+    );
+
+    // Gỡ liên kết file khỏi bài tập
+    const result = await client.query(
+      `DELETE FROM assignment_attachments
+       WHERE assignment_id = $1
+         AND file_id = $2
+       RETURNING file_id`,
+      [assignmentId, fileId],
+    );
+
+    if (!result.rowCount) {
+      throw new ApiError(
+        404,
+        'NOT_FOUND',
+        'File không thuộc bài tập này.',
+      );
+    }
+
+    await client.query('COMMIT');
+
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;

@@ -7,6 +7,7 @@ import { HealthModule } from './health/health.module';
 import { CoursesModule } from './courses/courses.module';
 import { MaterialsModule } from './materials/materials.module';
 import { AssignmentsModule } from './assignments/assignments.module';
+import { SubmissionsModule } from './submissions/submissions.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AssignmentsModule } from './assignments/assignments.module';
     CoursesModule,
     MaterialsModule,
     AssignmentsModule,
+    SubmissionsModule,
   ],
   providers: [
     {
