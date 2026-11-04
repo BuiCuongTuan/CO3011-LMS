@@ -75,4 +75,123 @@ Kiểm thử HTTP của A5 dùng PostgreSQL giả lập trong bộ test để ki
 và các quy tắc bảo mật. Chưa có kiểm thử tích hợp với PostgreSQL thật trong môi
 trường này; cần chạy lại với database thật trước khi đưa lên production.
 
-Các module nghiệp vụ A6–A12 hiện vẫn là khung file, chưa được triển khai.
+## A8a/A9a — Quản lý bài tập FILE và nộp bài
+
+### Phạm vi triển khai
+
+**A8a — Giảng viên**
+- Tạo, cập nhật, xóa bài tập.
+- Công bố bài tập cho sinh viên.
+- Quản lý file đề bài và tài liệu hướng dẫn.
+- Tải xuống và gỡ file đính kèm.
+- Kiểm tra quyền thao tác của giảng viên.
+
+**A9a — Sinh viên**
+- Xem bài tập FILE đã công bố.
+- Nộp file qua API thật.
+- Nộp lại bài và lưu lịch sử các lần nộp.
+- Kiểm tra hạn nộp theo thời gian Backend.
+- Đánh dấu bài nộp trễ khi được phép.
+- Xem trạng thái nộp bài sau khi tải lại trang.
+
+### Các file thêm hoặc chỉnh sửa
+
+So sánh nhánh `feat/a8a-a9a-file` với `origin/feat/setup`, có 20 file thuộc phạm vi A8a/A9a.
+
+**Backend — 10 file**
+
+| File | Thay đổi |
+|---|---|
+| `backend/src/app.module.ts` | Đăng ký AssignmentsModule và SubmissionsModule |
+| `backend/src/assignments/assignments.controller.ts` | Các endpoint quản lý bài tập, công bố, file đính kèm |
+| `backend/src/assignments/assignments.module.ts` | Khai báo module A8a |
+| `backend/src/assignments/assignments.service.ts` | Nghiệp vụ bài tập, kiểm tra quyền, lưu metadata file |
+| `backend/src/assignments/dto/create-assignment.dto.ts` | Validation tạo bài tập |
+| `backend/src/assignments/dto/update-assignment.dto.ts` | Validation cập nhật bài tập |
+| `backend/src/common/file-upload.interceptor.ts` | Upload file, giới hạn và kiểm tra định dạng, chuẩn hóa tên UTF-8 |
+| `backend/src/submissions/submissions.controller.ts` | API nộp FILE và xem lịch sử |
+| `backend/src/submissions/submissions.module.ts` | Khai báo module A9a |
+| `backend/src/submissions/submissions.service.ts` | Lưu bài nộp, đánh số lần nộp, xử lý hạn và lịch sử |
+
+**Frontend — 10 file**
+
+| File | Thay đổi |
+|---|---|
+| `frontend/src/components/cards.tsx` | Bổ sung thao tác quản lý file trên thẻ bài tập |
+| `frontend/src/context/AppContext.tsx` | Đồng bộ bài tập, lịch sử và trạng thái từ Backend |
+| `frontend/src/data/apiMappers.ts` | Chuyển dữ liệu API sang kiểu dữ liệu giao diện |
+| `frontend/src/pages/lecturer/AssignmentAttachmentsModal.tsx` | Giao diện quản lý file đính kèm |
+| `frontend/src/pages/lecturer/LecturerCourse.tsx` | Tích hợp quản lý file vào trang môn học |
+| `frontend/src/pages/lecturer/modals.tsx` | Tạo và công bố bài tập bằng API |
+| `frontend/src/pages/student/FileSubmissionPanel.tsx` | Upload FILE, nộp lại và xem lịch sử |
+| `frontend/src/pages/student/StudentDetail.tsx` | Tích hợp panel nộp FILE |
+| `frontend/src/services/assignment.service.ts` | Kết nối API A8a |
+| `frontend/src/services/submission.service.ts` | Kết nối API A9a, xử lý danh sách bài nộp |
+
+### API chính
+
+Tiền tố: `/api/v1`
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| POST | `/courses/:courseId/assignments` | Tạo bài tập |
+| GET | `/courses/:courseId/assignments` | Danh sách bài tập |
+| GET | `/assignments/:assignmentId` | Chi tiết bài tập |
+| PATCH | `/assignments/:assignmentId` | Cập nhật bài tập |
+| DELETE | `/assignments/:assignmentId` | Xóa bài tập |
+| POST | `/assignments/:assignmentId/publish` | Công bố bài tập |
+| POST | `/assignments/:assignmentId/attachments` | Upload file đề bài |
+| DELETE | `/assignments/:assignmentId/attachments/:fileId` | Gỡ file đính kèm |
+| POST | `/assignments/:assignmentId/submissions` | Sinh viên nộp FILE |
+| GET | `/assignments/:assignmentId/submissions/me` | Xem lịch sử nộp bài của mình |
+
+Các thao tác file dùng `multipart/form-data`. File upload được giới hạn 10 MB, kiểm tra phần mở rộng được hỗ trợ và chuẩn hóa tên file tiếng Việt.
+
+### Chạy dự án cục bộ
+
+Yêu cầu: Node.js, npm, PostgreSQL và cấu hình Backend theo `backend/README.md`.
+
+**Backend:**
+
+```powershell
+cd backend
+npm install
+npm run dev
+```
+
+**Frontend (terminal khác):**
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Truy cập `http://localhost:5173`.
+
+Sử dụng luồng OTP của module Authentication để đăng nhập đúng tài khoản và vai trò. Ở chế độ phát triển với `MAIL_DRIVER=console`, OTP được in trong Terminal Backend.
+
+### Kiểm thử đã thực hiện
+
+- Tạo và công bố bài tập từ Frontend.
+- Upload, tải và gỡ file đính kèm.
+- Xử lý tên file tiếng Việt UTF-8.
+- Nộp FILE và nộp lại, bảo toàn lịch sử sau khi tải lại trang.
+- Kiểm tra `isLate=true` với bài nộp trễ.
+- Kiểm tra giới hạn nộp sau deadline.
+- Kiểm tra phân quyền sinh viên và giảng viên.
+- Build Backend bằng `npm run build`.
+- Build Frontend bằng `npm run build`.
+
+### Tích hợp với A8b/A9b
+
+A8a/A9a và A8b/A9b cùng sử dụng hai endpoint submissions:
+
+- `POST /assignments/:assignmentId/submissions`
+- `GET /assignments/:assignmentId/submissions/me`
+
+Khi tích hợp, cần một controller điều phối theo loại bài tập `FILE` hoặc `QUIZ`, tránh đăng ký hai handler trùng route.
+
+Nhánh tích hợp thử nghiệm: `integration/a8a-a9a-quiz`, commit `7be2ac5`.
+
+Trên nhánh tích hợp đã kiểm tra build Backend/Frontend, 23 bài test tự động, lịch sử FILE/QUIZ và phân quyền. Việc nộp QUIZ mới qua controller chung chưa được xác nhận đầy đủ; giao diện Trắc nghiệm còn lỗi cần nhóm A8b/A9b xử lý trước khi merge tích hợp chính thức.
