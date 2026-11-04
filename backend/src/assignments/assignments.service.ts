@@ -508,10 +508,7 @@ async addAttachment(
         assignment.rows[0].courseId,
       );
 
-      const originalName = Buffer.from(
-        file.originalname,
-        'latin1',
-      ).toString('utf8');
+      const originalName = file.originalname;
 
       const savedFile = await client.query(
         `INSERT INTO files (

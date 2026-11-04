@@ -2,14 +2,16 @@ import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { AppContextValue, ConfirmOptions, CourseTab, GoParams, Modal, NewNotification, Role, Toast, View } from "../types";
-import { INITIAL_ASSIGNMENTS, INITIAL_NOTIFS, INITIAL_USERS } from "../data/mockData";
-import type { Course, MaterialsByCourse } from "../types";
+import { INITIAL_NOTIFS, INITIAL_USERS } from "../data/mockData";
+import type { Assignment, Course, MaterialsByCourse } from "../types";
 import { courseService } from "../services/course.service";
 import { materialService } from "../services/material.service";
-import { toCourse, toMaterial } from "../data/apiMappers";
+import { toAssignment, toCourse, toMaterial } from "../data/apiMappers";
 import { Icon } from "../components/Icon";
 import { pathnameToView, resolveViewPath } from "../routes/navigation";
 import { useAuth } from "./AuthContext";
+import { assignmentService } from "../services/assignment.service";
+import { submissionService } from "../services/submission.service";
 
 const AppCtx = createContext<AppContextValue | null>(null);
 export const useApp = (): AppContextValue => {
@@ -61,7 +63,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [myCourses, setMyCourses] = useState<string[]>([]); // môn giảng viên phụ trách (backend chỉ trả môn của họ)
   const [materials, setMaterials] = useState<MaterialsByCourse>({});
-  const [allAssignments, setAssignments] = useState(INITIAL_ASSIGNMENTS);
+  const [allAssignments, setAssignments] = useState<Assignment[]>([]);
   const [notifs, setNotifs] = useState(INITIAL_NOTIFS);
   const [users, setUsers] = useState(INITIAL_USERS);
 
@@ -77,13 +79,117 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setMaterials((m) => ({ ...m, [id]: items.map(toMaterial) }));
   }, []);
 
+  // A8a: Tải danh sách bài tập thật từ Backend
+  const reloadAssignments = useCallback(
+    async (courseIds: string[]) => {
+      try {
+        const results = await Promise.all(
+          courseIds.map((id) =>
+            assignmentService.getAssignments(id)
+          )
+        );
+
+
+const items = results.flat();
+const mapped = items.map(toAssignment);
+
+// Giảng viên giữ nguyên danh sách bài tập
+if (auth.role !== "student") {
+  setAssignments(mapped);
+  return;
+}
+
+// Sinh viên: đồng bộ lịch sử nộp FILE thật
+const synced = await Promise.all(
+  mapped.map(async (a) => {
+    // Không đụng vào QUIZ của nhóm A9b
+    if (a.type !== "file") return a;
+
+    try {
+      const history =
+        await submissionService.getMySubmissionHistory(a.id);
+
+      const latest = [...history].sort(
+        (x, y) => y.attemptNo - x.attemptNo
+      )[0];
+
+      if (!latest) {
+        return {
+          ...a,
+          mine: { state: "todo" as const },
+        };
+      }
+
+      return {
+        ...a,
+        mine: {
+          state: latest.gradedAt
+            ? ("graded" as const)
+            : ("submitted" as const),
+          late: latest.isLate,
+          when: new Date(latest.submittedAt)
+            .toLocaleString("vi-VN"),
+          file: latest.file?.originalName,
+          score: latest.score ?? undefined,
+          feedback: latest.feedback ?? undefined,
+        },
+      };
+    } catch (error) {
+      console.error(
+        "[A9a] Không tải được lịch sử bài:",
+        a.id,
+        error
+      );
+      return a;
+    }
+  })
+);
+
+setAssignments(synced);
+
+
+        console.log(
+          "[A8a] Đã tải bài tập từ Backend:",
+          items.length
+        );
+      } catch (error) {
+        console.error(
+          "[A8a] Không tải được bài tập:",
+          error
+        );
+        throw error;
+      }
+    },
+    [auth.role]
+  );
+
+
   const reloadCourses = useCallback(async () => {
+    // 1. Tải danh sách môn học
     const items = await courseService.getCourses();
+
     const list = items.map(toCourse);
+
     setCourses(list);
-    setMyCourses(list.map((c) => c.id));
-    await Promise.allSettled(list.map((c) => reloadMaterials(c.id)));
-  }, [reloadMaterials]);
+
+    setMyCourses(
+      list.map((c) => c.id)
+    );
+
+    // 2. Tải tài liệu của các môn
+    await Promise.allSettled(
+      list.map((c) =>
+        reloadMaterials(c.id)
+      )
+    );
+
+    // 3. A8a: Tải bài tập thật của các môn
+    await reloadAssignments(
+      list.map((c) => c.id)
+    );
+
+  }, [reloadMaterials, reloadAssignments]);
+
 
   // Tải môn học + tài liệu từ backend sau khi đăng nhập
   useEffect(() => {
@@ -92,9 +198,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCourses([]);
       setMyCourses([]);
       setMaterials({});
+      setAssignments([]);
       return;
     }
-    reloadCourses().catch(() => undefined);
+    reloadCourses().catch((error) => {
+  console.error("Không tải được dữ liệu học tập:", error);
+});
   }, [auth.isAuthenticated, auth.role, reloadCourses]);
 
   // Bài tập vẫn là dữ liệu mẫu (chưa có API A8): chỉ hiện bài thuộc môn học có thật

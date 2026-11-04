@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentType, Course, Material, Submission } from "../../types";
+import type { AssignmentType, Course, Material } from "../../types";
 import { useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
 import { chapterKey } from "../../components/materials";
@@ -7,7 +7,7 @@ import { courseService } from "../../services/course.service";
 import { materialService } from "../../services/material.service";
 import { getApiErrorMessage } from "../../services/apiClient";
 import { useApp } from "../../context/AppContext";
-import { QUIZ_C3 } from "../../data/mockData";
+import { assignmentService } from "../../services/assignment.service";
 
 export const ART_NAMES: Record<string, string> = {
   network: "Mạng lưới liên kết",
@@ -23,57 +23,123 @@ export const ART_NAMES: Record<string, string> = {
 /* ---------------- Create assignment ---------------- */
 function CreateAssignBody({ courseId }: { courseId: string }) {
   const app = useApp();
-  const c = app.courses.find((x) => x.id === courseId) || app.courses[0];
   const [title, setTitle] = useState("");
   const [type, setType] = useState<AssignmentType>("file");
   const [duration, setDuration] = useState<number | string>(15);
   const [qcount, setQcount] = useState<number | string>(5);
-  const [deadline, setDeadline] = useState("2026-10-29T23:59");
+  const [deadline, setDeadline] = useState(() => {
+  const d = new Date(Date.now() + 7 * 86400000);
+  const local = new Date(
+    d.getTime() - d.getTimezoneOffset() * 60000
+  );
+  return local.toISOString().slice(0, 16);
+});
   const [max, setMax] = useState<number | string>(10);
   const [allowLate, setAllowLate] = useState(true);
   const [desc, setDesc] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const save = () => {
-    if (!title.trim()) {
-      app.toast("<b>Thiếu tiêu đề</b> — hãy nhập tiêu đề bài tập.", "alert");
-      return;
-    }
-    const dlTxt = deadline
-      ? deadline.slice(8, 10) + "/" + deadline.slice(5, 7) + "/" + deadline.slice(0, 4) + ", " + deadline.slice(11, 16)
-      : "29/10/2026, 23:59";
-    const base = app.assignments.find((x) => x.course === "c1") || app.assignments[0];
-    const roster: Submission[] = (base ? base.subs : []).map((s) => [s[0], s[1], "—", "none", null]);
-    const na: Assignment = {
-      id: "a" + Date.now(),
-      course: c.id,
-      title: title.trim(),
-      type,
-      desc: desc.trim() || "Bài tập mới do giảng viên tạo.",
-      deadline: dlTxt,
-      max: Number(max) || 10,
-      allowLate,
-      duration: type === "quiz" ? Number(duration) || 15 : 15,
-      questions:
-        type === "quiz"
-          ? Array.from({ length: Math.max(1, Number(qcount) || 5) }, (_, i) => QUIZ_C3[i % QUIZ_C3.length])
-          : QUIZ_C3,
-      criteria: "Theo mô tả của giảng viên",
-      mine: { state: "todo" },
-      subs: roster,
-    };
-    app.setAssignments((list) => [na, ...list]);
-    app.pushNotif({
-      icon: "clipboard",
-      title: "Bài tập mới: " + na.title,
-      body: "Hạn nộp " + dlTxt + (allowLate ? " · Cho phép nộp trễ." : " · Không cho phép nộp trễ."),
-      view: "s-assign",
-      course: c.id,
-      assign: na.id,
-    });
+
+const save = async () => {
+  if (busy) return;
+
+  if (!title.trim()) {
+    app.toast("Vui lòng nhập tiêu đề bài tập.", "alert");
+    return;
+  }
+
+  // Chỉ tích hợp FILE ở A8a.
+  // QUIZ sẽ nối với module A8b của nhóm.
+  if (type !== "file") {
+    app.toast(
+      "Chức năng tạo QUIZ sẽ được tích hợp cùng A8b.",
+      "alert"
+    );
+    return;
+  }
+
+  const deadlineDate = new Date(deadline);
+  const score = Number(max);
+
+  if (
+    !deadline ||
+    Number.isNaN(deadlineDate.getTime()) ||
+    deadlineDate.getTime() <= Date.now()
+  ) {
+    app.toast("Hạn nộp phải là thời điểm tương lai.", "alert");
+    return;
+  }
+
+  if (!Number.isFinite(score) || score <= 0 || score > 100) {
+    app.toast("Điểm tối đa phải từ 1 đến 100.", "alert");
+    return;
+  }
+
+  setBusy(true);
+
+  let createdId: string | null = null;
+  let published = false;
+
+  try {
+    // 1. Tạo bài tập thật trên Backend
+    const created = await assignmentService.createAssignment(
+      courseId,
+      {
+        title: title.trim(),
+        description: desc.trim(),
+        type: "FILE",
+        deadlineAt: deadlineDate.toISOString(),
+        allowLate,
+        maxScore: score,
+      }
+    );
+
+    createdId = created.id;
+
+    // 2. Công bố bài tập
+    await assignmentService.publishAssignment(created.id);
+    published = true;
+
+    // 3. Tải lại dữ liệu từ PostgreSQL
+    await app.reloadCourses();
+
+    // 4. Thông báo thành công
     app.closeModal();
-    app.toast("<b>Đã tạo bài tập</b> “" + na.title + "”. Sinh viên sẽ nhận thông báo trong ứng dụng.", "checkCircle");
-    app.go("l-course", { courseId: c.id, tab: "assigns" });
-  };
+
+    app.toast(
+      "<b>Đã tạo và công bố bài tập!</b> Dữ liệu đã lưu trên hệ thống.",
+      "checkCircle"
+    );
+
+    app.go("l-course", {
+      courseId,
+      tab: "assigns"
+    });
+
+  } catch (error) {
+    console.error("[A8a] Lỗi tạo bài tập:", error);
+
+    if (published) {
+      app.toast(
+        "Bài tập đã công bố nhưng tải lại danh sách thất bại.",
+        "alert"
+      );
+    } else if (createdId) {
+      app.toast(
+        "Bài tập đã tạo nhưng công bố thất bại. Kiểm tra bản nháp trước khi thử lại.",
+        "alert"
+      );
+    } else {
+      app.toast(
+        "Không tạo được bài tập. Kiểm tra Console để xem lỗi.",
+        "alert"
+      );
+    }
+  } finally {
+    setBusy(false);
+  }
+};
+
 
   return (
     <>
@@ -135,7 +201,7 @@ function CreateAssignBody({ courseId }: { courseId: string }) {
       </div>
       <div className="modal-foot">
         <button className="btn ghost" onClick={app.closeModal}>Hủy</button>
-        <button className="btn" onClick={save}>
+        <button className="btn" onClick={save} disabled={busy}>
           <Icon name="plus" size={15} /> Tạo bài tập
         </button>
       </div>
