@@ -16,12 +16,13 @@ export const materialService = {
    */
   uploadMaterial(
     courseId: string,
-    payload: { title: string; kind: MaterialKind; linkUrl?: string; file?: File }
+    payload: { title: string; chapter?: string; kind: MaterialKind; linkUrl?: string; file?: File }
   ): Promise<MaterialItem> {
     if (payload.file) {
       const formData = new FormData();
       formData.append("title", payload.title);
       formData.append("kind", payload.kind);
+      if (payload.chapter) formData.append("chapter", payload.chapter);
       if (payload.linkUrl) formData.append("linkUrl", payload.linkUrl);
       formData.append("file", payload.file);
 
@@ -56,6 +57,20 @@ export const materialService = {
   getFileDownloadUrl(fileId: string): string {
     const base = import.meta.env.VITE_API_BASE_URL || "/api/v1";
     return `${base}/files/${fileId}/download`;
+  },
+
+  /** Tải nội dung file dạng blob (có kiểm tra quyền); lỗi được chuẩn hóa bởi apiClient */
+  fetchFile(fileId: string, inline = false): Promise<Blob> {
+    return apiClient.get(`/files/${fileId}/download`, {
+      params: inline ? { inline: 1 } : undefined,
+      responseType: "blob",
+      timeout: 120000,
+    });
+  },
+
+  /** Đường dẫn xem trực tiếp (chỉ PDF) để mở ở tab mới */
+  getFilePreviewUrl(fileId: string): string {
+    return `${this.getFileDownloadUrl(fileId)}?inline=1`;
   },
 };
 

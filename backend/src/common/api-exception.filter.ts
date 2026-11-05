@@ -21,8 +21,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
     } else if (exception instanceof HttpException) {
       status = exception.getStatus();
       code = status === 404 ? 'NOT_FOUND' : status === 429 ? 'TOO_MANY_REQUESTS' :
-        status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'FORBIDDEN' : 'BAD_REQUEST';
-      message = status === 404 ? 'Không tìm thấy tài nguyên yêu cầu.' : exception.message;
+        status === 401 ? 'UNAUTHORIZED' : status === 403 ? 'FORBIDDEN' :
+        status === 413 ? 'FILE_TOO_LARGE' : 'BAD_REQUEST';
+      message = status === 404 ? 'Không tìm thấy tài nguyên yêu cầu.' :
+        status === 413 ? 'File vượt quá dung lượng cho phép (tối đa 50MB).' : exception.message;
     } else {
       this.logger.error(exception);
     }

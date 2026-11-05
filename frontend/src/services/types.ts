@@ -50,7 +50,6 @@ export interface AuthUser {
   studentCode: string | null;
   role: UserRole;
   status: AccountStatus;
-  avatarUrl?: string;
 }
 
 export interface VerifyOtpResponse {
@@ -167,6 +166,7 @@ export interface MaterialItem {
   id: string;
   courseId: string;
   title: string;
+  chapter?: string | null;
   kind: MaterialKind;
   linkUrl?: string;
   fileId?: string;
@@ -176,6 +176,7 @@ export interface MaterialItem {
 
 export interface CreateMaterialPayload {
   title: string;
+  chapter?: string;
   kind: MaterialKind;
   linkUrl?: string;
   file?: File;
@@ -183,6 +184,7 @@ export interface CreateMaterialPayload {
 
 export interface UpdateMaterialPayload {
   title?: string;
+  chapter?: string;
   linkUrl?: string;
 }
 

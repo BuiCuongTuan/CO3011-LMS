@@ -5,6 +5,7 @@ ALTER TABLE course_members DROP CONSTRAINT IF EXISTS fk_course_member_user_role;
 ALTER TABLE course_members ALTER COLUMN member_role TYPE user_role USING member_role::text::user_role;
 ALTER TABLE course_members ADD CONSTRAINT fk_course_member_user_role
   FOREIGN KEY (user_id, member_role) REFERENCES users(id, role) ON DELETE CASCADE;
+ALTER TABLE course_members DROP CONSTRAINT IF EXISTS chk_course_member_role;
 ALTER TABLE course_members DROP CONSTRAINT IF EXISTS course_members_member_role_check;
 ALTER TABLE course_members ADD CONSTRAINT course_members_member_role_check CHECK (member_role IN ('LECTURER', 'STUDENT'));
 CREATE OR REPLACE VIEW v_assignment_student_status AS

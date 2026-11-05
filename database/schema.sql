@@ -4,7 +4,6 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- 1. ENUM TYPES
 CREATE TYPE user_role AS ENUM ('ADMIN', 'LECTURER', 'STUDENT');
 CREATE TYPE user_status AS ENUM ('INVITED', 'ACTIVE', 'DISABLED');
-CREATE TYPE member_role AS ENUM ('LECTURER', 'STUDENT');
 CREATE TYPE assignment_type AS ENUM ('FILE', 'QUIZ');
 CREATE TYPE submission_status AS ENUM ('SUBMITTED', 'GRADED');
 CREATE TYPE notification_type AS ENUM ('ASSIGNMENT_PUBLISHED', 'SUBMISSION_GRADED');
@@ -52,10 +51,11 @@ CREATE TABLE courses (
 CREATE TABLE course_members (
     course_id BIGINT REFERENCES courses(id) ON DELETE CASCADE,
     user_id BIGINT,
-    member_role user_role NOT NULL CHECK (member_role IN ('LECTURER', 'STUDENT')),
+    member_role user_role NOT NULL,
     joined_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (course_id, user_id),
-    CONSTRAINT fk_course_member_user_role 
+    CONSTRAINT course_members_member_role_check CHECK (member_role IN ('LECTURER', 'STUDENT')),
+    CONSTRAINT fk_course_member_user_role
         FOREIGN KEY (user_id, member_role) 
         REFERENCES users(id, role) ON DELETE CASCADE
 );
