@@ -53,7 +53,7 @@ export interface AuthUser {
 }
 
 export interface VerifyOtpResponse {
-  user: AuthUser; // token nằm trong cookie HttpOnly 'lms_token', không có trong body
+  user: AuthUser;
 }
 
 export interface CurrentUserResponse {
@@ -64,48 +64,43 @@ export interface CurrentUserResponse {
 // 3. Users (A6)
 // -------------------------------------------------------------
 export interface UserQueryFilter {
-  role?: UserRole | "ALL";
-  status?: AccountStatus | "ALL";
+  role?: UserRole;
+  status?: AccountStatus;
   search?: string;
   page?: number;
-  limit?: number;
+  pageSize?: number;
 }
 
-export interface UserItem {
-  id: string;
-  email: string;
-  name: string;
-  code: string;
-  role: UserRole;
-  status: AccountStatus;
+export interface UserItem extends AuthUser {
   createdAt: string;
-  lastLoginAt?: string;
+  lastLoginAt: string | null;
 }
 
 export interface UsersListResponse {
-  users: UserItem[];
+  items: UserItem[];
   total: number;
   page: number;
-  limit: number;
+  pageSize: number;
 }
 
 export interface CreateUserPayload {
   email: string;
-  name: string;
-  code: string;
+  fullName: string;
+  studentCode?: string | null;
   role: UserRole;
 }
 
 export interface UpdateUserPayload {
-  name?: string;
+  fullName?: string;
+  studentCode?: string | null;
   status?: AccountStatus;
   role?: UserRole;
 }
 
 export interface ImportUsersResponse {
-  message: string;
-  importedCount: number;
-  errors?: Array<{ row: number; email: string; message: string }>;
+  createdCount: number;
+  skippedCount: number;
+  items: UserItem[];
 }
 
 // -------------------------------------------------------------

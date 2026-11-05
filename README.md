@@ -75,4 +75,11 @@ Kiểm thử HTTP của A5 dùng PostgreSQL giả lập trong bộ test để ki
 và các quy tắc bảo mật. Chưa có kiểm thử tích hợp với PostgreSQL thật trong môi
 trường này; cần chạy lại với database thật trước khi đưa lên production.
 
-Các module nghiệp vụ A6–A12 hiện vẫn là khung file, chưa được triển khai.
+## A6 và A10: Quản lý tài khoản, chấm điểm và phản hồi
+
+Đã triển khai `UsersModule`, `GradingModule` và kết nối frontend bằng API,
+đăng nhập OTP thật, cookie HttpOnly và kiểm tra quyền phía backend.
+Xem [hướng dẫn cấu hình, migration và chạy thử A6/A10](docs/A6-A10-huong-dan.md).
+
+Các module A7/A8/A9/A11/A12 chưa được triển khai đầy đủ; màn hình tương ứng
+vẫn còn dữ liệu minh họa. A10 có fixture bài nộp để thử độc lập với A9.

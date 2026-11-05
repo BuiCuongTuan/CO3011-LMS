@@ -3,7 +3,7 @@ info:
   title: LMS Backend API
   version: 1.0.0
   description: |
-    Đặc tả REST API cho hệ thống Quản lý Học tập (LMS) — 41 thao tác.
+    Đặc tả REST API cho hệ thống Quản lý Học tập (LMS).
     - Gốc API: `/api/v1`
     - Xác thực: Cookie `lms_token` (httpOnly) hoặc Header `Authorization: Bearer <token>`
     - Định dạng thời gian: ISO 8601 (UTC)
@@ -197,6 +197,97 @@ paths:
   # ===================================================================
   # A6 — USERS (5)
   # ===================================================================
+  /grading/assignments:
+    get:
+      tags: [Submissions]
+      summary: Danh sách bài tập có thể chấm trong phạm vi giảng viên/Admin
+      operationId: listGradingAssignments
+      x-activity: A10
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '200':
+          description: Danh sách bài tập (bao gồm cả bài chưa có bài nộp)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GradingAssignment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /grading/assignments/{assignmentId}/submissions:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    get:
+      tags: [Submissions]
+      summary: Bài nộp mới nhất của từng sinh viên để chấm điểm
+      operationId: listGradingSubmissions
+      x-activity: A10
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '200':
+          description: Bài nộp trong môn giảng viên phụ trách (Admin xem mọi môn)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingSubmissionList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /grades/me:
+    get:
+      tags: [Submissions]
+      summary: Bài nộp mới nhất kèm điểm/phản hồi của sinh viên đang đăng nhập
+      operationId: getMyGrades
+      x-activity: A10
+      x-roles: [STUDENT]
+      responses:
+        '200':
+          description: Bao gồm bài chờ chấm và đã chấm, chỉ thuộc chính sinh viên
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingSubmissionList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /submissions/{submissionId}/file:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionIdParam'
+    get:
+      tags: [Submissions]
+      summary: Tải tệp bài nộp, có kiểm tra quyền theo môn hoặc chủ bài nộp
+      operationId: downloadSubmissionFile
+      x-activity: A10
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Tệp thật trong kho uploads; Content-Disposition attachment
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /users:
     get:
       tags: [Users]
@@ -273,7 +364,7 @@ paths:
   /users/import:
     post:
       tags: [Users]
-      summary: Nhập hàng loạt tài khoản
+      summary: Nhập hàng loạt tài khoản bằng JSON, bỏ qua hàng trùng email/MSSV
       operationId: importUsers
       x-activity: A6
       x-roles: [ADMIN]
@@ -1194,7 +1285,7 @@ paths:
       - $ref: '#/components/parameters/SubmissionIdParam'
     put:
       tags: [Submissions]
-      summary: Chấm điểm và gửi phản hồi
+      summary: Chấm điểm bài FILE và gửi phản hồi (giảng viên môn/Admin)
       operationId: gradeSubmission
       x-activity: A10
       x-roles: [ADMIN, LECTURER]
@@ -1209,10 +1300,14 @@ paths:
                 score:
                   type: number
                   minimum: 0
+                  maximum: 100
+                  multipleOf: 0.01
+                  description: Không vượt quá maxScore của bài tập
                   example: 8.5
                 feedback:
                   type: string
                   nullable: true
+                  maxLength: 10000
                   example: Bài làm tốt, trình bày rõ ràng.
       responses:
         '200':
@@ -1747,6 +1842,67 @@ components:
                 type: string
               isCorrect:
                 type: boolean
+
+    GradingAssignment:
+      type: object
+      required: [id, title, type, maxScore, deadlineAt, allowLate, courseId, courseCode, courseName]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        type:
+          $ref: '#/components/schemas/AssignmentType'
+        maxScore:
+          type: number
+        deadlineAt:
+          type: string
+          format: date-time
+        allowLate:
+          type: boolean
+        courseId:
+          type: integer
+        courseCode:
+          type: string
+        courseName:
+          type: string
+
+    GradingSubmissionList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradingSubmission'
+
+    GradingSubmission:
+      allOf:
+        - $ref: '#/components/schemas/Submission'
+        - type: object
+          properties:
+            assignmentTitle:
+              type: string
+            type:
+              $ref: '#/components/schemas/AssignmentType'
+            maxScore:
+              type: number
+            courseId:
+              type: integer
+            courseCode:
+              type: string
+            courseName:
+              type: string
+            studentName:
+              type: string
+            studentCode:
+              type: string
+            fileId:
+              type: integer
+              nullable: true
+            fileName:
+              type: string
+              nullable: true
 
     Submission:
       type: object

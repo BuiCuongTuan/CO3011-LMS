@@ -54,7 +54,7 @@ CREATE TABLE course_members (
     member_role user_role NOT NULL,
     joined_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (course_id, user_id),
-    CONSTRAINT chk_course_member_role CHECK (member_role IN ('LECTURER', 'STUDENT')),
+    CONSTRAINT course_members_member_role_check CHECK (member_role IN ('LECTURER', 'STUDENT')),
     CONSTRAINT fk_course_member_user_role
         FOREIGN KEY (user_id, member_role) 
         REFERENCES users(id, role) ON DELETE CASCADE

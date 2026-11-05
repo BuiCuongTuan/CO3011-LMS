@@ -209,7 +209,7 @@ export interface AppContextValue {
   setNotifs: React.Dispatch<React.SetStateAction<Notification[]>>;
   setUsers: React.Dispatch<React.SetStateAction<AdminUser[]>>;
   go: (v: View, param?: GoParams) => void;
-  enterApp: (r: Role) => void;
+  enterApp: (user: import('./services/types').AuthUser) => void;
   logout: () => void;
   toast: (html: string, icon?: string) => void;
   openModal: (m: Modal) => void;
