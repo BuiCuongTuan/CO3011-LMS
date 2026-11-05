@@ -14,6 +14,6 @@ import { authSecret } from './otp.util';
   })],
   controllers: [AuthController],
   providers: [AuthService, MailService, AuthGuard, AuthRateLimitGuard, RolesGuard],
-  exports: [AuthGuard, RolesGuard],
+  exports: [AuthGuard, RolesGuard, JwtModule],
 })
 export class AuthModule {}

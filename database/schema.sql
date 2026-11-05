@@ -52,7 +52,7 @@ CREATE TABLE courses (
 CREATE TABLE course_members (
     course_id BIGINT REFERENCES courses(id) ON DELETE CASCADE,
     user_id BIGINT,
-    member_role member_role NOT NULL,
+    member_role user_role NOT NULL CHECK (member_role IN ('LECTURER', 'STUDENT')),
     joined_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (course_id, user_id),
     CONSTRAINT fk_course_member_user_role 

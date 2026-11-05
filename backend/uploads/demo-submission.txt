@@ -1,0 +1,3 @@
+Bai nop mau A10 - Milestone 1
+Sinh vien: Bui Tuan Cuong - 2210001
+Noi dung: Bao cao dinh nghia du an, pham vi va ke hoach baseline LMS.

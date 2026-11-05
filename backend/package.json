@@ -6,7 +6,8 @@
     "dev": "node --watch -r ts-node/register src/main.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "test": "npm run build && node --test dist/auth.test.js"
+    "test": "npm run build && node --test dist/auth.test.js dist/modules.integration.test.js",
+    "test:integration": "npm run build && node --test dist/modules.integration.test.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.3.2",
