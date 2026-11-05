@@ -2,6 +2,7 @@ import { Icon } from "../../components/Icon";
 import { Journey } from "../../components/Journey";
 import { Donut, StatCard, WeekChart } from "../../components/ui";
 import { useApp } from "../../context/AppContext";
+import { useCreateCourse } from "../lecturer/modals";
 import type { AdminUser } from "../../types";
 
 export function RoleDonut({ users }: { users: AdminUser[] }) {
@@ -39,6 +40,7 @@ export function GrowthChart() {
 
 export default function AdminHome() {
   const { users, courses, go } = useApp();
+  const createCourse = useCreateCourse();
   const sv = users.filter((u) => u.role === "Sinh viên").length;
   const gv = users.filter((u) => u.role === "Giảng viên").length;
   const locked = users.filter((u) => !u.active).length;
@@ -50,9 +52,14 @@ export default function AdminHome() {
           <h3>Tổng quan hệ thống</h3>
           <p>Quản lý tài khoản và phân quyền ở mức hệ thống cho 3 vai trò: Admin, Giảng viên, Sinh viên.</p>
         </div>
-        <button className="btn" onClick={() => go("a-users")}>
-          <Icon name="users" size={16} /> Quản lý tài khoản
-        </button>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn ghost" onClick={createCourse}>
+            <Icon name="plus" size={16} /> Tạo môn học
+          </button>
+          <button className="btn" onClick={() => go("a-users")}>
+            <Icon name="users" size={16} /> Quản lý tài khoản
+          </button>
+        </div>
       </div>
       <div className="bento">
         <div className="card pad b-span2 bento-tile">

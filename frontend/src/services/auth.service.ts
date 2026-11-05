@@ -14,21 +14,17 @@ export const authService = {
    * [A5] Xác thực mã OTP, nhận cookie HttpOnly 'lms_token' và thông tin user
    * POST /api/v1/auth/verify-otp
    */
-  async verifyOtp(payload: VerifyOtpPayload): Promise<VerifyOtpResponse> {
-    const res: VerifyOtpResponse = await apiClient.post("/auth/verify-otp", payload);
-    if (res.token) {
-      localStorage.setItem("lms_token", res.token);
-    }
-    return res;
+  verifyOtp(payload: VerifyOtpPayload): Promise<VerifyOtpResponse> {
+    return apiClient.post("/auth/verify-otp", payload);
   },
 
   /**
    * [A5] Đăng xuất và hủy phiên làm việc
    * POST /api/v1/auth/logout
    */
-  async logout(): Promise<{ message: string }> {
+  async logout(): Promise<void> {
     try {
-      return await apiClient.post("/auth/logout");
+      await apiClient.post("/auth/logout");
     } finally {
       localStorage.removeItem("lms_token");
       localStorage.removeItem("lms_auth");

@@ -44,19 +44,16 @@ export interface VerifyOtpPayload {
 }
 
 export interface AuthUser {
-  id: string;
+  id: number;
   email: string;
-  name: string;
-  code: string;
+  fullName: string;
+  studentCode: string | null;
   role: UserRole;
   status: AccountStatus;
-  avatarUrl?: string;
 }
 
 export interface VerifyOtpResponse {
-  message: string;
-  user: AuthUser;
-  token?: string; // Token cấp phát dự phòng nếu không dùng httpOnly cookie
+  user: AuthUser; // token nằm trong cookie HttpOnly 'lms_token', không có trong body
 }
 
 export interface CurrentUserResponse {
@@ -174,6 +171,7 @@ export interface MaterialItem {
   id: string;
   courseId: string;
   title: string;
+  chapter?: string | null;
   kind: MaterialKind;
   linkUrl?: string;
   fileId?: string;
@@ -183,6 +181,7 @@ export interface MaterialItem {
 
 export interface CreateMaterialPayload {
   title: string;
+  chapter?: string;
   kind: MaterialKind;
   linkUrl?: string;
   file?: File;
@@ -190,6 +189,7 @@ export interface CreateMaterialPayload {
 
 export interface UpdateMaterialPayload {
   title?: string;
+  chapter?: string;
   linkUrl?: string;
 }
 
