@@ -53,6 +53,23 @@
 /* utility */
 .hidden { display: none !important; }
 
+/* Native controls on the connected account and grading screens. */
+.content select, .content input:not([type="checkbox"]):not([type="radio"]) {
+  max-width: 100%;
+}
+.content select {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line, #d8e2ef);
+  border-radius: 10px;
+  background: var(--card, #fff);
+  color: var(--ink, #14263f);
+  font: inherit;
+}
+.page-head select { max-width: min(440px, 100%); }
+.content button:disabled { opacity: .55; cursor: wait; }
+.content textarea { white-space: pre-wrap; }
+
 /* keep selects inside .dd from overflowing narrow screens */
 @media (max-width: 480px) {
   .dd-panel { max-width: calc(100vw - 32px); }

@@ -8,6 +8,8 @@ import { CoursesModule } from './courses/courses.module';
 import { MaterialsModule } from './materials/materials.module';
 import { AssignmentsModule } from './assignments/assignments.module';
 import { SubmissionsModule } from './submissions/submissions.module';
+import { UsersModule } from './users/users.module';
+import { GradingModule } from './grading/grading.module';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { SubmissionsModule } from './submissions/submissions.module';
     MaterialsModule,
     AssignmentsModule,
     SubmissionsModule,
+    UsersModule,
+    GradingModule,
   ],
   providers: [
     {

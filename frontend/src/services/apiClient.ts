@@ -21,16 +21,7 @@ export const apiClient = axios.create({
 // -------------------------------------------------------------
 // Request Interceptor: Gắn token Bearer dự phòng nếu có
 // -------------------------------------------------------------
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("lms_token");
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+// Browser authentication uses the HttpOnly cookie; do not retain bearer tokens.
 
 // -------------------------------------------------------------
 // Response Interceptor: Chuẩn hóa dữ liệu trả về & Bắt lỗi tập trung
@@ -64,7 +55,7 @@ apiClient.interceptors.response.use(
     }
 
     // Xử lý tự động khi phiên hết hạn (401 UNAUTHORIZED)
-    if (status === 401) {
+    if (status === 401 && !error.config?.url?.startsWith('/auth/')) {
       localStorage.removeItem("lms_auth");
       localStorage.removeItem("lms_token");
       // Phát sự kiện toàn cục để App/Context có thể xử lý đăng xuất nếu cần

@@ -195,3 +195,13 @@ Khi tích hợp, cần một controller điều phối theo loại bài tập `F
 Nhánh tích hợp thử nghiệm: `integration/a8a-a9a-quiz`, commit `7be2ac5`.
 
 Trên nhánh tích hợp đã kiểm tra build Backend/Frontend, 23 bài test tự động, lịch sử FILE/QUIZ và phân quyền. Việc nộp QUIZ mới qua controller chung chưa được xác nhận đầy đủ; giao diện Trắc nghiệm còn lỗi cần nhóm A8b/A9b xử lý trước khi merge tích hợp chính thức.
+
+## A6 và A10: Quản lý tài khoản, chấm điểm và phản hồi
+
+Đã triển khai `UsersModule`, `GradingModule` và kết nối frontend bằng API,
+đăng nhập OTP thật, cookie HttpOnly và kiểm tra quyền phía backend.
+Xem [hướng dẫn cấu hình, migration và chạy thử A6/A10](docs/A6-A10-huong-dan.md).
+
+Các module A7/A8b/A9b/A11/A12 chưa được triển khai đầy đủ; màn hình tương ứng
+vẫn còn dữ liệu minh họa. A8a/A9a đã kết nối API bài tập FILE và nộp bài như mô tả ở trên.
+A10 có fixture bài nộp để thử độc lập với A9.

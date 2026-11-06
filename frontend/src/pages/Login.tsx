@@ -4,10 +4,8 @@ import { Icon } from "../components/Icon";
 import { SvgHtml } from "../components/Icon";
 import { LOGIN_ILLO_SVG, LOGIN_ILLO_M_SVG, LOGIN_FX_SVGS } from "../data/loginArt";
 import { useApp } from "../context/AppContext";
-import { ROLE_NAMES } from "../data/helpers";
-import { authService } from "../services/auth.service";
-import { getApiErrorMessage } from "../services/apiClient";
-import { toRole } from "../context/AuthContext";
+import { authService } from '../services/auth.service';
+import { getApiErrorMessage } from '../services/apiClient';
 
 const FEATS = [
   ["folder", "Tài liệu theo từng môn học", "Không còn thất lạc giữa email, chat và Drive."],
@@ -22,12 +20,12 @@ const FX_SPANS = [
 ];
 
 export default function Login() {
-  const { enterApp, toast } = useApp();
+  const { enterApp } = useApp();
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
   const [emailErr, setEmailErr] = useState(false);
-  const [emailMsg, setEmailMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [otpErr, setOtpErr] = useState("");
   const [resendLeft, setResendLeft] = useState(0);
@@ -39,35 +37,26 @@ export default function Login() {
     return () => clearInterval(t);
   }, [resendLeft > 0]);
 
-  const sendOtp = async (v: string) => {
-    setBusy(true);
-    try {
-      await authService.requestOtp({ email: v });
-      return true;
-    } catch (err) {
-      setEmailErr(true);
-      setEmailMsg(getApiErrorMessage(err, "Không gửi được mã OTP. Vui lòng thử lại."));
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const submitEmail = async (e: FormEvent) => {
     e.preventDefault();
     const v = email.trim().toLowerCase();
-    if (!/^[^\s@]+@hcmut\.edu\.vn$/.test(v)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
       setEmailErr(true);
-      setEmailMsg("Email chưa hợp lệ — hãy dùng email trường kết thúc bằng @hcmut.edu.vn.");
       return;
     }
     setEmailErr(false);
-    if (!(await sendOtp(v))) return;
-    setOtp(["", "", "", "", "", ""]);
-    setOtpErr("");
-    setResendLeft(60);
-    setStep(2);
-    setTimeout(() => otpRefs.current[0]?.focus(), 60);
+    if (busy) return;
+    setBusy(true); setError('');
+    try {
+      await authService.requestOtp({ email: v });
+      setEmail(v);
+      setOtp(["", "", "", "", "", ""]);
+      setOtpErr("");
+      setResendLeft(60);
+      setStep(2);
+      setTimeout(() => otpRefs.current[0]?.focus(), 60);
+    } catch (err) { setError(getApiErrorMessage(err)); }
+    finally { setBusy(false); }
   };
 
   const setDigit = (i: number, val: string) => {
@@ -95,24 +84,23 @@ export default function Login() {
 
   const verify = async () => {
     const code = otp.join("");
-    if (code.length !== 6) {
+    if (!/^\d{6}$/.test(code)) {
       setOtpErr("Vui lòng nhập đủ 6 chữ số.");
       return;
     }
-    setBusy(true);
-    try {
-      const { user } = await authService.verifyOtp({ email: email.trim().toLowerCase(), code });
-      const role = toRole(user.role);
-      enterApp(role);
-      toast(
-        "Đăng nhập thành công với vai trò <b>" + ROLE_NAMES[role] + "</b> — chào mừng bạn đến với HCMUT Learn.",
-        "grad"
-      );
-    } catch (err) {
-      setOtpErr(getApiErrorMessage(err, "Không xác thực được mã OTP."));
-    } finally {
-      setBusy(false);
-    }
+    if (busy) return;
+    setBusy(true); setError(''); setOtpErr('');
+    try { const { user } = await authService.verifyOtp({ email, code }); enterApp(user); }
+    catch (err) { setOtpErr(getApiErrorMessage(err)); }
+    finally { setBusy(false); }
+  };
+
+  const resend = async () => {
+    if (busy || resendLeft > 0) return;
+    setBusy(true); setError('');
+    try { await authService.requestOtp({ email }); setResendLeft(60); setOtp(['', '', '', '', '', '']); setOtpErr(''); }
+    catch (err) { setError(getApiErrorMessage(err)); }
+    finally { setBusy(false); }
   };
 
   return (
@@ -162,6 +150,7 @@ export default function Login() {
           <SvgHtml html={LOGIN_ILLO_M_SVG} />
         </div>
         <div className="login-card">
+          {error && <p role="alert" className="err" style={{ display: 'block' }}>{error}</p>}
           <img className="login-logo" src="/bk-logo.png" alt="Logo Trường Đại học Bách khoa – ĐHQG TP.HCM" />
           {step === 1 ? (
             <div>
@@ -181,7 +170,7 @@ export default function Login() {
                   <div className="hint">Ví dụ: mssv@hcmut.edu.vn hoặc tengv@hcmut.edu.vn</div>
                   {emailErr && (
                     <div className="err" style={{ display: "block" }}>
-                      {emailMsg}
+                      Vui lòng nhập địa chỉ email hợp lệ.
                     </div>
                   )}
                 </div>
@@ -189,15 +178,16 @@ export default function Login() {
                   Gửi mã OTP
                 </button>
               </form>
+
             </div>
           ) : (
             <div>
-              <button type="button" className="back-link" onClick={() => setStep(1)}>
+              <button type="button" className="back-link" disabled={busy} onClick={() => setStep(1)}>
                 ← Đổi email
               </button>
               <h2>Nhập mã OTP</h2>
               <p className="sub">
-                Mã 6 số đã được gửi tới <b>{email}</b>. Mã có hiệu lực trong 5 phút.
+                Nếu email hợp lệ và có tài khoản, mã đã được gửi tới <b>{email}</b>. Mã có hiệu lực trong 5 phút.
               </p>
               <div className="otp-row" onPaste={onOtpPaste}>
                 {otp.map((d, i) => (
@@ -221,20 +211,16 @@ export default function Login() {
                 <button
                   type="button"
                   className="link-btn"
-                  disabled={resendLeft > 0}
-                  onClick={async () => {
-                    if (await sendOtp(email.trim().toLowerCase())) {
-                      setResendLeft(60);
-                      toast("Đã gửi lại mã OTP tới <b>" + email + "</b>.", "send");
-                    }
-                  }}
+                  disabled={busy || resendLeft > 0}
+                  onClick={resend}
                 >
                   Gửi lại mã
                 </button>
               </div>
-              <button className="btn" style={{ width: "100%", justifyContent: "center", padding: 11 }} onClick={verify} disabled={busy}>
+              <button className="btn" style={{ width: "100%", justifyContent: "center", padding: 11 }} disabled={busy} onClick={verify}>
                 Xác thực &amp; đăng nhập
               </button>
+
             </div>
           )}
         </div>
