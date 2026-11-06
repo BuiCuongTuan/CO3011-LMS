@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lms-postgres
+    restart: unless-stopped
+    environment:
+      # Giá trị lấy từ backend/.env
+      POSTGRES_USER: ${POSTGRES_USER:?Thiếu POSTGRES_USER trong backend/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD trong backend/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?Thiếu POSTGRES_DB trong backend/.env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - lms_pgdata:/var/lib/postgresql/data
+      # Chỉ chạy khi volume còn trống (lần khởi tạo đầu tiên), theo thứ tự tên file
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  lms_pgdata:

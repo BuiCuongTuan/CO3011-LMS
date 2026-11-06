@@ -101,7 +101,8 @@ test('Nest A5 HTTP login flow, lockout, replay, and disabled account', async () 
     assert.equal(invalidEmail.status, 400);
     assert.equal((await invalidEmail.json()).error.code, 'VALIDATION_ERROR');
 
-    assert.equal((await post('verify-otp', { email: user.email, code: '999999' })).status, 401);
+    const wrongCode = sentCodes[0] === '999999' ? '999998' : '999999';
+    assert.equal((await post('verify-otp', { email: user.email, code: wrongCode })).status, 401);
     const login = await post('verify-otp', { email: user.email, code: sentCodes[0] });
     assert.equal(login.status, 200);
     const cookie = login.headers.get('set-cookie')!;
@@ -121,7 +122,7 @@ test('Nest A5 HTTP login flow, lockout, replay, and disabled account', async () 
     await post('request-otp', { email: user.email });
     const secondCode = sentCodes.at(-1)!;
     for (let i = 0; i < 5; i++) {
-      assert.equal((await post('verify-otp', { email: user.email, code: '999999' })).status, 401);
+      assert.equal((await post('verify-otp', { email: user.email, code: secondCode === '999999' ? '999998' : '999999' })).status, 401);
     }
     assert.equal((await post('verify-otp', { email: user.email, code: secondCode })).status, 401);
     await post('request-otp', { email: user.email });

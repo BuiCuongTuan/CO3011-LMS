@@ -1,16 +1,12 @@
 import type { ReactNode } from "react";
-import type { Assignment, Submission } from "../../types";
-import { useRef, useState } from "react";
+import type { Assignment } from "../../types";
 import { useParams } from "react-router-dom";
 import { Icon } from "../../components/Icon";
 import { MineChip, StatusChip, TypeChip } from "../../components/ui";
 import { useApp } from "../../context/AppContext";
-import { demoNow, fmtScore, parseDeadline, remainingInfo, scoreClass } from "../../data/helpers";
+import { fmtScore, remainingInfo, scoreClass } from "../../data/helpers";
+import FileSubmissionPanel from "./FileSubmissionPanel";
 
-function fmtWhen(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + ", " + p(d.getHours()) + ":" + p(d.getMinutes());
-}
 
 function MetaCell({ icon, lab, val }: { icon: string; lab: ReactNode; val: ReactNode }) {
   return (
@@ -45,39 +41,45 @@ function LateChip({ assign: a }: { assign: Assignment }) {
 export default function StudentDetail() {
   const app = useApp();
   const { assignId: paramAssignId } = useParams<{ assignId: string }>();
-  const { assignments, courses, assignId, go, toast, updateMine, updateAssignment, pushNotif } = app;
-  const activeAssignId = paramAssignId || assignId;
-  const a = assignments.find((x) => x.id === activeAssignId) || assignments[0];
-  const c = courses.find((x) => x.id === a.course) || courses[0];
-  const m = a.mine;
-  const urg = remainingInfo(a);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [over, setOver] = useState(false);
-  const fileRef = useRef<HTMLInputElement | null>(null);
+  const { assignments, courses, assignId, go } = app;
+
+const activeAssignId = paramAssignId || assignId;
+
+// Tìm đúng bài tập theo ID trên URL
+const a = assignments.find(
+  (x) => x.id === activeAssignId
+);
+
+// Tìm môn học tương ứng
+const c = a
+  ? courses.find((x) => x.id === a.course)
+  : undefined;
+
+// Tránh lỗi khi API chưa tải xong
+if (!a || !c) {
+  return (
+    <div className="card pad" role="status">
+      <h3>Đang tải dữ liệu bài tập...</h3>
+      <p>
+        Nếu bài tập không xuất hiện, hãy quay lại
+        danh sách bài tập và kiểm tra kết nối.
+      </p>
+      <button
+        className="btn ghost"
+        onClick={() => go("s-assign")}
+      >
+        Quay lại danh sách bài tập
+      </button>
+    </div>
+  );
+}
+
+// Chỉ sử dụng dữ liệu khi đã tồn tại
+const m = a.mine;
+const urg = remainingInfo(a);
+
 
   const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
-
-  const submitFile = () => {
-    if (!picked) return;
-    const now = demoNow();
-    const dl = parseDeadline(a.deadline);
-    const late = dl ? now.getTime() > dl.getTime() : false;
-    updateMine(a.id, { state: "submitted", when: fmtWhen(now), late, file: picked });
-    // keep the lecturer roster in sync for the demo student
-    updateAssignment(a.id, {
-      subs: a.subs.map((s) => (s[1] === "2211045" ? [s[0], s[1], fmtWhen(now).slice(0, 11) + fmtWhen(now).slice(13), late ? "late" : "ontime", s[4]] as Submission : s)),
-    });
-    pushNotif({
-      icon: "checkCircle",
-      title: "Đã ghi nhận bài nộp: " + a.title,
-      body: "Hệ thống đã nhận file " + picked + " — chờ giảng viên chấm.",
-      view: "s-assign",
-      course: a.course,
-      assign: a.id,
-    });
-    toast("<b>Đã nộp bài thành công</b>" + (late ? " — nộp trễ." : " — đúng hạn.") + " Giảng viên sẽ chấm và phản hồi trên hệ thống.", "checkCircle");
-    setPicked(null);
-  };
 
   let action;
   if (a.type === "quiz") {
@@ -133,108 +135,9 @@ export default function StudentDetail() {
         </div>
       );
     }
-  } else if (m.state === "todo") {
-    action = (
-      <div className="card pad">
-        <b>Nộp bài</b>
-        <div
-          className={"dropzone" + (over ? " over" : "")}
-          role="button"
-          tabIndex={0}
-          aria-label="Chọn file bài nộp"
-          style={{ marginTop: 14 }}
-          onClick={() => fileRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              fileRef.current?.click();
-            }
-          }}
-          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setOver(false);
-            if (e.dataTransfer.files.length) setPicked(e.dataTransfer.files[0].name);
-          }}
-        >
-          <Icon name="upload" size={34} />
-          <b>Kéo thả file vào đây hoặc bấm để chọn file</b>
-          <span>PDF, DOCX, ZIP · tối đa 10 MB</span>
-        </div>
-        <input
-          type="file"
-          ref={fileRef}
-          className="hidden"
-          onChange={(e) => {
-            if (e.target.files?.length) setPicked(e.target.files[0].name);
-          }}
-        />
-        {picked && (
-          <div className="list-row" style={{ marginTop: 12, boxShadow: "none" }}>
-            <div className="file-ic pdf"><Icon name="fileText" size={20} /></div>
-            <div className="grow">
-              <h5>{picked}</h5>
-              <div className="sub">Sẵn sàng để nộp</div>
-            </div>
-            <StatusChip tone="green">Đã chọn file</StatusChip>
-          </div>
-        )}
-        <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
-          <button className="btn" disabled={!picked} onClick={submitFile}>
-            <Icon name="send" size={16} /> Nộp bài
-          </button>
-          <span style={{ fontSize: 13, color: "var(--muted)", alignSelf: "center" }}>Bài nộp đúng hạn trước {a.deadline}.</span>
-        </div>
-      </div>
-    );
   } else {
-    action = (
-      <div className="card pad">
-        <b>Bài đã nộp</b>
-        <div className="list-row" style={{ marginTop: 12, boxShadow: "none" }}>
-          <div className="file-ic pdf"><Icon name="fileText" size={20} /></div>
-          <div className="grow">
-            <h5>{m.file || "BaiNop.pdf"}</h5>
-            <div className="sub">
-              Nộp lúc {m.when}
-              {m.late ? <> · <b style={{ color: "var(--amber)" }}>Nộp trễ</b></> : " · Đúng hạn"}
-            </div>
-          </div>
-          <MineChip assign={a} />
-        </div>
-        {m.state === "graded" && (
-          <>
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 16 }}>
-              <span className={"score " + scoreClass(m.score)} style={{ fontSize: 34 }}>
-                {fmtScore(m.score)}
-                <span style={{ fontSize: 16, color: "var(--muted)" }}>/{a.max}</span>
-              </span>
-              <span style={{ fontSize: 13.5, color: "var(--muted)" }}>Điểm do giảng viên {c.lecturer} chấm</span>
-            </div>
-            {m.feedback ? (
-              <div className="feedback-box" style={{ marginTop: 12 }}>
-                <b>Phản hồi của giảng viên:</b>
-                {m.feedback}
-              </div>
-            ) : null}
-          </>
-        )}
-        <div style={{ marginTop: 14 }}>
-          <button
-            className="btn ghost sm"
-            onClick={() => {
-              updateMine(a.id, { state: "todo" });
-              toast("Bạn có thể chọn file mới để nộp thay thế bản cũ.", "edit");
-            }}
-          >
-            <Icon name="edit" size={14} /> Nộp lại (thay thế bản cũ)
-          </button>{" "}
-          <span style={{ fontSize: 12.5, color: "var(--muted)" }}>Chỉ áp dụng trước hạn nộp.</span>
-        </div>
-      </div>
-    );
-  }
+  action = <FileSubmissionPanel assignment={a} />;
+}
 
   return (
     <>

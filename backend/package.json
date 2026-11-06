@@ -6,8 +6,9 @@
     "dev": "node --watch -r ts-node/register src/main.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "test": "npm run build && node --test dist/auth.test.js dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js",
+    "test": "npm run build && node --test dist/auth.test.js dist/modules.integration.test.js dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js",
     "test:integration": "node src/quiz/testing/run-postgres-tests.mjs",
+    "test:integration:modules": "npm run build && node --test dist/modules.integration.test.js",
     "demo:quiz": "npm run build && node src/quiz/testing/serve-browser-demo.mjs"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
+    "multer": "^2.5.0",
     "nodemailer": "^7.0.0",
     "pg": "^8.16.0",
     "reflect-metadata": "^0.2.2",
@@ -29,6 +31,7 @@
     "@nestjs/testing": "^12.3.2",
     "@types/cookie-parser": "^1.4.9",
     "@types/express": "^5.0.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.15.0",
     "@types/nodemailer": "^7.0.0",
     "@types/pg": "^8.15.5",

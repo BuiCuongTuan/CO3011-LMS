@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
+import { unlink } from 'node:fs/promises';
 import { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import { Test } from '@nestjs/testing';
@@ -17,6 +18,8 @@ test('A8b HTTP question management', async (t) => {
   const { AppModule } = await import('../app.module');
   const { DatabaseService } = await import('../database/database.service');
   const { configureApp } = await import('../configure-app');
+  const { QuizService } = await import('./quiz.service');
+  const { SubmissionsService } = await import('../submissions/submissions.service');
 
   const users = new Map([
     [1, { id: '1', role: 'ADMIN', status: 'ACTIVE' }],
@@ -47,6 +50,11 @@ test('A8b HTTP question management', async (t) => {
         const user = users.get(Number(params[0]));
         return { rows: user ? [user] : [] };
       }
+      if (sql.includes('SELECT a.id, a.type')) {
+        const assignment = assignments.get(Number(params[0]));
+        return { rows: assignment?.publishedAt && params[1] === 3 ? [assignment] : [] };
+      }
+      if (sql.includes('FROM submissions s')) return { rows: [{ id: '77' }] };
       if (sql === 'SELECT 1') return { rows: [{}] };
       throw new Error(`Unexpected pool query: ${sql}`);
     },
@@ -200,6 +208,47 @@ test('A8b HTTP question management', async (t) => {
       assert.ok(queries.some((sql) => sql.includes('FOR UPDATE')));
       assert.ok(queries.some((sql) => sql.includes('FOR SHARE')));
       assert.equal(released, queries.filter((sql) => sql === 'BEGIN').length);
+    });
+    await t.test('shared submission routes preserve FILE and QUIZ requests', async (t) => {
+      const quiz = module.get(QuizService);
+      const files = module.get(SubmissionsService);
+      const quizSubmit = t.mock.method(quiz, 'submit', async (_assignmentId: number) => ({ id: 88 }));
+      const quizHistory = t.mock.method(quiz, 'listMySubmissions', async () => ({ items: [{ id: 88 }] }));
+      const fileSubmit = t.mock.method(files, 'submitFile', async (...args: Parameters<InstanceType<typeof SubmissionsService>['submitFile']>) => {
+        const [, , file, note] = args;
+        assert.ok(file);
+        await unlink(file.path);
+        assert.equal(file.originalname, 'answer.pdf');
+        assert.equal(note, 'FILE note');
+        return { id: '77' };
+      });
+      const auth = { Authorization: 'Bearer ' + jwt.sign({ userId: 3 }) };
+      const json = (body: unknown) => fetch(base + '/10/submissions', {
+        method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+
+      assert.equal((await json({ answers: [], score: 100 })).status, 400);
+      const quizResponse = await json({ answers: [] });
+      assert.equal(quizResponse.status, 201);
+      assert.deepEqual(await quizResponse.json(), { id: 88 });
+      assert.equal(quizSubmit.mock.callCount(), 1);
+      assert.equal(quizSubmit.mock.calls[0].arguments[0], 10);
+
+      const form = new FormData();
+      form.append('file', new Blob(['answer'], { type: 'application/pdf' }), 'answer.pdf');
+      form.append('note', 'FILE note');
+      const fileResponse = await fetch(base + '/12/submissions', { method: 'POST', headers: auth, body: form });
+      assert.equal(fileResponse.status, 201);
+      assert.deepEqual(await fileResponse.json(), { id: '77' });
+      assert.equal(fileSubmit.mock.calls[0].arguments[1], '12');
+
+      for (const [id, expected] of [[10, 88], [12, '77']]) {
+        const history = await fetch(base + '/' + id + '/submissions/me', { headers: auth });
+        assert.equal(history.status, 200);
+        assert.deepEqual(await history.json(), { items: [{ id: expected }] });
+      }
+      assert.equal(quizHistory.mock.callCount(), 1);
+      assert.equal((await fetch(base + '/11/submissions/me', { headers: auth })).status, 404);
     });
   } finally {
     await app.close();

@@ -12,7 +12,7 @@ export default function QuizList({ role }: { role: Extract<Role, "student" | "le
   const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
   const [courses, setCourses] = useState<QuizCourse[]>([]);
-  const [courseId, setCourseId] = useState<number | null>(null);
+  const [courseId, setCourseId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [items, setItems] = useState<QuizSummary[]>([]);
@@ -53,7 +53,7 @@ export default function QuizList({ role }: { role: Extract<Role, "student" | "le
     {courseError && <p className="quiz-error" role="alert">Không tải được danh sách môn học. {courseError}</p>}
     {!coursesLoading && !courseError && <>
       {!courses.length ? <p className="quiz-notice">Chưa có môn học trong trang này.</p> : <div className="field">
-        <label htmlFor="quiz-course">Môn học</label><select id="quiz-course" disabled={createOpen} value={courseId ?? ""} onChange={(event) => setCourseId(Number(event.target.value))}>
+        <label htmlFor="quiz-course">Môn học</label><select id="quiz-course" disabled={createOpen} value={courseId ?? ""} onChange={(event) => setCourseId(event.target.value)}>
           {courses.map((course) => <option key={course.id} value={course.id}>{course.code} · {course.name} · {course.semester}</option>)}
         </select></div>}
       <div className="quiz-actions"><button className="btn ghost" disabled={createOpen || page <= 1 || loading} onClick={() => changePage(page - 1)}>Trang môn học trước</button>

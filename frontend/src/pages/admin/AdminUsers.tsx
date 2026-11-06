@@ -1,295 +1,101 @@
-import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Icon } from "../../components/Icon";
-import { Avatar, Dropdown, MiniStat, StatusChip } from "../../components/ui";
-import { useApp } from "../../context/AppContext";
-import type { AdminUser } from "../../types";
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { userService } from '../../services/user.service';
+import { getApiErrorMessage } from '../../services/apiClient';
+import type { AccountStatus, CreateUserPayload, UserItem, UserRole, UsersListResponse } from '../../services/types';
 
-const PAGE_SIZE = 5;
-const AVS = ["av-1", "av-2", "av-3", "av-4", "av-5", "av-6"];
-
-function UserModalBody({ user }: { user: AdminUser | null }) {
-  const app = useApp();
-  const [name, setName] = useState(user ? user.name : "");
-  const [email, setEmail] = useState(user ? user.email : "");
-  const [code, setCode] = useState(user ? user.code : "");
-  const [role, setRole] = useState(user ? user.role : "Sinh viên");
-  const [active, setActive] = useState(user ? (user.active ? "active" : "locked") : "active");
-  const save = () => {
-    if (!name.trim() || !email.trim() || !code.trim()) {
-      app.toast("<b>Thiếu thông tin</b> — hãy nhập đủ họ tên, email và mã số.", "alert");
-      return;
-    }
-    if (user) {
-      app.setUsers((list) => list.map((u) => (u === user ? { ...u, name: name.trim(), email: email.trim(), code: code.trim().toUpperCase(), role, active: active === "active" } : u)));
-      app.toast("Đã cập nhật tài khoản <b>" + email.trim() + "</b>.", "checkCircle");
-    } else {
-      app.setUsers((list) => [
-        { name: name.trim(), email: email.trim(), code: code.trim().toUpperCase(), role, last: "Chưa đăng nhập", active: active === "active", av: AVS[list.length % AVS.length] },
-        ...list,
-      ]);
-      app.toast("Đã tạo tài khoản <b>" + email.trim() + "</b> — người dùng đăng nhập bằng email + OTP.", "checkCircle");
-    }
-    app.closeModal();
-  };
-  return (
-    <>
-      <div className="form-sec first">
-        <div className="form-sec-t">Thông tin tài khoản</div>
-        <div className="field">
-          <label>Họ và tên</label>
-          <input placeholder="VD: Nguyễn Văn A" value={name} onChange={(e) => setName(e.target.value)} />
-        </div>
-        <div className="field">
-          <label>Email trường</label>
-          <input type="email" placeholder="ten@hcmut.edu.vn" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </div>
-        <div className="grid c2" style={{ gap: 12 }}>
-          <div className="field">
-            <label>Mã số (MSSV / MSGV / mã quản trị)</label>
-            <input placeholder="VD: 2211234" value={code} onChange={(e) => setCode(e.target.value)} />
-          </div>
-          <div className="field">
-            <label>Vai trò</label>
-            <Dropdown value={role} onChange={setRole} options={["Sinh viên", "Giảng viên", "Admin"].map((r) => ({ v: r, t: r }))} />
-          </div>
-        </div>
-      </div>
-      <div className="form-sec">
-        <div className="form-sec-t">Trạng thái đăng nhập</div>
-        <div className="field" style={{ marginBottom: 0 }}>
-          <label>Trạng thái</label>
-          <Dropdown
-            value={active}
-            onChange={setActive}
-            options={[
-              { v: "active", t: "Đang hoạt động" },
-              { v: "locked", t: "Đã khóa" },
-            ]}
-          />
-        </div>
-      </div>
-      <p className="note" style={{ marginTop: 14 }}>
-        Mỗi tài khoản chỉ gắn với đúng 1 vai trò. Sinh viên và giảng viên thường được import hàng loạt từ dữ liệu của trường khi bắt đầu học kỳ.
-      </p>
-      <div className="modal-foot">
-        <button className="btn ghost" onClick={app.closeModal}>Hủy</button>
-        <button className="btn" onClick={save}>
-          <Icon name="check" size={15} /> {user ? "Lưu thay đổi" : "Tạo tài khoản"}
-        </button>
-      </div>
-    </>
-  );
-}
+const roles: Record<UserRole, string> = { ADMIN: 'Admin', LECTURER: 'Giảng viên', STUDENT: 'Sinh viên' };
+const statuses: Record<AccountStatus, string> = { ACTIVE: 'Đang hoạt động', INVITED: 'Chờ đăng nhập', DISABLED: 'Đã khóa' };
+const labelToRole: Record<string, UserRole> = { 'Sinh viên': 'STUDENT', 'Giảng viên': 'LECTURER', Admin: 'ADMIN' };
 
 export default function AdminUsers() {
-  const app = useApp();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const paramFilter = searchParams.get("filter");
-  const { users, setUsers, openModal, openConfirm, toast, userFilter, setUserFilter } = app;
-  const filter = paramFilter || userFilter;
-  const setFilter = (v: string) => {
-    setUserFilter(v);
-    if (v && v !== "Tất cả") {
-      setSearchParams({ filter: v });
-    } else {
-      setSearchParams({});
-    }
-  };
-  const [status, setStatus] = useState("all");
-  const [q, setQ] = useState("");
+  const [params] = useSearchParams();
+  const [role, setRole] = useState<UserRole | ''>(labelToRole[params.get('filter') || ''] || '');
+  const [status, setStatus] = useState<AccountStatus | ''>(params.get('filter') === 'locked' ? 'DISABLED' : '');
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-
-  const locked = users.filter((u) => !u.active).length;
-  const filtered = useMemo(
-    () =>
-      users.filter((u) => {
-        if (filter === "locked" ? u.active : filter !== "Tất cả" && u.role !== filter) return false;
-        if (status === "active" && !u.active) return false;
-        if (status === "locked" && u.active) return false;
-        const t = q.trim().toLowerCase();
-        if (t && !(u.name + " " + u.email + " " + u.code).toLowerCase().includes(t)) return false;
-        return true;
-      }),
-    [users, filter, status, q]
-  );
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const cur = Math.min(page, pages);
-  const rows = filtered.slice((cur - 1) * PAGE_SIZE, cur * PAGE_SIZE);
-
-  const openUser = (user: AdminUser | null) =>
-    openModal({
-      icon: "users",
-      title: user ? "Chỉnh sửa tài khoản" : "Thêm tài khoản mới",
-      desc: user
-        ? "Cập nhật thông tin, vai trò và trạng thái đăng nhập của tài khoản này."
-        : "Tài khoản đăng nhập bằng email trường + mã OTP, mỗi tài khoản gắn với đúng 1 vai trò.",
-      body: <UserModalBody user={user} />,
-    });
-
-  const toggleLock = (u: AdminUser) => {
-    if (u.active) {
-      openConfirm({
-        title: "Khóa tài khoản này?",
-        desc: "Người dùng " + u.email + " sẽ không thể đăng nhập cho đến khi được mở khóa lại.",
-        confirmLabel: "Khóa tài khoản",
-        danger: true,
-        onConfirm: () => {
-          setUsers((list) => list.map((x) => (x === u ? { ...x, active: false } : x)));
-          toast("Đã <b>khóa</b> tài khoản " + u.email + " — người dùng sẽ không đăng nhập được.", "shield");
-        },
-      });
-    } else {
-      setUsers((list) => list.map((x) => (x === u ? { ...x, active: true } : x)));
-      toast("Đã <b>mở khóa</b> tài khoản " + u.email, "shield");
-    }
+  const [data, setData] = useState<UsersListResponse>({ items: [], total: 0, page: 1, pageSize: 20 });
+  const [reload, setReload] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [editing, setEditing] = useState<UserItem | null | undefined>(undefined);
+  const [form, setForm] = useState({ email: '', fullName: '', studentCode: '', role: 'STUDENT' as UserRole, status: 'INVITED' as AccountStatus });
+  const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    let active = true;
+    setLoading(true); setError('');
+    const timer = setTimeout(() => {
+      userService.getUsers({ page, pageSize: 20, search, role: role || undefined, status: status || undefined })
+        .then((result) => { if (active) setData(result); }).catch((err) => { if (active) { setError(getApiErrorMessage(err)); setData({ items: [], total: 0, page, pageSize: 20 }); } })
+        .finally(() => { if (active) setLoading(false); });
+    }, 200);
+    return () => { active = false; clearTimeout(timer); };
+  }, [page, search, role, status, reload]);
+  const open = (user: UserItem | null) => {
+    setEditing(user); setError(''); setMessage('');
+    setForm({ email: user?.email || '', fullName: user?.fullName || '', studentCode: user?.studentCode || '', role: user?.role || 'STUDENT', status: user?.status || 'INVITED' });
   };
-
-  const statFilter = (key: string) => (
-    <div
-      className={"mini stat-click" + (filter === key ? " stat-on" : "")}
-      role="button"
-      tabIndex={0}
-      onClick={() => { setFilter(key); setPage(1); }}
-      onKeyDown={(e) => e.key === "Enter" && (setFilter(key), setPage(1))}
-    >
-      <span className="ic"><Icon name={key === "Tất cả" ? "users" : key === "Sinh viên" ? "grad" : key === "Giảng viên" ? "book" : "alert"} size={19} /></span>
-      <span style={{ minWidth: 0 }}>
-        <span className="t2" style={{ display: "block" }}>
-          {key === "Tất cả" ? users.length : key === "locked" ? locked : users.filter((u) => u.role === key).length}
-        </span>
-        <span className="t1" style={{ display: "block" }}>
-          {key === "Tất cả" ? "Tất cả tài khoản" : key === "locked" ? "Tài khoản bị khóa" : "Tài khoản " + key.toLowerCase()}
-        </span>
-      </span>
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true); setError(''); setMessage('');
+    const input = { fullName: form.fullName.trim(), role: form.role, studentCode: form.role === 'STUDENT' ? form.studentCode.trim() : null };
+    try {
+      if (editing) await userService.updateUser(editing.id, { ...input, status: form.status });
+      else await userService.createUser({ ...input, email: form.email.trim().toLowerCase() });
+      setEditing(undefined); setReload((n) => n + 1); setMessage('Đã lưu tài khoản vào hệ thống.');
+    } catch (err) { setError(getApiErrorMessage(err)); }
+    finally { setBusy(false); }
+  };
+  const toggle = async (user: UserItem) => {
+    if (busy || !window.confirm(`${user.status === 'DISABLED' ? 'Mở khóa' : 'Khóa'} tài khoản ${user.email}?`)) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      await userService.updateUser(user.id, { status: user.status === 'DISABLED' ? 'ACTIVE' : 'DISABLED' });
+      setReload((n) => n + 1); setMessage('Đã cập nhật trạng thái tài khoản.');
+    } catch (err) { setError(getApiErrorMessage(err)); }
+    finally { setBusy(false); }
+  };
+  const importFile = async (file?: File) => {
+    if (!file || busy) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      if (file.size > 512000) throw new Error('Tệp JSON tối đa 500 KB.');
+      const content: unknown = JSON.parse(await file.text());
+      if (!content || typeof content !== 'object' || !('users' in content) || !Array.isArray(content.users)) throw new Error('Tệp phải chứa đối tượng {"users": [...]}.');
+      const result = await userService.importUsers(content.users as CreateUserPayload[]);
+      setMessage(`Đã tạo ${result.createdCount} tài khoản; bỏ qua ${result.skippedCount} tài khoản trùng email/MSSV.`); setReload((n) => n + 1);
+    } catch (err) { setError(getApiErrorMessage(err)); }
+    finally { setBusy(false); if (fileRef.current) fileRef.current.value = ''; }
+  };
+  const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  return <>
+    <div className="page-head"><div><h3>Quản lý tài khoản</h3><p>Mỗi tài khoản có một vai trò. Tài khoản mới ở trạng thái chờ đăng nhập OTP.</p></div>
+      <div style={{ display: 'flex', gap: 8 }}><button className="btn ghost" disabled={busy} onClick={() => fileRef.current?.click()}>Import JSON</button><button className="btn" disabled={busy} onClick={() => open(null)}>Thêm tài khoản</button></div></div>
+    <input hidden type="file" accept="application/json,.json" ref={fileRef} onChange={(e) => void importFile(e.target.files?.[0])} />
+    {error && <div className="note-box" role="alert">{error} <button className="btn ghost sm" onClick={() => setReload((n) => n + 1)}>Thử lại</button></div>}
+    {message && <p role="status">{message}</p>}
+    {editing !== undefined && <form className="card pad" onSubmit={save} style={{ marginBottom: 20 }}>
+      <h4>{editing ? 'Sửa tài khoản' : 'Tạo tài khoản'}</h4>
+      <div className="grid c2">
+        <div className="field"><label htmlFor="user-name">Họ tên</label><input id="user-name" required maxLength={255} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></div>
+        <div className="field"><label htmlFor="user-email">Email trường</label><input id="user-email" required type="email" maxLength={255} disabled={!!editing} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+        <div className="field"><label htmlFor="user-role">Vai trò</label><select id="user-role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })}>{Object.entries(roles).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div>
+        {form.role === 'STUDENT' && <div className="field"><label htmlFor="student-code">MSSV</label><input id="student-code" required maxLength={50} value={form.studentCode} onChange={(e) => setForm({ ...form, studentCode: e.target.value })} /></div>}
+        {editing && <div className="field"><label htmlFor="user-status">Trạng thái</label><select id="user-status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as AccountStatus })}>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div>}
+      </div><button type="submit" className="btn" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu tài khoản'}</button> <button type="button" className="btn ghost" disabled={busy} onClick={() => setEditing(undefined)}>Hủy</button>
+    </form>}
+    <div className="card pad" style={{ marginBottom: 16, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+      <input aria-label="Tìm tài khoản" placeholder="Tên, email hoặc MSSV…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+      <select aria-label="Lọc vai trò" value={role} onChange={(e) => { setRole(e.target.value as UserRole | ''); setPage(1); }}><option value="">Mọi vai trò</option>{Object.entries(roles).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
+      <select aria-label="Lọc trạng thái" value={status} onChange={(e) => { setStatus(e.target.value as AccountStatus | ''); setPage(1); }}><option value="">Mọi trạng thái</option>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
     </div>
-  );
-
-  return (
-    <>
-      <div className="page-head">
-        <div>
-          <h3>Quản lý tài khoản</h3>
-          <p>{users.length} tài khoản · Đăng nhập bằng email trường + OTP, mỗi tài khoản 1 vai trò.</p>
-        </div>
-        <button className="btn" onClick={() => openUser(null)}>
-          <Icon name="plus" size={16} /> Thêm tài khoản
-        </button>
-      </div>
-      <div className="mini-row" style={{ marginBottom: 16 }}>
-        <MiniStat icon="users" t1="Tổng tài khoản" t2={users.length + " tài khoản · 3 vai trò"} />
-        <MiniStat icon="checkCircle" t1="Đang hoạt động" t2={users.length - locked + " tài khoản đăng nhập được"} />
-        <MiniStat icon="alert" t1="Đang khóa" t2={locked + " tài khoản · cần xem xét"} />
-      </div>
-      <div className="mini-row" style={{ marginBottom: 16 }}>
-        {statFilter("Tất cả")}
-        {statFilter("Sinh viên")}
-        {statFilter("Giảng viên")}
-        {statFilter("locked")}
-      </div>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16, alignItems: "center" }}>
-        <div className="search-box" style={{ marginLeft: 0, minWidth: 230, flex: 1, maxWidth: 340 }}>
-          <Icon name="search" size={16} />
-          <input placeholder="Tìm theo tên, email, mã số…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-        </div>
-        <Dropdown
-          value={filter}
-          onChange={(v) => { setFilter(v); setPage(1); }}
-          options={[
-            { v: "Tất cả", t: "Mọi vai trò" },
-            { v: "Sinh viên", t: "Sinh viên" },
-            { v: "Giảng viên", t: "Giảng viên" },
-            { v: "Admin", t: "Admin" },
-          ]}
-        />
-        <Dropdown
-          value={status}
-          onChange={(v) => { setStatus(v); setPage(1); }}
-          options={[
-            { v: "all", t: "Mọi trạng thái" },
-            { v: "active", t: "Đang hoạt động" },
-            { v: "locked", t: "Đã khóa" },
-          ]}
-        />
-      </div>
-      <div className="card table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Người dùng</th>
-              <th>Mã số</th>
-              <th>Vai trò</th>
-              <th>Đăng nhập gần nhất</th>
-              <th>Trạng thái</th>
-              <th>Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length ? (
-              rows.map((u) => (
-                <tr key={u.email}>
-                  <td data-l="Người dùng" className="cell-main">
-                    <span style={{ display: "flex", alignItems: "center", gap: 11, minWidth: 0 }}>
-                      <Avatar name={u.name} av={u.av} size="sm" />
-                      <span style={{ minWidth: 0 }}>
-                        <b className="clamp1" style={{ display: "block", maxWidth: 230 }} title={u.name}>{u.name}</b>
-                        <span className="clamp1" style={{ display: "block", maxWidth: 230, fontSize: 12.5, color: "var(--muted)" }} title={u.email}>{u.email}</span>
-                      </span>
-                    </span>
-                  </td>
-                  <td data-l="Mã số"><span className="mono">{u.code}</span></td>
-                  <td data-l="Vai trò">
-                    <StatusChip tone={u.role === "Admin" ? "amber" : u.role === "Giảng viên" ? "blue" : "green"}>{u.role}</StatusChip>
-                  </td>
-                  <td data-l="Đăng nhập gần nhất">
-                    <span style={{ whiteSpace: "nowrap" }} dangerouslySetInnerHTML={{ __html: u.last.replace(", ", ",<br>") }} />
-                  </td>
-                  <td data-l="Trạng thái">
-                    <StatusChip tone={u.active ? "green" : "red"}>{u.active ? "Đang hoạt động" : "Đã khóa"}</StatusChip>
-                  </td>
-                  <td data-l="Thao tác">
-                    <span style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                      <button className="btn ghost sm" onClick={() => openUser(u)}>
-                        <Icon name="edit" size={14} /> Sửa
-                      </button>
-                      <button className={"btn sm " + (u.active ? "danger" : "soft")} onClick={() => toggleLock(u)}>
-                        {u.active ? "Khóa" : "Mở khóa"}
-                      </button>
-                    </span>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td className="cell-main" style={{ textAlign: "center", color: "var(--muted)", padding: 30 }}>
-                  Không tìm thấy tài khoản phù hợp.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        <div className="pager">
-          <span>
-            Hiển thị {rows.length} / {filtered.length} tài khoản
-          </span>
-          <span style={{ display: "inline-flex", gap: 6 }}>
-            <button className="btn ghost sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>
-              <Icon name="chevL" size={14} /> Trước
-            </button>
-            {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-              <button key={p} className={"btn sm " + (p === cur ? "" : "ghost")} onClick={() => setPage(p)}>
-                {p}
-              </button>
-            ))}
-            <button className="btn ghost sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>
-              Sau <Icon name="chevR" size={14} />
-            </button>
-          </span>
-        </div>
-      </div>
-      <p style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 10 }}>
-        Tài khoản sinh viên/giảng viên thường được import hàng loạt từ dữ liệu của trường khi bắt đầu học kỳ.
-      </p>
-    </>
-  );
+    {loading ? <p role="status">Đang tải tài khoản…</p> : <div className="card table-wrap"><table><thead><tr><th>Người dùng</th><th>MSSV</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th><th>Thao tác</th></tr></thead><tbody>
+      {data.items.map((user) => <tr key={user.id}><td className="cell-main"><b>{user.fullName}</b><div>{user.email}</div></td><td>{user.studentCode || '—'}</td><td>{roles[user.role]}</td><td>{statuses[user.status]}</td><td>{user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString('vi-VN') : 'Chưa đăng nhập'}</td><td><button className="btn ghost sm" disabled={busy} onClick={() => open(user)}>Sửa</button> <button className="btn ghost sm" disabled={busy} onClick={() => void toggle(user)}>{user.status === 'DISABLED' ? 'Mở khóa' : 'Khóa'}</button></td></tr>)}
+      {!data.items.length && <tr><td colSpan={6}>Không tìm thấy tài khoản phù hợp.</td></tr>}
+    </tbody></table><div className="pager"><span>{data.total} tài khoản · Trang {page}/{pages}</span><div><button className="btn ghost sm" disabled={page <= 1} onClick={() => setPage((n) => n - 1)}>Trước</button> <button className="btn ghost sm" disabled={page >= pages} onClick={() => setPage((n) => n + 1)}>Sau</button></div></div></div>}
+    <p className="note">Import tối đa 500 tài khoản/lần, định dạng: {'{"users":[{"email":"sv@hcmut.edu.vn","fullName":"Nguyễn Văn A","role":"STUDENT","studentCode":"2211234"}]}'}.</p>
+  </>;
 }

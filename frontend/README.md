@@ -1,83 +1,24 @@
-# HCMUT Learn — LMS UI (ReactJS + TypeScript)
+# HCMUT Learn frontend
 
-Phiên bản TypeScript của giao diện hệ thống quản lý học tập **HCMUT Learn**
-(đồ án CO3011), port 1:1 từ bản JavaScript `~/workspace/lms-react/`:
-cùng design system BK blue, cùng dữ liệu mẫu, cùng luồng tương tác cho
-3 vai trò Sinh viên / Giảng viên / Admin — không đổi thiết kế, không đổi
-hành vi, không đổi nội dung tiếng Việt. Chỉ khác: mọi file nguồn đã được
-chuyển sang TypeScript với kiểm tra kiểu nghiêm ngặt (`strict: true`).
+React + TypeScript + Vite. A6 (accounts/RBAC) and A10 (grading/student feedback) use the NestJS API and PostgreSQL. Login uses the real A5 OTP flow; there is no demo OTP or role selector.
 
-## Chạy thử
-
-```bash
-npm install
-npm run dev      # http://localhost:5173
+```powershell
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Build production (chạy `tsc` trước rồi mới `vite build` — lỗi kiểu sẽ
-làm build thất bại):
+Open http://localhost:5173. Start the backend on port 3000; Vite proxies `/api` to it. Set `VITE_API_BASE_URL` only when a different API origin is needed. Both origins must use the same hostname/site for the SameSite cookie.
 
-```bash
-npm run build    # xuất ra dist/
-npm run preview  # xem thử bản build
+```powershell
+npm.cmd test
+npm.cmd run build
 ```
 
-## Đăng nhập demo
+See [A6/A10 setup and demo guide](../docs/A6-A10-huong-dan.md) for database migrations, seeded accounts, sample submissions and test instructions. OTP is printed in the backend terminal when `MAIL_DRIVER=console` in development.
 
-- Nhập email trường bất kỳ (VD `nguyen@hcmut.edu.vn`), chọn vai trò ngay
-  trên cùng màn hình.
-- Mã OTP demo: **123456** (nhập sai sẽ báo lỗi; có đếm ngược gửi lại mã 60s).
-- Đăng xuất quay lại màn hình đăng nhập và giữ vai trò đã chọn lần trước.
+A6 screens: `/admin`, `/admin/users`, `/admin/permissions`.
+A10 screens: `/lecturer/grading`, `/student/grades`.
 
-## Cấu trúc thư mục
+Other course, submission, notification and aggregate gradebook screens remain mockups for modules not yet implemented. Their data is kept in React state and does not write to the database. The app displays a notice distinguishing these screens from the connected modules.
 
-```
-src/
-  types.ts                — tầng kiểu dùng chung: Role, View, Screen, User,
-                            Course, Material, Assignment, Submission,
-                            QuizQuestion, Notification, Toast, Modal,
-                            GradeEntry (qua Submission/avg), AppContextValue…
-  App.tsx                 — gốc ứng dụng, chọn màn hình theo state
-  main.tsx                — điểm vào, gắn vào #root
-  context/AppContext.tsx  — state toàn cục (vai trò, view, dữ liệu, toast, modal)
-  data/
-    mockData.ts           — PEOPLE, COURSES, MATERIALS, bài tập, thông báo, tài khoản
-    helpers.ts            — format điểm/ngày, trạng thái nộp bài, hạn nộp…
-    iconsData.ts          — đường path Iconoir (regular + solid)
-    artData.ts            — 8 illustration nền môn học + empty-state + 3D solids
-    loginArt.ts           — minh họa màn hình đăng nhập
-  components/
-    Shell.tsx             — sidebar thu gọn + topbar (tìm kiếm trực tiếp, chuông thông báo)
-    Icon.tsx, ui.tsx      — icon, dropdown BK, switch, chip trạng thái, biểu đồ SVG (donut/bar) + tooltip
-    cards.tsx, course.tsx, materials.tsx, art.tsx, Journey.tsx, NotifItem.tsx, SettingsModal.tsx
-    hooks.ts              — useNow (đồng hồ đếm ngược trực tiếp)
-  pages/
-    Login.tsx, Notifs.tsx
-    student/   — StudentHome, StudentCourses, StudentCourse, StudentAssign, StudentDetail, Quiz, StudentGrades
-    lecturer/  — LecturerHome, LecturerCourses, LecturerCourse, Grade, Gradebook, modals
-    admin/     — AdminHome, AdminUsers, AdminPerms
-  styles/
-    app.css    — toàn bộ CSS gốc của bản HTML (không đổi)
-    react.css  — bổ sung riêng cho bản React (không đổi)
-public/bk-logo.png — logo BK chính thức
-```
-
-## Ghi chú về bản port TypeScript
-
-- Điều hướng bằng React state/context (không dùng router), dữ liệu mẫu nằm
-  trong state nên mọi thao tác (nộp bài, chấm điểm, tạo bài tập/môn học,
-  khóa/mở tài khoản, phân quyền) hoạt động như bản JavaScript.
-- Các kiểu được suy ra từ đúng shape dữ liệu mẫu: bài nộp phía giảng viên
-  là tuple `[tên, mã số, thời gian, trạng thái, điểm]`; `mine` (bài nộp của
-  sinh viên) chỉ bắt buộc `state`, các trường `when/score/feedback…` là
-  tùy chọn; quiz chỉ có ở bài `type: "quiz"` nên `questions`/`duration`
-  là tùy chọn và được xử lý bằng giá trị mặc định an toàn ở những nơi
-  truy cập (`?? []`, `?? 15`) — với dữ liệu thật các giá trị này luôn có
-  nên kết quả hiển thị không đổi.
-- Một vài chỗ thực sự động (tuple bài nộp được dựng lại khi chấm/nộp bài,
-  ma trận phân quyền) dùng phép ép kiểu có chú thích tại chỗ thay vì `any`;
-  không có `any` nào cho domain model hay props.
-- `tsconfig.json` bật `strict`, `noUnusedLocals` và `noUnusedParameters`
-  (tham số thực sự không dùng được đổi tên với tiền tố `_`, ví dụ
-  `course` trong `MatPreviewBody`/`Roster`, đúng quy ước của TypeScript).
-- CSS, SVG icon (Iconoir) và logo được copy nguyên vẹn, không sửa.
+Frontend tests use React Testing Library/jsdom with mocked services. Backend integration tests run against real PostgreSQL in an isolated schema.

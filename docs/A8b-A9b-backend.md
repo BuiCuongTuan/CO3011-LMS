@@ -1,6 +1,6 @@
 # A8b và A9b: backend và kết nối frontend
 
-Cập nhật: 02/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai, kiểm thử backend và kết nối frontend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi và API A9b nộp quiz, chấm tự động và lịch sử cá nhân; nhánh nộp FILE của A9a chưa được tích hợp. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Đã bổ sung schema và migration riêng cho tính toàn vẹn quiz. Phần membership trong schema chung vẫn có lỗi enum; kết quả PostgreSQL được xác minh với điều chỉnh riêng cho schema test, không phải xác nhận schema gốc triển khai được.
+Cập nhật: 02/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai, kiểm thử backend và kết nối frontend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi và API A9b nộp quiz, chấm tự động và lịch sử cá nhân; A9a và A9b dùng chung API nộp bài và lịch sử cá nhân. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Đã bổ sung schema và migration riêng cho tính toàn vẹn quiz. Schema hiện tại dùng cùng kiểu enum cho khóa ngoại membership. Bộ fixture nâng cấp vẫn giữ snapshot cũ để kiểm tra migration.
 
 Tài liệu xác định hợp đồng API và quy tắc backend cho A8b (bài tập trắc nghiệm và chấm tự động) và A9b (sinh viên làm bài trắc nghiệm). Kết quả cần đạt là giảng viên lưu được đề, sinh viên nộp được đáp án và backend chấm, lưu, trả điểm cùng lịch sử. Có thể nghiệm thu bằng HTTP API và PostgreSQL, không phụ thuộc giao diện.
 
@@ -101,7 +101,7 @@ Thành công trả 200 với `{ "items": [...] }` chứa ID mới và đáp án 
 
 ID minh họa phải được thay bằng ID lấy từ GET đề hiện tại. Giữ tên `selectedOptionIds` để tương thích hợp đồng chung, nhưng mảng chỉ được chứa 0 hoặc 1 ID. Câu bỏ trống được biểu diễn bằng mảng rỗng hoặc không xuất hiện trong answers; `answers: []` hợp lệ và được 0 điểm nếu đề hợp lệ.
 
-Mỗi questionId chỉ xuất hiện một lần; mọi ID phải là số nguyên dương trong miền số nguyên an toàn của JavaScript. Backend từ chối câu ngoài đề, option ngoài câu, nhiều lựa chọn, ID trùng và dữ liệu sai kiểu; không tự bỏ qua dữ liệu sai. JSON chỉ dành cho QUIZ. Hợp đồng A9a dành cho multipart giữ nguyên, nhưng A9a chưa có handler hoạt động trong ứng dụng hiện tại. QuizController đang sở hữu route nộp bài, trả 415 nếu không phải application/json; cần phối hợp chuyển thành dispatcher khi tích hợp FILE.
+Mỗi questionId chỉ xuất hiện một lần; mọi ID phải là số nguyên dương trong miền số nguyên an toàn của JavaScript. Backend từ chối câu ngoài đề, option ngoài câu, nhiều lựa chọn, ID trùng và dữ liệu sai kiểu; không tự bỏ qua dữ liệu sai. JSON chỉ dành cho QUIZ. SubmissionsController dùng DTO quiz cho JSON và interceptor upload cho multipart.
 
 Thành công trả 201 với schema Submission hiện có. Ví dụ kết quả chấm tự động:
 
@@ -259,7 +259,7 @@ Không bổ sung chính sách chấm tay A10 hoặc sửa view, thông báo, tà
 
 ### Áp dụng cho database mới hoặc đã tồn tại
 
-- Database mới: dùng schema.sql sau khi người phụ trách CSDL xử lý lỗi enum membership bên dưới. Không chạy thêm migration 003 lên schema đã có các ràng buộc mới.
+- Database mới: dùng schema.sql đã có các ràng buộc quiz. Chỉ dùng migration quiz khi nâng cấp database cũ.
 - Database có schema cũ: chạy đúng một lần file migration 003, bằng công cụ SQL hoặc psql có `ON_ERROR_STOP=1`. Migration yêu cầu các bảng và tên FK cơ sở tương ứng schema cũ của repo; 001_init_schema.sql hiện trống, không phải bootstrap hoàn chỉnh.
 
 Ví dụ từ thư mục gốc repo, với DATABASE_URL đã cấu hình cho database cần nâng cấp:
@@ -276,24 +276,16 @@ Backend hiện ghi assignment_id khi lưu đáp án. Phải áp dụng migration
 
 Bộ test migration dùng fixture nhỏ cho các bảng liên quan quiz để kiểm tra dữ liệu và ràng buộc. Ngoài ra, E2E dùng snapshot toàn bộ schema cũ (trước migration 003, nguồn a0367ff), nạp seed và lịch sử cũ rồi chạy migration thật trước khi khởi động ứng dụng; không dựng database nâng cấp bằng cách gỡ ràng buộc từ schema mới.
 
-### Lỗi enum membership ngoài phạm vi quiz
+### Tương thích với snapshot membership cũ
 
-Chạy nguyên schema.sql vẫn gặp lỗi 42804 ở fk_course_member_user_role: course_members.member_role dùng enum member_role, users.role dùng enum user_role. Hai enum là hai kiểu riêng; xem [tài liệu PostgreSQL 16](https://www.postgresql.org/docs/16/datatype-enum.html#DATATYPE-ENUM-TYPE-SAFETY).
-
-Không sửa định nghĩa membership. Test mặc định giữ nguyên schema và báo lỗi; chỉ khi bật rõ AllowSchemaCompatibility mới thay cột trong bản DDL được nạp vào schema test tạm thành:
-
-```sql
-member_role user_role NOT NULL CHECK (member_role IN ('LECTURER', 'STUDENT')),
-```
-
-Điều chỉnh membership chỉ trong bộ nhớ của bộ test, không ghi vào schema.sql hoặc migration. Kết quả test với tùy chọn này không xác nhận toàn bộ schema chung triển khai được.
+Schema hiện tại dùng user_role cho cả course_members.member_role và users.role. Với database cũ cần cập nhật membership, áp dụng database/migrations/003_member_role_type.sql. Cờ --allow-schema-compatibility chỉ dùng để nạp fixture legacy vào schema test.
 
 ## 11. Điểm nối kỹ thuật
 
 - AppModule: đã thêm import QuizModule để bật API A8b/A9b; không thêm module nghiệp vụ khác.
 - QuizAuthGuard: ủy quyền cho instance AuthGuard do AuthModule export; tránh khởi tạo AuthGuard trong QuizModule nơi JwtService không được export. Không sửa AuthModule hoặc đăng ký một cấu hình JWT riêng.
-- POST `/assignments/:assignmentId/submissions`: hiện chỉ có một handler trong QuizController, nhận JSON cho QUIZ. Các file controller/routes/submission dùng chung trước đó đều trống, nên chưa có handler A9a để điều phối. Khi A9a được tích hợp phải thống nhất một dispatcher, tách validation theo content type; không thêm controller trùng route.
-- GET `/assignments/:assignmentId/submissions/me`: hiện QuizController trả lịch sử QUIZ của chính sinh viên; chưa hỗ trợ FILE, cần nối nhánh A9a khi tích hợp. Không sửa mã nộp file của thành viên khác.
+- POST `/assignments/:assignmentId/submissions`: SubmissionsController xử lý multipart qua SubmissionsService và JSON qua QuizService.
+- GET `/assignments/:assignmentId/submissions/me`: SubmissionsService kiểm tra quyền truy cập rồi trả lịch sử FILE hoặc gọi QuizService cho QUIZ.
 - AuthModule, RolesGuard, DatabaseService, ApiError: chỉ sử dụng lại, không sửa cấu hình, cách xác thực hoặc lỗi của các module hiện có.
 - A8a/A10/A11/A12: ghi nhận các phụ thuộc ở mục 6; không thêm điều kiện công bố, khóa maxScore, cấm chấm tay, thông báo hoặc thay view trong phần việc A8b/A9b.
 
@@ -486,7 +478,7 @@ Tạo/công bố là phần thông tin bài tập dùng chung A8a: giao diện q
 
 Fixture nằm trong `backend/src/quiz/testing/demo-fixtures.mjs`, chỉ được nạp bởi `serve-browser-demo.mjs`, không được import vào AppModule. Không thêm route production. Header `X-Quiz-Test-Fixture` đánh dấu phản hồi A5/A7/A8a; phản hồi quiz thật không có header này. Cookie demo riêng `quiz_demo_session`, không ghi localStorage hay thay cookie `lms_token` của ứng dụng chính. Server chỉ nghe loopback (mặc định `127.0.0.1:3001`) và từ chối khởi chạy nếu `NODE_ENV=production`.
 
-Cả `dev` và `dev:quiz` đều nạp App, Login, Shell và router ban đầu; không có màn hình test riêng. Khi Vite đang DEV và `--mode quiz`, `QuizTestSession` đồng bộ phiên fixture theo vai trò đã đăng nhập trong frontend mẫu và hiện một thanh công cụ nhỏ ở góc dưới để đổi tài khoản test. Client riêng chỉ gọi backend test, không sửa interceptor hay mã xác thực dùng chung. Công cụ/bridge test không nằm trong build production. Khi tích hợp thật, dùng `npm run dev` như bình thường, không bật mode quiz.
+Chế độ demo dùng cùng màn hình đăng nhập và router với chế độ thường. Khi chạy dev:quiz, API xác thực và quiz trỏ tới backend demo trên loopback. Thanh Test quiz đổi tài khoản qua phiên OTP fixture. Build production dùng API chính.
 
 ### Chạy test riêng trên trình duyệt
 
@@ -504,7 +496,7 @@ Terminal thứ hai, trong `frontend`:
 npm.cmd run dev:quiz
 ```
 
-Mở `http://127.0.0.1:5174`. Giao diện đăng nhập giống frontend ban đầu: chọn vai trò, nhập email trường bất kỳ hợp lệ và dùng OTP mẫu `123456`; không cần A5 thật. Sau đăng nhập vẫn vào trang tổng quan; bấm menu **Trắc nghiệm** ở thanh bên. Thanh **Test quiz** nhỏ ở góc dưới cho phép đổi Giảng viên/Sinh viên/Sinh viên ngoài môn. Tài khoản quiz tương ứng được map sang user seed, email tài khoản nằm trong tooltip của ô chọn; không phải tài khoản thật của người nhập email mẫu. Chọn môn CO3011, bấm **Tạo quiz mới** và nhập tên, mô tả, hạn nộp, điểm tối đa, tùy chọn nộp trễ. Bấm **Tạo bản nháp & soạn câu hỏi** để sang trình soạn. Nhập câu hỏi/lựa chọn, đánh dấu đáp án đúng rồi **Lưu bộ câu hỏi**. Nút **Công bố quiz** chỉ bật khi đã lưu đề hợp lệ và không có thay đổi chưa lưu. Sau công bố, chuyển sang sinh viên, mở menu Trắc nghiệm để làm bài và xem lịch sử. Sinh viên không thấy bản nháp. Chuyển lại giảng viên rồi lưu đề sau khi đã có bài nộp phải nhận 409; UI thông báo chưa lưu và chuyển sang chỉ xem. API hiện không có `hasSubmissions` trong metadata A8a, nên UI không tự đoán trạng thái khóa trước phản hồi backend.
+Mở `http://127.0.0.1:5174`. Giao diện đăng nhập giống frontend ban đầu: nhập email fixture (gv.tam@hcmut.edu.vn, cuong.bui@hcmut.edu.vn hoặc outsider@hcmut.edu.vn) và mã OTP mẫu 123456. Sau đăng nhập, chọn Trắc nghiệm ở thanh bên. Thanh Test quiz cho phép đổi giữa các tài khoản fixture. Chọn môn CO3011, bấm **Tạo quiz mới** và nhập tên, mô tả, hạn nộp, điểm tối đa, tùy chọn nộp trễ. Bấm **Tạo bản nháp & soạn câu hỏi** để sang trình soạn. Nhập câu hỏi/lựa chọn, đánh dấu đáp án đúng rồi **Lưu bộ câu hỏi**. Nút **Công bố quiz** chỉ bật khi đã lưu đề hợp lệ và không có thay đổi chưa lưu. Sau công bố, chuyển sang sinh viên, mở menu Trắc nghiệm để làm bài và xem lịch sử. Sinh viên không thấy bản nháp. Chuyển lại giảng viên rồi lưu đề sau khi đã có bài nộp phải nhận 409; UI thông báo chưa lưu và chuyển sang chỉ xem. API hiện không có `hasSubmissions` trong metadata A8a, nên UI không tự đoán trạng thái khóa trước phản hồi backend.
 
 Nếu cổng mặc định đang có phiên demo khác, có thể chạy song song bằng biến môi trường riêng cho tiến trình: backend `QUIZ_DEMO_PORT=3002`, `QUIZ_DEMO_FRONTEND_PORT=5175`; frontend `VITE_QUIZ_TEST_API_PORT=3002` và chạy Vite `--mode quiz --host 127.0.0.1 --port 5175 --strictPort`. Mọi địa chỉ API test vẫn bị cố định ở loopback, không lấy URL production. Sau khi sửa fixture `.mjs`, cần khởi động lại backend demo để nạp mã mới.
 
@@ -528,7 +520,7 @@ Smoke test tự tạo schema, mô phỏng phiên A5, tạo một QUIZ nháp mớ
 
 Đã kiểm tra ngày 02/11/2026: tạo quiz mới từ form trong frontend gốc, soạn/lưu câu hỏi, xác nhận nút công bố bị khóa trước khi lưu hoặc khi còn thay đổi chưa lưu, công bố thành công, đổi sang sinh viên mở đúng quiz vừa tạo rồi nộp nhận 10/10 và có lịch sử. Smoke HTTP qua trọn luồng với quiz mới, trường hợp bản nháp không hiện cho sinh viên, sai role, ngoài môn, chấm 3.33 và khóa sửa đề sau nộp. `npm test` qua 23 test/subtest; build frontend/backend thành công. Build production không chứa bridge hoặc thanh công cụ test.
 
-Giả lập chỉ dùng để nghiệm thu module độc lập. Khi toàn hệ thống được tích hợp, cần chạy lại luồng với A5/A7/A8a thật và phối hợp A9a điều phối FILE/QUIZ trên endpoint dùng chung; không cần chờ các phần đó để hoàn thành test riêng quiz.
+Chế độ demo dùng fixture để nghiệm thu module độc lập. Ở chế độ thường, ứng dụng dùng API xác thực, môn học, bài tập và nộp bài của hệ thống.
 
 ## 15. Công việc còn lại
 

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Icon, IconSolid } from "./Icon";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { ApiNotice } from './ApiNotice';
 import { Avatar } from "./ui";
 import { NotifItem } from "./NotifItem";
 import { SettingsModal } from "./SettingsModal";
@@ -317,6 +318,7 @@ export function Shell({ children }: { children?: ReactNode }) {
           <Bell />
         </header>
         <main className="content anim-in" id="content" key={animKey}>
+          <ApiNotice />
           <ErrorBoundary>
             {children || <Outlet />}
           </ErrorBoundary>

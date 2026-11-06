@@ -18,11 +18,14 @@ export function registerDemoFixtures(app, pool, secret) {
     const create = req.method === 'POST' && path.match(/^\/api\/v1\/courses\/(\d+)\/assignments$/);
     const publish = req.method === 'POST' && path.match(/^\/api\/v1\/assignments\/(\d+)\/publish$/);
     const detail = req.method === 'GET' && path.match(/^\/api\/v1\/assignments\/(\d+)$/);
-    const session = ['/api/v1/auth/verify-otp', '/api/v1/auth/logout', '/api/v1/auth/me'].includes(path);
+    const session = ['/api/v1/auth/request-otp', '/api/v1/auth/verify-otp', '/api/v1/auth/logout', '/api/v1/auth/me'].includes(path);
     if (!courseList && !assignmentList && !create && !publish && !detail && !session) return next();
     res.setHeader('X-Quiz-Test-Fixture', 'A5/A7/A8a');
     const fail = (status, code, message) => res.status(status).json({ error: { code, message } });
     try {
+      if (path === '/api/v1/auth/request-otp' && req.method === 'POST') {
+        return res.status(202).json({ message: 'Dùng mã OTP mẫu 123456 cho tài khoản demo.' });
+      }
       if (path === '/api/v1/auth/verify-otp' && req.method === 'POST') {
         if (!accounts.has(req.body?.email) || req.body?.code !== '123456') return fail(401, 'UNAUTHORIZED', 'Tài khoản hoặc mã test không hợp lệ.');
         const { rows } = await pool.query('SELECT id,email,full_name AS "fullName",student_code AS "studentCode",role,status FROM users WHERE email=$1', [req.body.email]);
@@ -53,7 +56,7 @@ export function registerDemoFixtures(app, pool, secret) {
       const fields = `id,course_id AS "courseId",title,type,description,deadline_at AS "deadlineAt",allow_late AS "allowLate",max_score AS "maxScore",published_at AS "publishedAt",created_at AS "createdAt"`;
       const map = (row) => ({ ...row, id: Number(row.id), courseId: Number(row.courseId), maxScore: Number(row.maxScore) });
       // A8a test dependency only: metadata creation/publication is simulated here.
-      // Questions/submissions/grades still go to the real QuizController.
+      // Questions and submissions still go to the real application controllers.
       if (create) {
         if (!['ADMIN', 'LECTURER'].includes(user.role)) return fail(403, 'FORBIDDEN', 'Không có quyền tạo bài tập.');
         if (!await visible(create[1]) || !(await pool.query('SELECT 1 FROM courses WHERE id=$1', [create[1]])).rowCount) return fail(404, 'NOT_FOUND', 'Không tìm thấy môn học.');
