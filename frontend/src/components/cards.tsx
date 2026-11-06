@@ -78,7 +78,16 @@ export function AssignRowStudent({ assign: a, showCourse, idx }: { assign: Assig
 }
 
 // Lecturer-side assignment row (dashboard + course management).
-export function LectAssignRow({ assign: a, idx }: { assign: Assignment; idx?: number }) {
+export function LectAssignRow({
+  assign: a,
+  idx,
+  onManageAttachments,
+}: {
+  assign: Assignment;
+  idx?: number;
+  onManageAttachments?: () => void;
+}) {
+
   const { go } = useApp();
   const cnt = subCounts(a);
   return (
@@ -96,10 +105,28 @@ export function LectAssignRow({ assign: a, idx }: { assign: Assignment; idx?: nu
           <i style={{ width: (cnt.total ? Math.round((cnt.done / cnt.total) * 100) : 0) + "%" }} />
         </div>
       </div>
-      <TypeChip assign={a} />
-      <button className="btn sm" onClick={() => go("l-grade", { gradeSel: a.id })}>
-        Chấm bài
-      </button>
+
+<TypeChip assign={a} />
+
+<div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+  {a.type === "file" && onManageAttachments && (
+    <button
+      type="button"
+      className="btn ghost sm"
+      onClick={onManageAttachments}
+    >
+      Đính kèm
+    </button>
+  )}
+
+  <button
+    type="button"
+    className="btn sm"
+    onClick={() => go("l-grade", { gradeSel: a.id })}
+  >
+    Chấm bài
+  </button>
+</div>
     </div>
   );
 }

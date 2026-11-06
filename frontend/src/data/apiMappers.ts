@@ -1,5 +1,5 @@
-import type { Course, Material } from "../types";
-import type { CourseItem, MaterialItem } from "../services/types";
+import type { Assignment, Course, Material } from "../types";
+import type { AssignmentItem, CourseItem, MaterialItem } from "../services/types";
 import { COURSE_ART } from "./artData";
 
 const ART_KEYS = Object.keys(COURSE_ART);
@@ -41,5 +41,58 @@ export function toMaterial(m: MaterialItem): Material {
     kind: m.kind,
     size: m.file ? fmtSize(m.file.sizeBytes) : "—",
     date: fmtDay(m.createdAt),
+  };
+}
+
+function formatAssignmentDeadline(iso: string): string {
+  const d = new Date(iso);
+
+  if (Number.isNaN(d.getTime())) {
+    return "—";
+  }
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  return (
+    `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/` +
+    `${d.getFullYear()}, ` +
+    `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  );
+}
+
+export function toAssignment(item: AssignmentItem): Assignment {
+  const data = item as AssignmentItem & {
+    mySubmissionStatus?: string | null;
+  };
+
+  const submissionStatus = data.mySubmissionStatus;
+
+  const mineState =
+    submissionStatus === "GRADED"
+      ? "graded"
+      : submissionStatus === "SUBMITTED"
+        ? "submitted"
+        : "todo";
+
+  return {
+    id: item.id,
+    course: item.courseId,
+    title: item.title,
+    type: item.type === "QUIZ" ? "quiz" : "file",
+    desc: item.description ?? "",
+    deadline: formatAssignmentDeadline(item.deadlineAt),
+    max: item.maxScore,
+    allowLate: item.allowLate,
+    duration: item.durationMinutes ?? 15,
+
+    mine: {
+      state: mineState,
+    },
+
+    // Dữ liệu chấm bài sẽ nối với A10 sau
+    subs: [],
+
+    // Câu hỏi QUIZ thuộc module A8b
+    questions: [],
   };
 }

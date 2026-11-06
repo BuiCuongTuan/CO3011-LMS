@@ -26,9 +26,29 @@ export const submissionService = {
    * [A9a] Lấy thông tin bài nộp gần nhất của sinh viên đang đăng nhập
    * GET /api/v1/assignments/:assignmentId/submissions/me
    */
-  getMySubmission(assignmentId: string): Promise<SubmissionItem | null> {
-    return apiClient.get(`/assignments/${assignmentId}/submissions/me`);
-  },
+
+async getMySubmission(
+  assignmentId: string
+): Promise<SubmissionItem | null> {
+  const response = await apiClient.get<
+    { items: SubmissionItem[] },
+    { items: SubmissionItem[] }
+  >(`/assignments/${assignmentId}/submissions/me`);
+
+  return response.items[0] ?? null;
+},
+
+async getMySubmissionHistory(
+  assignmentId: string
+): Promise<SubmissionItem[]> {
+  const response = await apiClient.get<
+    { items: SubmissionItem[] },
+    { items: SubmissionItem[] }
+  >(`/assignments/${assignmentId}/submissions/me`);
+
+  return response.items;
+},
+
 
   /**
    * [A10] Xem chi tiết một bài nộp cụ thể (Giảng viên)
@@ -46,4 +66,3 @@ export const submissionService = {
     return apiClient.put(`/submissions/${submissionId}/grade`, payload);
   },
 };
-

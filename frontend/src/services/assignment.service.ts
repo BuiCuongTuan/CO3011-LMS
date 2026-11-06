@@ -13,9 +13,16 @@ export const assignmentService = {
    * [A8a] Lấy danh sách bài tập của môn học
    * GET /api/v1/courses/:courseId/assignments
    */
-  getAssignments(courseId: string): Promise<AssignmentItem[]> {
-    return apiClient.get(`/courses/${courseId}/assignments`);
-  },
+  async getAssignments(
+  courseId: string
+): Promise<AssignmentItem[]> {
+  const response = await apiClient.get<
+    { items: AssignmentItem[] },
+    { items: AssignmentItem[] }
+  >(`/courses/${courseId}/assignments`);
+
+  return response.items;
+},
 
   /**
    * [A8a] Xem chi tiết bài tập
@@ -45,9 +52,13 @@ export const assignmentService = {
    * [A8a] Xóa bài tập
    * DELETE /api/v1/assignments/:assignmentId
    */
-  deleteAssignment(assignmentId: string): Promise<{ message: string }> {
-    return apiClient.delete(`/assignments/${assignmentId}`);
-  },
+  async deleteAssignment(
+  assignmentId: string
+): Promise<void> {
+  await apiClient.delete(
+    `/assignments/${assignmentId}`
+  );
+},
 
   /**
    * [A8a] Công bố bài tập cho sinh viên (kích hoạt thông báo in-app)
@@ -73,9 +84,14 @@ export const assignmentService = {
    * [A8a] Gỡ tệp đính kèm khỏi bài tập
    * DELETE /api/v1/assignments/:assignmentId/attachments/:fileId
    */
-  deleteAttachment(assignmentId: string, fileId: string): Promise<{ message: string }> {
-    return apiClient.delete(`/assignments/${assignmentId}/attachments/${fileId}`);
-  },
+  async deleteAttachment(
+  assignmentId: string,
+  fileId: string
+): Promise<void> {
+  await apiClient.delete(
+    `/assignments/${assignmentId}/attachments/${fileId}`
+  );
+},
 
   /**
    * [A8b] Lấy danh sách câu hỏi và các lựa chọn trắc nghiệm

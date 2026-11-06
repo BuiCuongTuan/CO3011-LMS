@@ -12,6 +12,7 @@ import { Avatar } from "../../components/ui";
 import { useApp } from "../../context/AppContext";
 import { fmtScore, initials, parseDeadline, scoreClass, subCounts } from "../../data/helpers";
 import { useAddMaterial, useCreateAssign, useRenameMaterial } from "./modals";
+import { useManageAttachments } from "./AssignmentAttachmentsModal";
 
 function Overview({ c, assigns, mats, onShowAssigns }: { c: Course; assigns: Assignment[]; mats: Material[]; onShowAssigns: () => void }) {
   let done = 0, slots = 0, pending = 0;
@@ -127,6 +128,7 @@ export default function LecturerCourse() {
   const addMaterial = useAddMaterial();
   const renameMaterial = useRenameMaterial();
   const createAssign = useCreateAssign();
+  const manageAttachments = useManageAttachments();
   if (!c) return <p style={{ color: "var(--muted)" }}>{courses.length ? "Không tìm thấy môn học." : "Đang tải môn học…"}</p>;
   const mats = materials[c.id] || [];
   const assigns = assignments.filter((a) => a.course === c.id);
@@ -178,7 +180,19 @@ export default function LecturerCourse() {
           </button>
         </div>
         {assigns.length ? (
-          assigns.map((a, i) => <LectAssignRow key={a.id} assign={a} idx={i} />)
+          assigns.map((a, i) => (
+            <LectAssignRow
+              key={a.id}
+              assign={a}
+              idx={i}
+              onManageAttachments={
+                a.type === "file"
+                  ? () => manageAttachments(a)
+                  : undefined
+              }
+            />
+          ))
+
         ) : (
           <EmptyIllo name="assign" title="Chưa có bài tập nào" sub="Bấm “Tạo bài tập” ở trên để giao bài đầu tiên cho lớp." />
         )}
