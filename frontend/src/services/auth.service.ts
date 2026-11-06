@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { quizApiClient as apiClient } from './quizApiClient';
 import type { CurrentUserResponse, RequestOtpPayload, RequestOtpResponse, VerifyOtpPayload, VerifyOtpResponse } from './types';
 
 export const authService = {

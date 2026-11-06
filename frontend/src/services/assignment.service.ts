@@ -1,9 +1,10 @@
 import { apiClient } from "./apiClient";
+import { quizApiClient } from "./quizApiClient";
 import type {
   AssignmentItem,
   CreateAssignmentPayload,
   FileMetadata,
-  QuizQuestionDto,
+  QuizQuestionInput,
   QuizQuestionsResponse,
   UpdateAssignmentPayload,
 } from "./types";
@@ -98,15 +99,15 @@ export const assignmentService = {
    * GET /api/v1/assignments/:assignmentId/questions
    */
   getQuizQuestions(assignmentId: string): Promise<QuizQuestionsResponse> {
-    return apiClient.get(`/assignments/${assignmentId}/questions`);
+    return quizApiClient.get(`/assignments/${assignmentId}/questions`);
   },
 
   /**
    * [A8b] Cập nhật ngân hàng câu hỏi trắc nghiệm
    * PUT /api/v1/assignments/:assignmentId/questions
    */
-  saveQuizQuestions(assignmentId: string, questions: QuizQuestionDto[]): Promise<QuizQuestionsResponse> {
-    return apiClient.put(`/assignments/${assignmentId}/questions`, { questions });
+  saveQuizQuestions(assignmentId: string, questions: QuizQuestionInput[]): Promise<QuizQuestionsResponse> {
+    return quizApiClient.put(`/assignments/${assignmentId}/questions`, { questions });
   },
 };
 

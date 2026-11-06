@@ -5,12 +5,18 @@ import { unlink } from 'fs/promises';
 import { AuthUser } from '../auth/auth.types';
 import { ApiError } from '../common/api-error';
 import { DatabaseService } from '../database/database.service';
+import { QuizAssignmentIdPipe } from '../quiz/quiz-assignment-id.pipe';
+import { QuizService } from '../quiz/quiz.service';
 
 @Injectable()
 export class SubmissionsService {
+  private readonly quizIdPipe = new QuizAssignmentIdPipe();
+
   constructor(
     @Inject(DatabaseService)
     private readonly db: DatabaseService,
+    @Inject(QuizService)
+    private readonly quiz: QuizService,
   ) {}
 
   async submitFile(
@@ -237,14 +243,9 @@ async listMySubmissions(
     );
   }
 
-  // Hiện tại chỉ xử lý lịch sử FILE
-  // QUIZ sẽ điều phối sang QuizService khi tích hợp PR #5
-  if (assignment.rows[0].type !== 'FILE') {
-    throw new ApiError(
-      409,
-      'CONFLICT',
-      'Lịch sử QUIZ sẽ được xử lý bởi module Quiz.',
-    );
+  if (assignment.rows[0].type === 'QUIZ') {
+    const id = this.quizIdPipe.transform(assignmentId);
+    return this.quiz.listMySubmissions(Number(id), user);
   }
 
   const { rows } = await this.db.query(

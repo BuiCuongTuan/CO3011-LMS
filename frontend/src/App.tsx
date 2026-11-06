@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AppProvider, useApp, TITLES } from "./context/AppContext";
@@ -16,6 +16,8 @@ import StudentCourse from "./pages/student/StudentCourse";
 import StudentAssign from "./pages/student/StudentAssign";
 import StudentDetail from "./pages/student/StudentDetail";
 import Quiz from "./pages/student/Quiz";
+import QuizList from "./pages/quiz/QuizList";
+import QuizEditor from "./pages/lecturer/QuizEditor";
 import StudentGrades from "./pages/student/StudentGrades";
 import Notifs from "./pages/Notifs";
 import LecturerHome from "./pages/lecturer/LecturerHome";
@@ -26,6 +28,9 @@ import Gradebook from "./pages/lecturer/Gradebook";
 import AdminHome from "./pages/admin/AdminHome";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminPerms from "./pages/admin/AdminPerms";
+
+const QuizTestSession = import.meta.env.DEV && import.meta.env.MODE === "quiz"
+  ? lazy(() => import("./quiz/testing/QuizTestSession")) : null;
 
 function Main() {
   const { isAuthenticated, role, screen } = useAuth();
@@ -74,6 +79,7 @@ function Main() {
 
             {/* Student routes */}
             <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
+              <Route path="/student/quizzes" element={<QuizList role="student" />} />
               <Route path="/student" element={<StudentHome />} />
               <Route path="/student/courses" element={<StudentCourses />} />
               <Route path="/student/courses/:courseId" element={<StudentCourse />} />
@@ -85,6 +91,8 @@ function Main() {
 
             {/* Lecturer routes */}
             <Route element={<ProtectedRoute allowedRoles={["lecturer"]} />}>
+              <Route path="/lecturer/quizzes" element={<QuizList role="lecturer" />} />
+              <Route path="/lecturer/assignments/:assignId/quiz" element={<QuizEditor />} />
               <Route path="/lecturer" element={<LecturerHome />} />
               <Route path="/lecturer/courses" element={<LecturerCourses />} />
               <Route path="/lecturer/courses/:courseId" element={<LecturerCourse />} />
@@ -115,7 +123,7 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <AppProvider>
-          <Main />
+          {QuizTestSession ? <Suspense fallback={<p role="status">Đang tải…</p>}><QuizTestSession><Main /></QuizTestSession></Suspense> : <Main />}
         </AppProvider>
       </AuthProvider>
     </ErrorBoundary>

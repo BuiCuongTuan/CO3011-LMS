@@ -11,6 +11,9 @@ export const HOME_ROUTES: Record<Role, string> = {
  */
 export function resolveViewPath(v: View, param: GoParams = {}): string {
   switch (v) {
+    case "s-quizzes": return "/student/quizzes";
+    case "l-quizzes": return "/lecturer/quizzes";
+    case "l-quiz-editor": return `/lecturer/assignments/${param.assignId || ""}/quiz`;
     case "s-home":
       return "/student";
     case "s-courses":
@@ -66,9 +69,12 @@ export function resolveViewPath(v: View, param: GoParams = {}): string {
  * Maps a URL pathname back to the corresponding internal View key for titles and sidebar highlighting.
  */
 export function pathnameToView(pathname: string): View {
+  if (pathname === "/student/quizzes") return "s-quizzes";
+  if (pathname === "/lecturer/quizzes") return "l-quizzes";
+  if (/^\/lecturer\/assignments\/[^/]+\/quiz$/.test(pathname)) return "l-quiz-editor";
   if (pathname.startsWith("/student/courses/")) return "s-course";
   if (pathname === "/student/courses") return "s-courses";
-  if (pathname.includes("/quiz")) return "s-quiz";
+  if (/^\/student\/assignments\/[^/]+\/quiz$/.test(pathname)) return "s-quiz";
   if (pathname.startsWith("/student/assignments/")) return "s-detail";
   if (pathname === "/student/assignments") return "s-assign";
   if (pathname === "/student/grades") return "s-grades";

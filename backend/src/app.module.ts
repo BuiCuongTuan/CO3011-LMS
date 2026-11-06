@@ -10,6 +10,7 @@ import { AssignmentsModule } from './assignments/assignments.module';
 import { SubmissionsModule } from './submissions/submissions.module';
 import { UsersModule } from './users/users.module';
 import { GradingModule } from './grading/grading.module';
+import { QuizModule } from './quiz/quiz.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { GradingModule } from './grading/grading.module';
     SubmissionsModule,
     UsersModule,
     GradingModule,
+    QuizModule,
   ],
   providers: [
     {

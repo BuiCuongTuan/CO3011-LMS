@@ -1104,6 +1104,12 @@ paths:
     get:
       tags: [Assignments]
       summary: Câu hỏi trắc nghiệm (giảng viên thấy đáp án đúng; sinh viên không thấy `isCorrect`)
+      description: |
+        Chỉ áp dụng cho QUIZ. ADMIN đọc mọi đề; LECTURER phải thuộc môn với vai trò giảng viên;
+        STUDENT phải thuộc môn với vai trò sinh viên và bài đã công bố. Ngoài môn hoặc bài nháp
+        đối với sinh viên trả 404. Không phải QUIZ trả 409. Vẫn được đọc sau deadline.
+        Backend loại bỏ hoàn toàn isCorrect khỏi phản hồi cho STUDENT, kể cả sau khi nộp.
+        Câu hỏi và lựa chọn sắp theo position tăng dần, rồi id tăng dần; chưa có câu trả items rỗng.
       operationId: getAssignmentQuestions
       x-activity: A8b
       x-roles: [ADMIN, LECTURER, STUDENT]
@@ -1120,14 +1126,25 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/QuizQuestion'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
     put:
       tags: [Assignments]
       summary: Thay toàn bộ bộ câu hỏi (chỉ khi bài tập là QUIZ và chưa có bài nộp)
+      description: |
+        ADMIN hoặc LECTURER thuộc môn mới được thay đề. Ngoài môn trả 404.
+        Mỗi câu có ít nhất hai lựa chọn và đúng một đáp án đúng; nội dung trim không rỗng.
+        Thứ tự mảng quyết định position từ 1; ID do server sinh và có thể đổi sau mỗi PUT.
+        Được sửa đề đã công bố nếu chưa có bài nộp. Không phải QUIZ hoặc đã có bài nộp trả 409.
+        Khóa bản ghi assignments và thay toàn bộ đề trong một transaction, phối hợp cùng khóa
+        với luồng nộp bài. Chi tiết quyết định nghiệp vụ trong docs/A8b-A9b-backend.md.
       operationId: replaceAssignmentQuestions
       x-activity: A8b
       x-roles: [ADMIN, LECTURER]
@@ -1138,6 +1155,7 @@ paths:
             schema:
               type: object
               required: [questions]
+              additionalProperties: false
               properties:
                 questions:
                   type: array
@@ -1169,7 +1187,7 @@ paths:
           $ref: '#/components/responses/Conflict'
 
   # ===================================================================
-  # A9a & A10 — SUBMISSIONS & GRADING (4)
+  # A9a, A9b & A10 — SUBMISSIONS & GRADING (4)
   # ===================================================================
   /assignments/{assignmentId}/submissions:
     parameters:
@@ -1177,8 +1195,26 @@ paths:
     post:
       tags: [Submissions]
       summary: 'Nộp bài (FILE: multipart; QUIZ: JSON — chấm tự động và trả điểm ngay)'
+      description: |
+        Quy tắc bổ sung dưới đây chỉ áp dụng cho nhánh JSON của QUIZ (A9b).
+        Nhánh multipart của A9a giữ nguyên hợp đồng hiện có. Với QUIZ, chỉ STUDENT thuộc môn
+        được nộp; bài phải đã công bố, nếu ngoài môn hoặc bài nháp trả 404. JSON cho FILE trả 409.
+        FILE dùng multipart/form-data, QUIZ dùng application/json. Định dạng khác trả 415.
+        QUIZ có một đáp án đúng mỗi câu, không giới hạn số lần nộp; mỗi request thành công
+        tạo attemptNo mới. Không có idempotency key; gửi lại request có thể tạo lần nộp mới.
+        Câu bỏ trống được bỏ khỏi answers hoặc có selectedOptionIds rỗng; tính 0 điểm.
+        Cấm trùng questionId, câu ngoài đề, lựa chọn ngoài câu hoặc chọn nhiều đáp án (400).
+        Điểm = maxScore * tổng points câu đúng / tổng points toàn đề, làm tròn half-up hai
+        chữ số thập phân ở cuối; không trừ điểm sai hoặc nộp trễ. QUIZ có maxScore từ 1 đến 100,
+        tối đa hai chữ số thập phân. Đề rỗng/không hợp lệ không nhận bài nộp (409).
+        submittedAt lấy từ đồng hồ CSDL sau khi khóa bài tập; <= deadlineAt là đúng hạn.
+        Quá hạn trả 409 nếu allowLate=false; nếu true thì nhận bài với isLate=true.
+        Chấm và lưu submissions, quiz_answers cùng transaction; kết quả QUIZ có status=GRADED,
+        score và gradedAt khác null, gradedBy=null, file=null, note=null, feedback=null.
+        Không trả đáp án đúng hay dấu đúng/sai từng câu. Chi tiết trong docs/A8b-A9b-backend.md.
       operationId: createSubmission
       x-activity: A9a
+      x-activities: [A9a, A9b]
       x-roles: [STUDENT]
       requestBody:
         required: true
@@ -1195,21 +1231,13 @@ paths:
                   type: string
           application/json:
             schema:
-              type: object
-              required: [answers]
-              properties:
-                answers:
-                  type: array
-                  items:
-                    type: object
-                    required: [questionId, selectedOptionIds]
-                    properties:
-                      questionId:
-                        type: integer
-                      selectedOptionIds:
-                        type: array
-                        items:
-                          type: integer
+              $ref: '#/components/schemas/QuizSubmissionInput'
+            example:
+              answers:
+                - questionId: 101
+                  selectedOptionIds: [202]
+                - questionId: 102
+                  selectedOptionIds: []
       responses:
         '201':
           description: Đã ghi nhận lần nộp bài mới (kèm điểm nếu là bài QUIZ)
@@ -1229,6 +1257,12 @@ paths:
           $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          description: Content-Type không phải application/json hoặc multipart/form-data (UNSUPPORTED_MEDIA_TYPE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /assignments/{assignmentId}/submissions/me:
     parameters:
@@ -1236,8 +1270,13 @@ paths:
     get:
       tags: [Submissions]
       summary: Các lần nộp của tôi cho bài tập này
+      description: |
+        Với QUIZ (A9b), chỉ trả các lần nộp của chính sinh viên thuộc môn, theo attemptNo
+        giảm dần; chưa nộp trả items rỗng. Ngoài môn hoặc bài chưa công bố trả 404.
+        Giữ nguyên điểm và isLate lịch sử; không trả đáp án đúng. Không bổ sung quy tắc cho FILE.
       operationId: listMySubmissions
       x-activity: A9a
+      x-activities: [A9a, A9b]
       x-roles: [STUDENT]
       responses:
         '200':
@@ -1252,12 +1291,16 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Submission'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /submissions/{submissionId}:
     parameters:
@@ -1792,6 +1835,7 @@ components:
 
     QuizOption:
       type: object
+      description: isCorrect chỉ có trong phản hồi cho ADMIN/LECTURER; phải loại bỏ với STUDENT.
       required: [id, content, position]
       properties:
         id:
@@ -1824,24 +1868,70 @@ components:
 
     QuizQuestionInput:
       type: object
+      description: Câu hỏi một đáp án đúng; kiểm tra đúng một isCorrect=true tại service.
       required: [content, points, options]
+      additionalProperties: false
       properties:
         content:
           type: string
+          minLength: 1
+          description: Trim trước khi kiểm tra; không được chỉ có khoảng trắng.
         points:
           type: number
           minimum: 0.1
+          maximum: 999.99
+          multipleOf: 0.01
+          description: Trọng số câu hỏi; tổng points không bắt buộc bằng maxScore của bài.
         options:
           type: array
           minItems: 2
           items:
             type: object
             required: [content, isCorrect]
+            additionalProperties: false
             properties:
               content:
                 type: string
+                minLength: 1
+                description: Trim trước khi kiểm tra; không được chỉ có khoảng trắng.
               isCorrect:
                 type: boolean
+
+    QuizSubmissionInput:
+      type: object
+      required: [answers]
+      additionalProperties: false
+      description: |
+        Chỉ dành cho QUIZ. Mỗi questionId xuất hiện tối đa một lần; câu hỏi phải thuộc đề,
+        lựa chọn phải thuộc câu. Không nhận điểm, người nộp hoặc thời gian từ client.
+        Câu không xuất hiện hoặc có selectedOptionIds rỗng được tính 0 điểm.
+      properties:
+        answers:
+          type: array
+          minItems: 0
+          description: Mảng rỗng hợp lệ; toàn bộ câu được tính là bỏ trống.
+          items:
+            $ref: '#/components/schemas/QuizAnswerInput'
+
+    QuizAnswerInput:
+      type: object
+      required: [questionId, selectedOptionIds]
+      additionalProperties: false
+      properties:
+        questionId:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        selectedOptionIds:
+          type: array
+          minItems: 0
+          maxItems: 1
+          uniqueItems: true
+          description: Một lựa chọn hoặc mảng rỗng để bỏ trống; chưa hỗ trợ nhiều đáp án đúng.
+          items:
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
 
     GradingAssignment:
       type: object

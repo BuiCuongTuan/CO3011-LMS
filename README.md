@@ -68,12 +68,44 @@ trong bảng `users` và có email thuộc `ALLOWED_EMAIL_DOMAINS` mới nhận 
 ```powershell
 cd backend
 npm.cmd test
-npm.cmd run build
 ```
 
-Kiểm thử HTTP của A5 dùng PostgreSQL giả lập trong bộ test để kiểm tra luồng
-và các quy tắc bảo mật. Chưa có kiểm thử tích hợp với PostgreSQL thật trong môi
-trường này; cần chạy lại với database thật trước khi đưa lên production.
+`npm test` tự build và chạy các test/subtest nhanh của A5 và quiz: DTO, chấm điểm,
+transaction và HTTP với CSDL giả lập. Không cần Docker hoặc PostgreSQL đang chạy.
+
+`npm run test:integration` tự build, dựng PostgreSQL 16 trong Docker, chạy 38
+test/subtest CSDL, migration và E2E, rồi dọn container/network kể cả khi test lỗi.
+Các npm scripts dùng Node, không yêu cầu PowerShell; cần Docker Engine/Compose
+đang hoạt động cho integration.
+
+```powershell
+npm.cmd run test:integration
+```
+
+Schema chung hiện có lỗi enum membership ngoài quiz. Mặc định integration giữ
+nguyên schema và báo lỗi; để tạm kiểm tra phần quiz với điều chỉnh chỉ trong
+schema test, dùng tùy chọn rõ ràng:
+
+```powershell
+npm.cmd run test:integration -- --allow-schema-compatibility
+```
+
+Nếu Docker Hub lỗi DNS, có thể chọn image cache đã dùng khi kiểm thử:
+
+```powershell
+npm.cmd run test:integration -- --image mirror.gcr.io/library/postgres:16-alpine --allow-schema-compatibility
+```
+
+Frontend A8b/A9b có menu **Trắc nghiệm** cho sinh viên và giảng viên;
+giảng viên có luồng tạo quiz nháp → soạn/lưu câu hỏi → công bố.
+Module dùng API quiz thật; login chung và trang tổng quan giữ nguyên. Có thể test
+riêng bằng Docker demo + `npm run demo:quiz` trong backend và `npm run dev:quiz`
+trong frontend: giữ giao diện/login mẫu ban đầu, mở menu Trắc nghiệm;
+A5/A7/A8a giả lập, quiz/guard/role/membership/CSDL chạy thật.
+Không cần chờ các module khác. Hướng dẫn và ranh giới fixture nằm ở mục 14.
+
+Chi tiết phạm vi, migration và demo API/frontend: [docs/A8b-A9b-backend.md](docs/A8b-A9b-backend.md).
+A8b/A9b dùng chung API nộp bài với A8a/A9a.
 
 ## A8a/A9a — Quản lý bài tập FILE và nộp bài
 
@@ -190,11 +222,7 @@ A8a/A9a và A8b/A9b cùng sử dụng hai endpoint submissions:
 - `POST /assignments/:assignmentId/submissions`
 - `GET /assignments/:assignmentId/submissions/me`
 
-Khi tích hợp, cần một controller điều phối theo loại bài tập `FILE` hoặc `QUIZ`, tránh đăng ký hai handler trùng route.
-
-Nhánh tích hợp thử nghiệm: `integration/a8a-a9a-quiz`, commit `7be2ac5`.
-
-Trên nhánh tích hợp đã kiểm tra build Backend/Frontend, 23 bài test tự động, lịch sử FILE/QUIZ và phân quyền. Việc nộp QUIZ mới qua controller chung chưa được xác nhận đầy đủ; giao diện Trắc nghiệm còn lỗi cần nhóm A8b/A9b xử lý trước khi merge tích hợp chính thức.
+Controller phân luồng theo định dạng yêu cầu khi nộp bài và loại bài tập khi xem lịch sử.
 
 ## A6 và A10: Quản lý tài khoản, chấm điểm và phản hồi
 
@@ -202,6 +230,6 @@ Trên nhánh tích hợp đã kiểm tra build Backend/Frontend, 23 bài test t�
 đăng nhập OTP thật, cookie HttpOnly và kiểm tra quyền phía backend.
 Xem [hướng dẫn cấu hình, migration và chạy thử A6/A10](docs/A6-A10-huong-dan.md).
 
-Các module A7/A8b/A9b/A11/A12 chưa được triển khai đầy đủ; màn hình tương ứng
+Các module A7/A11/A12 chưa được triển khai đầy đủ; màn hình tương ứng
 vẫn còn dữ liệu minh họa. A8a/A9a đã kết nối API bài tập FILE và nộp bài như mô tả ở trên.
 A10 có fixture bài nộp để thử độc lập với A9.
