@@ -82,3 +82,44 @@ Lưu ý:
 npm test
 npm run build
 ```
+
+## 7. Import môn học, lớp, giảng viên và sinh viên
+
+Admin gọi `POST /api/v1/courses/import` với JSON theo [file mẫu](../docs/examples/course-import.json).
+API cũ `POST /api/v1/courses/:courseId/members` đã được gỡ.
+
+```json
+{
+  "courses": [{
+    "code": "CO3011",
+    "name": "Quản lý dự án phần mềm",
+    "semester": "261",
+    "classes": [{
+      "code": "L01",
+      "lecturers": [{ "email": "gv@hcmut.edu.vn", "fullName": "Nguyễn Văn B" }],
+      "students": [{ "email": "sv@hcmut.edu.vn", "fullName": "Nguyễn Văn A", "studentCode": "2211234" }]
+    }]
+  }]
+}
+```
+
+- Môn được nhận diện bằng `code + semester`, lớp bằng `course + code`. Một môn có nhiều lớp; một lớp có nhiều giảng viên; một giảng viên có thể dạy nhiều môn/lớp. Cần ít nhất một giảng viên cho mỗi lớp; `students: []` cho phép import phân công giảng dạy trước.
+- Tài khoản chưa có sẽ được tạo với trạng thái `INVITED`, kích hoạt qua OTP như luồng hiện tại. Tài khoản có sẵn phải khớp email, họ tên, vai trò và MSSV; tài khoản bị khóa bị từ chối. Email được chuẩn hóa chữ thường và kiểm tra tên miền cho phép. Không tự sửa tên hoặc đổi vai trò tài khoản cũ.
+- Import bổ sung dữ liệu, không xóa sinh viên hoặc giảng viên đã có. Gửi lại dữ liệu sẽ bỏ qua liên kết trùng. Bất kỳ xung đột nào sẽ hoàn tác toàn bộ lần import. Không dùng import để thay thế giảng viên cũ.
+- Tối đa 20 môn/lần, 50 lớp/môn, 20 giảng viên và 500 sinh viên/lớp, tổng tối đa 5000 lượt thành viên. Giới hạn kích thước JSON của máy chủ cũng áp dụng; chia nhỏ request nếu nhận HTTP 413.
+- Kết quả trả số môn/lớp/tài khoản mới, số liên kết được thêm/bỏ qua và `items` chứa `courseId`, `classId`, mã lớp, số giảng viên/sinh viên hiện có trong từng lớp.
+- `GET /api/v1/courses/:courseId/classes` xem lớp và tất cả giảng viên phụ trách. `GET /api/v1/courses/:courseId/members?classId=...` xem thành viên một lớp; bỏ `classId` để xem toàn môn. Phân quyền nội dung, bài tập và bảng điểm vẫn theo môn học như hiện tại, chưa tách quyền giữa các lớp của cùng môn.
+- Admin mở **Import danh sách lớp** trong menu hoặc truy cập `/admin/import` để tải JSON mẫu, chọn tệp, xem trước các môn/lớp/thành viên và thực hiện import. Kết quả hiển thị số bản ghi mới, liên kết đã có và sĩ số hiện có của từng lớp. Import tài khoản riêng vẫn nằm ở trang Quản lý tài khoản.
+
+Database mới đã có bảng lớp trong `schema.sql`. Database đang tồn tại cần chạy migration **một lần** (không cần xóa volume):
+
+```powershell
+Get-Content -Raw -Encoding UTF8 ../database/migrations/004_course_classes.sql | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+```
+
+Kiểm thử HTTP với PostgreSQL sử dụng schema riêng, tự dọn sau khi chạy:
+
+```powershell
+# TEST_DATABASE_URL trỏ tới PostgreSQL dành cho kiểm thử.
+npm run test:integration:courses
+```

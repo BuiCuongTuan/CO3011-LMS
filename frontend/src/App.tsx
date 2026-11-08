@@ -25,6 +25,7 @@ import LecturerCourses from "./pages/lecturer/LecturerCourses";
 import LecturerCourse from "./pages/lecturer/LecturerCourse";
 import Grade from "./pages/lecturer/Grade";
 import Gradebook from "./pages/lecturer/Gradebook";
+import AdminCourseImport from "./pages/admin/AdminCourseImport";
 import AdminHome from "./pages/admin/AdminHome";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminPerms from "./pages/admin/AdminPerms";
@@ -103,6 +104,7 @@ function Main() {
             {/* Admin routes */}
             <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
               <Route path="/admin" element={<AdminHome />} />
+              <Route path="/admin/import" element={<AdminCourseImport />} />
               <Route path="/admin/users" element={<AdminUsers />} />
               <Route path="/admin/permissions" element={<AdminPerms />} />
             </Route>

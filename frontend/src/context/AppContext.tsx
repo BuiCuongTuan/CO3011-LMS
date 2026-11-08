@@ -37,6 +37,7 @@ export const TITLES: Record<View, [string, string]> = {
   "l-course": ["Quản lý môn học", "Giảng viên · Môn học"],
   "l-grade": ["Chấm bài", "Giảng viên · Chấm điểm"],
   "l-book": ["Bảng điểm tổng hợp", "Giảng viên · Thống kê lớp"],
+  "a-import": ["Import danh sách lớp", "Admin · Môn học"],
   "a-home": ["Tổng quan hệ thống", "Admin · Hệ thống"],
   "a-users": ["Quản lý tài khoản", "Admin · Người dùng"],
   "a-perms": ["Phân quyền vai trò", "Admin · Bảo mật"],

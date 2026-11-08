@@ -1,0 +1,32 @@
+{
+  "courses": [
+    {
+      "code": "TEST_IMPORT_01",
+      "name": "Môn học thử nghiệm import",
+      "semester": "261",
+      "classes": [
+        {
+          "code": "L01",
+          "lecturers": [
+            {
+              "email": "gv.import01@hcmut.edu.vn",
+              "fullName": "Nguyễn Văn Minh"
+            }
+          ],
+          "students": [
+            {
+              "email": "sv.import01@hcmut.edu.vn",
+              "fullName": "Trần Văn An",
+              "studentCode": "TEST261001"
+            },
+            {
+              "email": "sv.import02@hcmut.edu.vn",
+              "fullName": "Lê Thị Bình",
+              "studentCode": "TEST261002"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 import { apiClient } from "./apiClient";
 import type {
-  AddCourseMemberPayload,
+  ImportCoursesPayload,
+  ImportCoursesResponse,
+  CourseClassItem,
   CourseItem,
   CourseMemberItem,
   CreateCoursePayload,
@@ -44,16 +46,15 @@ export const courseService = {
    * [A7] Xem danh sách thành viên (giảng viên, sinh viên) của lớp học phần
    * GET /api/v1/courses/:courseId/members
    */
-  getCourseMembers(courseId: string): Promise<CourseMemberItem[]> {
-    return apiClient.get(`/courses/${courseId}/members`);
+  getCourseMembers(courseId: string, classId?: string): Promise<CourseMemberItem[]> {
+    return apiClient.get(`/courses/${courseId}/members`, { params: { classId } });
   },
 
-  /**
-   * [A7] Thêm thành viên vào lớp học phần
-   * POST /api/v1/courses/:courseId/members
-   */
-  addCourseMember(courseId: string, payload: AddCourseMemberPayload): Promise<CourseMemberItem> {
-    return apiClient.post(`/courses/${courseId}/members`, payload);
+  importCourses(payload: ImportCoursesPayload): Promise<ImportCoursesResponse> {
+    return apiClient.post('/courses/import', payload, { timeout: 120000 });
+  },
+
+  getCourseClasses(courseId: string): Promise<CourseClassItem[]> {
+    return apiClient.get(`/courses/${courseId}/classes`);
   },
 };
-

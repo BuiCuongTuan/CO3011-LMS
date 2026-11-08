@@ -1,0 +1,27 @@
+{
+  "courses": [
+    {
+      "code": "CO3011",
+      "name": "Quan ly du an phan mem",
+      "semester": "261",
+      "classes": [
+        {
+          "code": "L01",
+          "lecturers": [
+            {
+              "email": "gv.moi@hcmut.edu.vn",
+              "fullName": "Nguyen Van Tam"
+            }
+          ],
+          "students": [
+            {
+              "email": "sv.moi@hcmut.edu.vn",
+              "fullName": "Nguyen Van A",
+              "studentCode": "2219999"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

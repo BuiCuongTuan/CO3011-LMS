@@ -47,6 +47,7 @@ const NAVS: Record<Role, { label: string; items: { view: View; icon: string; nam
       items: [
         { view: "a-home", icon: "grid", name: "Tổng quan hệ thống" },
         { view: "a-users", icon: "users", name: "Quản lý tài khoản" },
+        { view: "a-import", icon: "book", name: "Import danh sách lớp" },
         { view: "a-perms", icon: "shield", name: "Phân quyền vai trò" },
         { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.notifs.filter((n) => n.unread).length },
       ],

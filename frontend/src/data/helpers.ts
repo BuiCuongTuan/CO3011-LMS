@@ -87,6 +87,7 @@ export function tileTone(a: Assignment, now?: Date): string {
 }
 
 export function subCounts(a: Assignment): SubCounts {
+  if (a.submissionCounts) return a.submissionCounts;
   const total = a.subs.length;
   const done = a.subs.filter((s) => s[3] !== "none").length;
   const late = a.subs.filter((s) => s[3] === "late").length;

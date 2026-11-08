@@ -89,7 +89,13 @@ export function toAssignment(item: AssignmentItem): Assignment {
       state: mineState,
     },
 
-    // Dữ liệu chấm bài sẽ nối với A10 sau
+    submissionCounts: item.submissionCount ? {
+      total: item.submissionCount.total,
+      done: item.submissionCount.submitted,
+      graded: item.submissionCount.graded,
+      waiting: item.submissionCount.submitted - item.submissionCount.graded,
+      late: item.submissionCount.late ?? 0,
+    } : undefined,
     subs: [],
 
     // Câu hỏi QUIZ thuộc module A8b
