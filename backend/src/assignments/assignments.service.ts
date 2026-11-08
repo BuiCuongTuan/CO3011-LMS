@@ -8,6 +8,20 @@ import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto';
 import { unlink } from 'fs/promises';
 
+// Count enrolled students and only their latest attempt for each assignment.
+const submissionCountSql = `CASE WHEN $2::text <> 'STUDENT' THEN (
+  SELECT json_build_object(
+    'total', COUNT(*),
+    'submitted', COUNT(s.id),
+    'graded', COUNT(s.id) FILTER (WHERE s.status = 'GRADED'),
+    'late', COUNT(s.id) FILTER (WHERE s.is_late)
+  )
+  FROM course_members cm
+  LEFT JOIN v_latest_submissions s
+    ON s.assignment_id = a.id AND s.student_id = cm.user_id
+  WHERE cm.course_id = a.course_id AND cm.member_role = 'STUDENT'
+) ELSE NULL END AS "submissionCount"`;
+
 @Injectable()
 export class AssignmentsService {
   constructor(
@@ -58,6 +72,7 @@ async list(user: AuthUser, courseId: string) {
       a.allow_late AS "allowLate",
       a.max_score::float8 AS "maxScore",
       a.published_at AS "publishedAt",
+      ${submissionCountSql},
 
       CASE
         WHEN $2::text = 'STUDENT'
@@ -116,6 +131,7 @@ async getById(user: AuthUser, assignmentId: string) {
       a.max_score::float8 AS "maxScore",
       a.published_at AS "publishedAt",
       a.created_at AS "createdAt",
+      ${submissionCountSql},
 
       CASE
         WHEN $2::text = 'STUDENT' THEN

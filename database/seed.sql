@@ -28,6 +28,7 @@ INSERT INTO course_members (course_id, user_id, member_role) VALUES
 (1, 6, 'STUDENT'),
 (1, 7, 'STUDENT'),
 (1, 8, 'STUDENT'),
+(1, 9, 'STUDENT'), -- sv.test học CO3011 cùng lớp thầy Tâm
 (2, 3, 'LECTURER'), -- Cô Lan Anh dạy CO2003
 (2, 4, 'STUDENT'),
 (2, 9, 'STUDENT');

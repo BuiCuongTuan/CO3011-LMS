@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { userService } from '../../services/user.service';
 import { getApiErrorMessage } from '../../services/apiClient';
 import type { AccountStatus, CreateUserPayload, UserItem, UserRole, UsersListResponse } from '../../services/types';
@@ -73,7 +73,7 @@ export default function AdminUsers() {
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
   return <>
     <div className="page-head"><div><h3>Quản lý tài khoản</h3><p>Mỗi tài khoản có một vai trò. Tài khoản mới ở trạng thái chờ đăng nhập OTP.</p></div>
-      <div style={{ display: 'flex', gap: 8 }}><button className="btn ghost" disabled={busy} onClick={() => fileRef.current?.click()}>Import JSON</button><button className="btn" disabled={busy} onClick={() => open(null)}>Thêm tài khoản</button></div></div>
+      <div style={{ display: 'flex', gap: 8 }}><Link className="btn ghost" to="/admin/import">Import danh sách lớp</Link><button className="btn ghost" disabled={busy} onClick={() => fileRef.current?.click()}>Import tài khoản JSON</button><button className="btn" disabled={busy} onClick={() => open(null)}>Thêm tài khoản</button></div></div>
     <input hidden type="file" accept="application/json,.json" ref={fileRef} onChange={(e) => void importFile(e.target.files?.[0])} />
     {error && <div className="note-box" role="alert">{error} <button className="btn ghost sm" onClick={() => setReload((n) => n + 1)}>Thử lại</button></div>}
     {message && <p role="status">{message}</p>}

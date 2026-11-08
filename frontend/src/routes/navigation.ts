@@ -52,6 +52,7 @@ export function resolveViewPath(v: View, param: GoParams = {}): string {
     }
     case "l-book":
       return "/lecturer/gradebook";
+    case "a-import": return "/admin/import";
     case "a-home":
       return "/admin";
     case "a-users": {
@@ -86,6 +87,7 @@ export function pathnameToView(pathname: string): View {
   if (pathname === "/lecturer/gradebook") return "l-book";
   if (pathname === "/lecturer" || pathname === "/lecturer/") return "l-home";
 
+  if (pathname === "/admin/import") return "a-import";
   if (pathname === "/admin/users") return "a-users";
   if (pathname === "/admin/permissions") return "a-perms";
   if (pathname === "/admin" || pathname === "/admin/") return "a-home";

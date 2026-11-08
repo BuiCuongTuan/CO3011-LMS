@@ -8,9 +8,9 @@ import { CourseBanner, CourseNav } from "../../components/course";
 import { LectAssignRow } from "../../components/cards";
 import { MatList, useMatPreview } from "../../components/materials";
 import { EmptyIllo } from "../../components/art";
-import { Avatar } from "../../components/ui";
+import Roster from "./Roster";
 import { useApp } from "../../context/AppContext";
-import { fmtScore, initials, parseDeadline, scoreClass, subCounts } from "../../data/helpers";
+import { initials, parseDeadline, subCounts } from "../../data/helpers";
 import { useAddMaterial, useCreateAssign, useRenameMaterial } from "./modals";
 import { useManageAttachments } from "./AssignmentAttachmentsModal";
 
@@ -58,60 +58,6 @@ function Overview({ c, assigns, mats, onShowAssigns }: { c: Course; assigns: Ass
           Chưa có bài tập nào — tạo bài đầu tiên ở mục Bài tập.
         </div>
       )}
-    </>
-  );
-}
-
-function Roster({ courseId: _courseId, assigns }: { courseId: string | null; assigns: Assignment[] }) {
-  const names = assigns.length ? assigns[0].subs : [];
-  return (
-    <>
-      <div className="card table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Sinh viên</th>
-              <th>MSSV</th>
-              <th>Đã nộp</th>
-              <th>Chưa nộp</th>
-              <th>Điểm TB</th>
-            </tr>
-          </thead>
-          <tbody>
-            {names.map((s) => {
-              let done = 0;
-              const scores: number[] = [];
-              assigns.forEach((a) => {
-                const r = a.subs.find((x) => x[1] === s[1]);
-                if (r) {
-                  if (r[3] !== "none") done++;
-                  if (r[4] !== null && r[4] !== undefined) scores.push(r[4]);
-                }
-              });
-              const avg = scores.length ? Math.round((scores.reduce((x, y) => x + y, 0) / scores.length) * 10) / 10 : null;
-              return (
-                <tr key={s[1]}>
-                  <td data-l="Sinh viên" className="cell-main">
-                    <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <Avatar name={s[0]} av={"av-" + ((s[1].charCodeAt(6) % 6) + 1)} size="sm" />
-                      <b>{s[0]}</b>
-                    </span>
-                  </td>
-                  <td data-l="MSSV"><span className="mono">{s[1]}</span></td>
-                  <td data-l="Đã nộp">{done}/{assigns.length}</td>
-                  <td data-l="Chưa nộp">{assigns.length - done}</td>
-                  <td data-l="Điểm TB">
-                    <span className={"score " + (avg === null ? "" : scoreClass(avg))}>{fmtScore(avg)}</span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 10 }}>
-        Hiển thị {names.length} sinh viên mẫu của lớp. Điểm TB tính trên các bài đã chấm.
-      </p>
     </>
   );
 }
@@ -199,7 +145,7 @@ export default function LecturerCourse() {
       </>
     );
   } else {
-    body = <Roster courseId={c.id} assigns={assigns} />;
+    body = <Roster key={c.id} courseId={c.id} assignmentIds={assigns.map((a) => a.id)} />;
   }
 
   return (

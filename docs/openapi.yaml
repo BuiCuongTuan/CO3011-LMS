@@ -476,6 +476,64 @@ paths:
   # ===================================================================
   # A7 — COURSES, MEMBERS, MATERIALS, FILES (11)
   # ===================================================================
+  /courses/import:
+    post:
+      tags: [Courses]
+      summary: Import courses, classes, teaching assignments and student rosters (Admin)
+      operationId: importCourses
+      x-roles: [ADMIN]
+      description: >-
+        Atomic additive JSON import. Existing courses match code and semester; classes match course and code.
+        New users are INVITED. Existing identities must match email, name, role and student code.
+        Disabled accounts and identity conflicts roll back the entire request. Repeated memberships are skipped.
+        Existing members and teaching assignments are retained. Access remains scoped to course membership.
+        Maximum 5000 member entries across the request; the server JSON body size limit also applies.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportCourses'
+      responses:
+        '200':
+          description: Counts of created entities, added/skipped memberships and resulting class rosters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportCoursesResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /courses/{courseId}/classes:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+    get:
+      tags: [Courses]
+      summary: List classes and all lecturers assigned to each class
+      operationId: listCourseClasses
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Classes of a course accessible to the current user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseClass'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /courses:
     get:
       tags: [Courses]
@@ -624,6 +682,11 @@ paths:
       tags: [Courses]
       summary: Thành viên môn học
       operationId: listCourseMembers
+      parameters:
+        - in: query
+          name: classId
+          schema: { type: string, pattern: '^[0-9]+$' }
+          description: Filter membership to a class belonging to this course.
       x-activity: A7
       x-roles: [ADMIN, LECTURER, STUDENT]
       responses:
@@ -632,69 +695,11 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: [items]
-                properties:
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/CourseMember'
+                type: array
+                items:
+                  $ref: '#/components/schemas/CourseMember'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    post:
-      tags: [Courses]
-      summary: Thêm thành viên bằng danh sách email (đã có tài khoản)
-      operationId: addCourseMembers
-      x-activity: A7
-      x-roles: [ADMIN, LECTURER]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [emails]
-              properties:
-                emails:
-                  type: array
-                  minItems: 1
-                  items:
-                    type: string
-                    format: email
-                memberRole:
-                  type: string
-                  enum: [LECTURER, STUDENT]
-                  default: STUDENT
-      responses:
-        '200':
-          description: Kết quả thêm thành viên vào môn học
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [addedCount, notFoundEmails, items]
-                properties:
-                  addedCount:
-                    type: integer
-                    example: 30
-                  notFoundEmails:
-                    type: array
-                    items:
-                      type: string
-                      format: email
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/CourseMember'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -1632,6 +1637,275 @@ components:
         type: integer
 
   schemas:
+    ImportLecturer:
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "fullName"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255
+          },
+          "fullName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        }
+      }
+
+    ImportStudent:
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "fullName",
+          "studentCode"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255
+          },
+          "fullName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "studentCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        }
+      }
+
+    ImportClass:
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "lecturers",
+          "students"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "lecturers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ImportLecturer"
+            }
+          },
+          "students": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/components/schemas/ImportStudent"
+            }
+          }
+        }
+      }
+
+    ImportCourse:
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "name",
+          "semester",
+          "classes"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "semester": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "classes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/ImportClass"
+            }
+          }
+        }
+      }
+
+    ImportCourses:
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courses"
+        ],
+        "properties": {
+          "courses": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ImportCourse"
+            }
+          }
+        }
+      }
+
+    ImportCoursesResult:
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "createdCourseCount",
+          "createdClassCount",
+          "createdUserCount",
+          "addedCourseMemberCount",
+          "addedClassMemberCount",
+          "skippedClassMemberCount",
+          "items"
+        ],
+        "properties": {
+          "createdCourseCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdClassCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdUserCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "addedCourseMemberCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "addedClassMemberCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skippedClassMemberCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "courseId",
+                "classId",
+                "code",
+                "lecturerCount",
+                "studentCount"
+              ],
+              "properties": {
+                "courseId": {
+                  "type": "string"
+                },
+                "classId": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "lecturerCount": {
+                  "type": "integer"
+                },
+                "studentCount": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+
+    CourseClass:
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "courseId",
+          "code",
+          "studentCount",
+          "lecturers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "studentCount": {
+            "type": "integer"
+          },
+          "lecturers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "email"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "email": {
+                  "type": "string",
+                  "format": "email"
+                }
+              }
+            }
+          }
+        }
+      }
+
     Role:
       type: string
       enum: [ADMIN, LECTURER, STUDENT]

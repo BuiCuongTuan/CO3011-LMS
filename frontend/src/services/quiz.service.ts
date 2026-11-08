@@ -3,6 +3,8 @@ import type { CreateQuizInput, QuizSummary } from "./types";
 
 export interface QuizCourse { id: string; code: string; name: string; semester: string }
 
+type ApiQuizCourse = Omit<QuizCourse, "id"> & { id: string | number };
+
 // Reuse the existing A7/A8a contracts; this adapter adds no backend routes.
 export const quizService = {
   create(courseId: string, input: CreateQuizInput): Promise<QuizSummary> {
@@ -12,8 +14,15 @@ export const quizService = {
     return apiClient.post(`/assignments/${assignmentId}/publish`);
   },
   async courses(page: number): Promise<{ items: QuizCourse[]; page: number; pageSize: number; total: number }> {
-    const result = await apiClient.get<unknown, { items: (Omit<QuizCourse, "id"> & { id: string | number })[]; page: number; pageSize: number; total: number }>('/courses', { params: { page, pageSize: 20 } });
-    return { ...result, items: result.items.map((course) => ({ ...course, id: String(course.id) })) };
+    const pageSize = 20;
+    const result = await apiClient.get<unknown, ApiQuizCourse[] | { items: ApiQuizCourse[]; page: number; pageSize: number; total: number }>(
+      '/courses', { params: { page, pageSize } },
+    );
+    // A7 returns all courses, while the quiz demo fixture returns a page.
+    const coursePage = Array.isArray(result)
+      ? { items: result.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total: result.length }
+      : result;
+    return { ...coursePage, items: coursePage.items.map((course) => ({ ...course, id: String(course.id) })) };
   },
   async list(courseId: string): Promise<{ items: QuizSummary[] }> {
     const result: { items: QuizSummary[] } = await apiClient.get(`/courses/${courseId}/assignments`);

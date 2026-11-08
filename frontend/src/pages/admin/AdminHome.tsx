@@ -23,6 +23,6 @@ export default function AdminHome() {
       <button className="btn ghost" type="button" onClick={createCourse}>Tạo môn học</button>
     </div>
     {error ? <p role="alert">{error} <button className="btn ghost" onClick={() => setRetry((n) => n + 1)}>Thử lại</button></p> : !counts ? <p role="status">Đang tải…</p> : <div className="grid c2">{['Tổng tài khoản', 'Sinh viên', 'Giảng viên', 'Đã khóa'].map((label, i) => <div key={label} className="card pad"><h4>{label}</h4><strong style={{ fontSize: 32 }}>{counts[i]}</strong></div>)}</div>}
-    <div style={{ display: 'flex', gap: 12, marginTop: 20 }}><Link className="btn" to="/admin/users">Quản lý tài khoản</Link><Link className="btn ghost" to="/admin/permissions">Phân quyền vai trò</Link></div>
+    <div style={{ display: 'flex', gap: 12, marginTop: 20 }}><Link className="btn" to="/admin/users">Quản lý tài khoản</Link><Link className="btn ghost" to="/admin/import">Import danh sách lớp</Link><Link className="btn ghost" to="/admin/permissions">Phân quyền vai trò</Link></div>
   </>;
 }

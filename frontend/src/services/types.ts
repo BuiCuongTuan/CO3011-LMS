@@ -146,9 +146,35 @@ export interface CourseMemberItem {
   };
 }
 
-export interface AddCourseMemberPayload {
-  userEmail: string;
-  role: "LECTURER" | "STUDENT";
+export interface ImportCoursesPayload {
+  courses: {
+    code: string;
+    name: string;
+    semester: string;
+    classes: {
+      code: string;
+      lecturers: { email: string; fullName: string }[];
+      students: { email: string; fullName: string; studentCode: string }[];
+    }[];
+  }[];
+}
+
+export interface CourseClassItem {
+  id: string;
+  courseId: string;
+  code: string;
+  studentCount: number;
+  lecturers: { id: string; name: string; email: string }[];
+}
+
+export interface ImportCoursesResponse {
+  createdCourseCount: number;
+  createdClassCount: number;
+  createdUserCount: number;
+  addedCourseMemberCount: number;
+  addedClassMemberCount: number;
+  skippedClassMemberCount: number;
+  items: { courseId: string; classId: string; code: string; lecturerCount: number; studentCount: number }[];
 }
 
 // -------------------------------------------------------------
@@ -207,6 +233,7 @@ export interface AssignmentItem {
     total: number;
     submitted: number;
     graded: number;
+    late?: number;
   };
 }
 

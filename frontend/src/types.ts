@@ -24,6 +24,7 @@ export type View =
   | "l-book"
   | "l-quizzes"
   | "l-quiz-editor"
+  | "a-import"
   | "a-home"
   | "a-users"
   | "a-perms";
@@ -114,6 +115,7 @@ export interface Assignment {
   questions?: QuizQuestion[];
   mine: MySubmission;
   subs: Submission[];
+  submissionCounts?: SubCounts;
   /** Attached by list pages so rows can show the course without another lookup. */
   courseRef?: Course;
 }

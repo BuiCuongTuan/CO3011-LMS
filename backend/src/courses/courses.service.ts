@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ApiError } from '../common/api-error';
 import { AuthUser } from '../auth/auth.types';
 import { DatabaseService } from '../database/database.service';
-import { AddMemberDto, CreateCourseDto, UpdateCourseDto } from './dto/course.dto';
+import { CreateCourseDto, UpdateCourseDto } from './dto/course.dto';
 
 const COURSE_SELECT = `
   SELECT c.id::text, c.code, c.name, c.semester, c.description,
@@ -59,36 +59,19 @@ export class CoursesService {
     return this.get({ role: 'ADMIN' } as AuthUser, courseId);
   }
 
-  async listMembers(user: AuthUser, courseId: string) {
+  async listMembers(user: AuthUser, courseId: string, classId?: string) {
     await this.assertAccess(user, courseId);
+    if (classId !== undefined) {
+      if (!/^\d+$/.test(classId)) throw new ApiError(400, 'VALIDATION_ERROR', 'classId không hợp lệ.');
+      const found = await this.db.query('SELECT 1 FROM course_classes WHERE id = $1 AND course_id = $2', [classId, courseId]);
+      if (!found.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy lớp thuộc môn học này.');
+      const { rows } = await this.db.query(this.memberSelect(`WHERE m.course_id = $1 AND EXISTS
+        (SELECT 1 FROM class_members cm WHERE cm.class_id = $2 AND cm.course_id = m.course_id AND cm.user_id = m.user_id)
+        ORDER BY m.member_role, u.full_name`), [courseId, classId]);
+      return rows;
+    }
     const { rows } = await this.db.query(this.memberSelect('WHERE m.course_id = $1 ORDER BY m.member_role, u.full_name'), [courseId]);
     return rows;
-  }
-
-  async addMember(courseId: string, dto: AddMemberDto) {
-    const course = await this.db.query('SELECT 1 FROM courses WHERE id = $1', [courseId]);
-    if (!course.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy môn học.');
-
-    const email = dto.userEmail.trim().toLowerCase();
-    const found = await this.db.query('SELECT id, role, status FROM users WHERE email = $1', [email]);
-    if (!found.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy người dùng với email này.');
-    if (found.rows[0].status !== 'ACTIVE') {
-      throw new ApiError(400, 'VALIDATION_ERROR', 'Tài khoản chưa kích hoạt hoặc đã bị khóa, không thể thêm vào môn học.');
-    }
-    if (found.rows[0].role !== dto.role) {
-      throw new ApiError(400, 'VALIDATION_ERROR', 'Vai trò không khớp với vai trò của người dùng.');
-    }
-    try {
-      await this.db.query(
-        'INSERT INTO course_members (course_id, user_id, member_role) VALUES ($1, $2, $3)',
-        [courseId, found.rows[0].id, dto.role],
-      );
-    } catch (e: any) {
-      if (e.code === '23505') throw new ApiError(409, 'CONFLICT', 'Người dùng đã là thành viên của môn học.');
-      throw e;
-    }
-    const { rows } = await this.db.query(this.memberSelect('WHERE m.course_id = $1 AND m.user_id = $2'), [courseId, found.rows[0].id]);
-    return rows[0];
   }
 
   /** Admin xem tất cả; người khác phải là thành viên của môn học. */
