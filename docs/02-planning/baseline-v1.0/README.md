@@ -1,47 +1,55 @@
-# Project Baseline V1.0 — hồ sơ trình phê duyệt
+# Project Baseline V1.0 - Hồ sơ để review
 
-**Phiên bản hồ sơ:** V1.0-draft, lập 08/11/2026. **Trạng thái:** chờ PM/nhóm rà soát và Sponsor/khách hàng thống nhất; chưa có chữ ký hay biên bản phê duyệt. Tên V1.0 là mã phiên bản dự kiến của sản phẩm `P1.3`, **không khẳng định đã được nghiệm thu**.
+**V1.0-draft, cập nhật 09/11/2026; chưa approved.** Hồ sơ bổ sung theo đề gốc, không xác nhận baseline đã được chấp thuận trước đây. Task 2.12 cần agreement thật; kế hoạch hiện hành đã được đẩy lên để demo 07/12 và hoàn tất hồ sơ nộp 09/12.
 
-## 1. Cấu phần baseline
+Cơ sở chính của kế hoạch: [Milestone 1 v5 và các tài liệu thiết kế](../source-alignment.md). Giữ nguyên Incremental Delivery, 15 SCOPE, 3 OBJ, 5 EX và deadline 07/12; code hiện tại chỉ dùng đối chiếu mức hoàn thành.
 
-| Thành phần | Tài liệu kiểm soát | Nội dung đã chốt ở mức đề xuất |
-|---|---|---|
-| Phạm vi/sản phẩm | [PBS, Product Descriptions, PFD](../pbs-pfd.md) | `P1.3` cùng sản phẩm LMS; MVP `P4.1.1` cho 09/11 và full `P4.1.2` cho 07/12; FILE/QUIZ tách riêng |
-| Hoạt động/checkpoint/ước lượng | [Task 2.4–2.6](../activity-network-checkpoints-effort.md) | 30 hoạt động cha, CP-01–CP-12, 214 ĐCN trước ứng phó |
-| Hoạt động tinh chỉnh/rủi ro | [Task 2.7–2.9](../activity-refinement-risk-response.md) | 51 hoạt động gốc + 11 AR; 237 ĐCN công việc, 9 ĐCN dự phòng; RA-01–RA-12 |
-| Nguồn lực | [Task 2.10](../resource-plan.md) | 5 người, một chủ trì/ID; tổng phân bổ 237 ĐCN; bảng availability chờ xác nhận |
-| Lịch, Gantt, mạng, chi phí | [Task 2.11](../activity-network-gantt/schedule-cost.md), [dữ liệu cần điền](../activity-network-gantt/estimate-scenario.md) | Hai mốc cố định; cửa sổ mục tiêu cho Increment 2, UAT, demo; chuỗi găng ứng viên; công sức 246 ĐCN gồm dự phòng |
-| Chất lượng và điều kiện nghiệm thu | [Quality review](quality-review.md), [CP-01–CP-12](../activity-network-checkpoints-effort.md) | Review theo cổng, phương án FAIL → sửa → kiểm lại, điều kiện UAT và sign-off |
+## Bộ hồ sơ kiểm soát
 
-**Quy tắc ưu tiên nguồn:** phạm vi, ngày mốc và vai trò lấy từ `docs/LMS_Milestone1_v5.docx`; mã sản phẩm và phụ thuộc lấy từ `pbs-pfd.md`; mã hoạt động/checkpoint/ĐCN lấy từ tài liệu Task 2.4–2.9. Ngày cửa sổ trong Task 2.11 và việc gán tên người là đề xuất Task 2.10–2.12, không phải dữ liệu gốc.
+| Cấu phần | Tài liệu |
+|---|---|
+| Đề gốc và Task 2.1–2.12 | [Checklist](../task-2-compliance.md); Assignment trang 4–7 trong QLDAPM |
+| PBS, 5 PD, PFD | [2.1–2.3](../pbs-pfd.md) |
+| Mạng, checkpoint, ĐCN | [2.4–2.6](../activity-network-checkpoints-effort.md) |
+| Refinement và risk response | [2.7–2.9](../activity-refinement-risk-response.md), [risk index](../risk-register.md) |
+| Nguồn lực hiện hành | [Resource plan](../resource-plan.md) |
+| Estimate, schedule và cost | [Phương pháp](../activity-network-gantt/estimate-scenario.md), [schedule/cost](../activity-network-gantt/schedule-cost.md) |
+| Dữ liệu tính toán | [Lịch S4](../activity-network-gantt/schedule-S4.csv), [tải tuần](../activity-network-gantt/weekly-load-S4.csv), [CPM](../activity-network-gantt/cpm-remaining-S4.csv), [Gantt](../activity-network-gantt/gantt.html) |
+| Traceability và quality | [Ma trận](../../traceability-matrix.md), [quality review](quality-review.md), [UAT plan](uat-plan.md) |
+| Agreement / change control | [Agreement](agreement.md), [Change Log](../../change-request-log.md) |
 
-## 2. Các trị số kiểm soát
+Ưu tiên nguồn: Assignment xác định yêu cầu bài tập; LMS xác định hạn; M1 v5 xác định SCOPE/OBJ và mốc nhóm đã ghi nhận; xác nhận PM ngày 09/11 thay vai trò dự kiến của Khoa sang FE; PBS/PFD xác định mã sản phẩm; 2.4–2.9 xác định mạng/ĐCN/risk; script và CSV là scenario lập ngày 09/11. Không coi nguồn mới đã tồn tại từ M1.
 
-| Chỉ số | Trị số | Điều kiện sử dụng |
-|---|---:|---|
-| Công sức gốc sau tinh chỉnh | 214 ĐCN | 51 ID, không tính hoạt động cha đã tách |
-| Công sức ứng phó | 23 ĐCN | 11 `ARxx` |
-| **Cơ sở công sức** | **237 ĐCN** | 62 ID có người chủ trì |
-| Dự phòng rủi ro | 9 ĐCN | Cấp dự án, PM kiểm soát giải ngân |
-| **Hạn mức công sức** | **246 ĐCN** | Không quy đổi trực tiếp ra giờ/tiền |
-| Progress Check | 09/11/2026 | CP-06, cần bằng chứng MVP thật |
-| Final Demo | 07/12/2026 | CP-11, cần UAT và release/demo pass |
-| Chi phí tiền/giờ, đường găng định lượng | Chờ xác nhận | Thiếu năng suất, availability và đơn giá |
+## Trị số trình review
 
-## 3. Điều kiện phát hành V1.0 được phê duyệt
+| Chỉ số | Giá trị / giới hạn |
+|---|---|
+| Quy mô | 214 ĐCN gốc + 23 ứng phó = 237; quỹ 9; hạn mức 246 ĐCN |
+| Toàn phạm vi giờ | 281 chủ trì + 62 review + 10 hỗ trợ = 353h trực tiếp, chưa G02; không phải actual |
+| Remaining S4 | 71 chủ trì + 28 review + 10 hỗ trợ = 109h; 34 ID tiền đề chỉ là giả định chấp nhận |
+| G02 còn lại | 5 tuần × 5 người × 1h = 25h; tổng còn lại 134h |
+| Cost còn lại dự thảo | 134h gồm G02; dự phòng 18h; hạn mức công sức 152h. Kế hoạch mua mới 0 VND theo CON-03 và phương án local/open-source/free-tier |
+| Availability | 15h/người/tuần đã xác nhận; trừ G02 còn 14h đồng đều mỗi tuần, không giảm công suất cố định |
+| Progress Check | Nguồn 09/11/2026; chưa tự xác nhận CP-06 PASS |
+| Final Demo | Nguồn 07/12/2026; S4 demo **07/12/2026**, hoàn tất hồ sơ/closure **09/12/2026** |
+| Closure | Kế hoạch hoàn tất toàn bộ hồ sơ/nộp 09/12/2026 theo PM |
 
-1. PM hoàn thành `AR03`: xác nhận giờ rảnh, lịch thi, việc ngoài dự án và G02 của cả 5 người; mỗi owner ghi giờ **còn lại** cho các ID của mình. Lịch được xếp lại theo predecessor và nguồn lực, có ngày từng ID, CPM/float hoặc phân tích mạng tương đương. Nếu mốc không khả thi, lập Change Request và trao đổi Sponsor.
-2. Điền `docs/traceability-matrix.md` theo `SCOPE-01..15 → Pxx → API → test/CP`; kiểm tra lại khác biệt vai trò giữa Milestone 1 v5 và `docs/architecture.md`.
-3. PM và QA rà kết quả CP-02/CP-03, tình trạng CP-06 tại Progress Check, định nghĩa UAT và kế hoạch chất lượng; không đánh dấu cổng PASS nếu chưa có báo cáo/biên bản.
-4. Xác nhận cơ sở chi phí tiền hoặc ghi quyết định chính thức dùng ĐCN làm chỉ tiêu công sức; quy đổi 9 ĐCN thành thời gian đệm chỉ sau khi có dữ liệu năng suất/giờ. Đối chiếu rủi ro `RA-04` và dự phòng.
-5. PM trình Sponsor/khách hàng bản lịch, chi phí, phạm vi và quality review; lưu ý kiến, quyết định, ngày hiệu lực và người chấp thuận bên dưới. Chỉ sau đó đổi `V1.0-draft` thành `V1.0-approved`.
+Chi phí chính là công sức theo M1 mục 3.3; không đặt đơn giá lương hay hạn mức mua dịch vụ. 0 VND là kế hoạch không mua mới theo phương án local/free-tier, không phải kết luận actual bằng 0. Quỹ 9 ĐCN và 18h là hai ước lượng riêng; chưa có actual trước 09/11 nên remaining không thay baseline lịch sử toàn dự án.
 
-## 4. Biên bản thỏa thuận và kiểm soát thay đổi
+## Điều kiện phát hành V1.0-approved
 
-| Vai trò | Người/đại diện | Quyết định | Ngày | Bằng chứng/đường dẫn |
-|---|---|---|---|---|
-| PM — rà soát và trình | Bùi Tuấn Cường | Chờ | Chờ | Chờ |
-| BE-1 / BE-2 / FE / QA — xác nhận phân công và giờ rảnh | Minh Quân / Duy Khoa / Gia Khánh / Văn Sĩ | Chờ | Chờ | Chờ |
-| Sponsor/khách hàng — chấp thuận baseline | Thầy Nguyễn Minh Tâm hoặc đại diện được ủy quyền | Chờ | Chờ | Chờ |
+1. Owners review remaining hours, phân công BE, giờ/ngày và availability; đối chiếu code/test/evidence. Các ID đầu vào S4 có kết quả thật hoặc được lên lịch bổ sung; tài liệu đã soạn không đồng nghĩa A03.3 đã approved.
+2. Team/client thống nhất lịch và cách bảo vệ demo 07/12 và hạn nộp 09/12. Không tự nâng 15h/tuần hoặc dời hạn nguồn. Review các cạnh S4; regression vẫn sau integration, UAT vẫn sau regression/readiness.
+3. QA review ma trận và quality arrangements. Không đánh PASS cho test rỗng/code stub; không bắt buộc hoàn thành toàn bộ UAT tương lai trước khi phê duyệt kế hoạch.
+4. PM/Sponsor thống nhất cơ sở công sức, phương án local/free-tier và quỹ dự phòng; nếu cần mua dịch vụ, phải ghi chi phí và ngày dự kiến bằng Change Request. Nếu cần baseline toàn dự án, bổ sung hồ sơ gốc/actual trước 09/11 có nguồn.
+5. Lưu agreement thật, ý kiến/điều kiện/quyết định, commit/hash và ngày hiệu lực. Chỉ đổi trạng thái khi các điều kiện được đáp ứng.
 
-Sau khi phê duyệt, PM lưu commit/hash tài liệu, ngày hiệu lực và bản PDF/biên bản vào Weekly Log. Mọi đổi phạm vi, ngày mốc, phân công vượt khả năng, quỹ dự phòng hoặc chi phí phải có mã Change Request, lý do, tác động tới sản phẩm/lịch/chi phí/rủi ro, quyết định của người có thẩm quyền và phiên bản baseline mới. Bảng trên cố ý để **Chờ** vì không thể thay lời đồng ý của người thật bằng tài liệu viết sẵn.
+## Lịch sử và change control
+
+`archive/pre-review-2026-11-09.json` giữ nội dung trước sửa kèm SHA-256, gồm draft 08/11 và architecture/traceability cũ. Bản trước lần điều chỉnh nguồn/availability mới nhất được lưu thêm ở `archive/before-source-alignment-2026-11-09.json`. Đây là working documents, không phải chứng nhận approved. Nếu nhóm có V1.0 đã duyệt trước đây, giữ nguyên bản đó và ghi bản này theo quy trình revision phù hợp; không ghi đè lịch sử.
+
+Đổi SCOPE/OBJ, milestone, availability, estimate, phân công, dependency, cost hoặc dự phòng đều có mã thay đổi, lý do, tác động, quyết định và version. Baseline đã duyệt áp dụng thẩm quyền Sponsor theo M1; draft vẫn ghi log để review. Tái tạo: `python scripts/build_task2_plan.py`; kiểm tra: `python scripts/validate_task2_plan.py`.
+
+**Hạn nộp toàn bộ dự án:** 09/12/2026 theo PM. Phương án được chọn S4, demo 07/12, log/closure/hồ sơ nộp hoàn tất 09/12. Lịch M1 trước đó vẫn được lưu để đối chiếu, không dùng ngày planned thay actual.
+
+[Đường Gantt và checklist bộ nộp](../activity-network-gantt/gantt-alignment.md) xác định rõ release/rehearsal 02/12, buffer 03–04/12, demo 07/12 và A29/A30 xong 09/12. Reviewer tham gia trong pha V với đủ giờ riêng, không chờ owner xong mới bắt đầu review; A26 vẫn tách quyết định sau UAT.

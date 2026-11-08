@@ -1,0 +1,17 @@
+# Nhật ký thay đổi hồ sơ Task 2
+
+Cập nhật 09/11/2026 theo yêu cầu PM. Snapshot trước chỉnh sửa được giữ trong `docs/02-planning/baseline-v1.0/archive/`; không có baseline approved hoặc đồng ý của Sponsor được tạo thay.
+
+| Mã | Nguồn / lý do | Thay đổi và tác động | Trạng thái |
+|---|---|---|---|
+| DOC-T2-01 | PM yêu cầu hoàn thiện hồ sơ theo Assignment | Checklist 12 mục; traceability; estimate/lịch/tải/CPM/Gantt/cost/quality/agreement | Đã sửa tài liệu, chưa phải phê duyệt baseline |
+| DOC-T2-02 | Xác nhận hiện hành của PM: Khoa FE, mỗi người 15h/tuần | Bố trí Minh Quân BE1/Gia Khánh BE2 để owners review; giữ chức năng và scope M1 | FE/15h đã được xác nhận; nhánh BE cần owners review |
+| DOC-T2-05 | PM bỏ giảm công suất cố định và yêu cầu ưu tiên M1/kiến trúc/backend/CSDL | Công suất 14h ròng/tuần sau G02 cho mọi tuần; tính lại CSV/lịch/Gantt/cost. Source alignment ghi rõ M1 → kiến trúc → backend/CSDL → hiện trạng | Đã áp dụng vào hồ sơ hiện hành; snapshot cũ giữ riêng |
+| CR-T2-02 | M1 Incremental Delivery và module/API cho phép chuẩn bị song song | S4: A18.3 sau A18.1; A19.1 sau A18.2; A19.2 sau cả hai nhánh. A23.1 sau A17, A23.2 sau A23.1+A22.3; A25.1 sau A24, A25.2 sau A25.1+A23.3+AR09. Không giảm effort/bỏ cổng | Đề xuất dependency để review; S3 cũ demo 09/12 được giữ để đối chiếu; S4 review trong pha V đưa demo về 07/12, closure/hồ sơ 09/12 |
+| ISSUE-T2-03 | Backend report/notification còn stub, AppModule thiếu module tương ứng | A20/A21.1/A21.2 là công việc bắt buộc theo thiết kế M1, vẫn 6h chủ trì/ID; không coi scope mới hoặc bỏ khỏi kế hoạch | Đã phản ánh vào remaining/ma trận; chưa triển khai trong task tài liệu |
+| DOC-T2-06 | CON-03 và M1 mục 3.3: học thuật/open-source/free-tier, effort là chi phí chính | Rút đề xuất tự quy tiền nhân công/mua dịch vụ trước đó. Baseline remaining 134h, quỹ 18h; dự kiến mua mới 0 VND theo phương án local | Đã sửa theo M1; cost/remaining và agreement vẫn cần review, chưa có chi trả |
+| ISSUE-T2-07 | Đối chiếu phiên bản thiết kế/hiện trạng | Word mô tả 13 bảng lõi/41 API; SQL hiện có thêm 2 bảng lớp và OpenAPI có 46 operations; data access có pg/Repository | Ghi rõ ở source alignment/CP-03; không tự thêm hoặc loại SCOPE |
+
+Thay đổi dữ liệu hiện hành theo xác nhận PM không thay cho quyết định đổi deadline/phạm vi. Hạn nộp toàn bộ dự án là 09/12 theo PM; demo vẫn 07/12. Khi có quyết định team/Sponsor, ghi người có thẩm quyền, ngày, evidence, ngày hiệu lực/version. Lưu bản approved cũ nếu nhóm có để đối chiếu thực thi.
+
+| CR-T2-08 | PM yêu cầu toàn bộ dự án/hồ sơ xong để nộp 09/12 | Chọn S4; đủ 71h chủ trì + 28h review + 10h hỗ trợ; review độc lập song song trong pha V, A26 vẫn sau UAT. Release/rehearsal 02/12; buffer 03–04/12; demo 07/12; A29/A30 xong 09/12. G02 còn 25h, baseline remaining 134h, quỹ 18h riêng | Đã cập nhật kế hoạch theo yêu cầu PM; chưa tự ghi team/Sponsor sign-off hoặc actual PASS |

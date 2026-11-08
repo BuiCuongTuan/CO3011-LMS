@@ -9,7 +9,7 @@
 | **Phiên bản & Trạng thái** | v2.0 – Đã chốt kiến trúc nền tảng (**React + NestJS + PostgreSQL 16**)                                         |
 | **Truy vết Milestone 1**   | Mục 1 (`CIL-01..10`), Mục 2.5 (`CON-01..05`), Mục 4 (`OBJ-01..03`, `SCOPE-01..15`), Mục 7 & Mục 8 (`R-01..05`) |
 
-> **Mục đích tài liệu:** Tài liệu này thiết lập chuẩn kiến trúc hệ thống, giải trình phương pháp lựa chọn công nghệ bằng ma trận định lượng và ghi nhận các Quyết định Kiến trúc cốt lõi (_Architecture Decision Records – ADR_). Đây là cơ sở kỹ thuật nền tảng để nhóm phân rã Cấu trúc sản phẩm (PBS), Sơ đồ luồng sản phẩm (PFD) và triển khai song song 41 REST API cùng 13 bảng Cơ sở dữ liệu mà không xảy ra xung đột mã nguồn.
+> **Mục đích tài liệu:** Tài liệu này thiết lập chuẩn kiến trúc hệ thống, giải trình phương pháp lựa chọn công nghệ bằng ma trận định lượng và ghi nhận các Quyết định Kiến trúc cốt lõi (_Architecture Decision Records – ADR_). Đây là cơ sở kỹ thuật nền tảng để nhóm phân rã Cấu trúc sản phẩm (PBS), Sơ đồ luồng sản phẩm (PFD) và triển khai các nhóm chức năng theo thiết kế gốc 41 REST API/13 bảng lõi; phiên bản hiện hành có 46 operations/15 bảng SQL và cần đối chiếu theo source alignment mà không xảy ra xung đột mã nguồn.
 
 ---
 
@@ -17,7 +17,7 @@
 
 - [x] **Tài liệu hóa quyết định kiến trúc (ADR):** Xác lập rõ bối cảnh, các phương án thay thế, lý do lựa chọn **React + NestJS + PostgreSQL + Prisma**, các đánh đổi (_trade-offs_) và biện pháp kiểm soát rủi ro kỹ thuật (`R-01` đến `R-05`).
 - [x] **Khởi tạo cấu trúc kho mã nguồn (Monorepo):** Chuẩn hóa cây thư mục gồm `backend/`, `frontend/`, `database/`, `docs/`, `tests/`, `.github/workflows/` kèm mẫu Issue và Pull Request có trường ghi nhận _Actual Effort_.
-- [x] **Tự động hóa môi trường Cơ sở dữ liệu:** Thiết lập `docker-compose.yml` khởi chạy PostgreSQL 16 cục bộ bằng một lệnh duy nhất; hoàn thiện lược đồ 13 bảng chuẩn 3NF, 2 Views thống kê (`schema.sql` / `schema.prisma`) và kịch bản nạp dữ liệu mẫu (`seed.sql`).
+- [x] **Tự động hóa môi trường Cơ sở dữ liệu:** Thiết lập `docker-compose.yml` khởi chạy PostgreSQL 16 cục bộ bằng một lệnh duy nhất; hoàn thiện lược đồ 13 bảng lõi chuẩn 3NF và 2 bảng lớp bổ sung, 2 Views thống kê (`schema.sql` / `schema.prisma`) và kịch bản nạp dữ liệu mẫu (`seed.sql`).
 - [x] **Khung thực thi Backend (NestJS):** Cấu hình tiền tố `/api/v1`, kiểm tra biến môi trường (`.env`), xác thực JWT (`Guard`), kiểm tra dữ liệu đầu vào (`ValidationPipe`), bắt lỗi tập trung (`Exception Filter`) và endpoint kiểm tra sức khỏe hệ thống (`GET /api/v1/health`).
 - [x] **Khung thực thi Frontend (React + Vite + TypeScript):** Thiết lập cấu hình gọi API tập trung (`apiClient` kèm `withCredentials: true`), bộ định tuyến phân quyền theo 3 vai trò (`ProtectedRoute`) và khung giao diện responsive.
 - [x] **Kiểm soát chất lượng tự động (CI Pipeline):** Cấu hình ESLint, Prettier, bộ kiểm thử tự động (10 kịch bản kiểm thử ràng buộc CSDL & Integration Test) tích hợp trên GitHub Actions cho nhánh `dev` và `main`.
@@ -47,9 +47,9 @@ Mọi quyết định kiến trúc dưới đây được suy dẫn trực tiế
 
 ### 3.1. Xác định các tiêu chí đánh giá và trọng số
 
-- **C1 – Tính đồng nhất ngôn ngữ & Năng lực sẵn có của nhóm (25%):** Mức độ thành thạo của các thành viên Backend (`Gia Khánh`, `Duy Khoa`), Frontend (`Minh Quân`) và khả năng dùng chung hệ sinh thái ngôn ngữ/kiểu dữ liệu.
+- **C1 – Tính đồng nhất ngôn ngữ & Năng lực sẵn có của nhóm (25%):** Mức độ thành thạo của các thành viên Backend (`Minh Quân`, `Gia Khánh`), Frontend (`Duy Khoa`) và khả năng dùng chung hệ sinh thái ngôn ngữ/kiểu dữ liệu.
 - **C2 – Tính kiến trúc, Tổ chức phân hệ (Modularity) & Hỗ trợ phân quyền (20%):** Khả năng phân tách ranh giới 8 module nghiệp vụ rõ ràng, hỗ trợ sẵn cơ chế `Guard`, `Validation Pipe`, `Interceptor` và `Exception Filter` để 2 Backend làm việc song song không đụng code.
-- **C3 – Đảm bảo toàn vẹn dữ liệu quan hệ & Xử lý giao dịch (15%):** Mức độ tương thích với PostgreSQL và Prisma ORM để xử lý 13 bảng dữ liệu có ràng buộc khóa ngoại ghép và chấm điểm tự động.
+- **C3 – Đảm bảo toàn vẹn dữ liệu quan hệ & Xử lý giao dịch (15%):** Mức độ tương thích với PostgreSQL và Prisma ORM để xử lý 13 bảng dữ liệu lõi (SQL hiện hành thêm 2 bảng lớp) có ràng buộc khóa ngoại ghép và chấm điểm tự động.
 - **C4 – Khả năng kiểm thử (Testability) & Chuẩn hóa tài liệu API (15%):** Hỗ trợ viết Unit/Integration Test dễ dàng cho QA (`Văn Sĩ`) và đồng bộ hóa với đặc tả OpenAPI 3.0 (`openapi.yaml`).
 - **C5 – Bảo mật mặc định & Hệ sinh thái thư viện (15%):** Có sẵn các gói thư viện ổn định cho xác thực JWT, Cookie HttpOnly, Rate-limiting chống spam OTP, tải tệp (`Multer`) và gửi email.
 - **C6 – Chi phí triển khai & Khả năng bảo trì khi bảo vệ (Viva) (10%):** Đóng gói nhẹ, chạy tốt trên gói miễn phí và mã nguồn tường minh để cả 5 thành viên đều giải thích được khi vấn đáp.
@@ -67,7 +67,7 @@ Mọi quyết định kiến trúc dưới đây được suy dẫn trực tiế
 **Phân tích kết quả và Quyết định của Nhóm:**
 
 - Phương án **NestJS (TypeScript)** đạt điểm cao nhất (**4,90 / 5,00**), vượt trội so với Express thuần ở tiêu chí **C2 (Kiến trúc phân tầng chuẩn hóa)** và **C5 (Cơ chế bảo mật/phân quyền tích hợp sẵn)**.
-- Trong khi Express thuần không áp đặt cấu trúc thư mục nên rất dễ dẫn đến tình trạng mỗi thành viên viết code và bắt lỗi theo một kiểu khác nhau, **NestJS** cung cấp sẵn vòng đời xử lý request nghiêm ngặt (`Guard -> Validation Pipe -> Controller -> Service -> Repository/ORM -> Interceptor / Exception Filter`), giúp chuẩn hóa hoàn toàn 41 thao tác API và tạo điều kiện cho nhóm chia việc độc lập theo từng module.
+- Trong khi Express thuần không áp đặt cấu trúc thư mục nên rất dễ dẫn đến tình trạng mỗi thành viên viết code và bắt lỗi theo một kiểu khác nhau, **NestJS** cung cấp sẵn vòng đời xử lý request nghiêm ngặt (`Guard -> Validation Pipe -> Controller -> Service -> Repository/ORM -> Interceptor / Exception Filter`), giúp chuẩn hóa hợp đồng API (46 operations trong OpenAPI hiện hành; tài liệu backend gốc mô tả 41) và tạo điều kiện cho nhóm chia việc độc lập theo từng module.
 
 ---
 
@@ -78,7 +78,7 @@ Mọi quyết định kiến trúc dưới đây được suy dẫn trực tiế
 - **Các phương án cân nhắc:** (a) Modular Monolith; (b) Microservices; (c) Serverless / Backend-as-a-Service (BaaS).
 - **Quyết định:** Chọn **(a) Modular Monolith** phát triển trên nền tảng NestJS.
 - **Lý do khoa học:**
-  1. Ở quy mô dự án học thuật một học kỳ với 5 thành viên và 13 bảng dữ liệu có quan hệ khóa ngoại chặt chẽ, _Microservices_ làm phát sinh chi phí truyền thông mạng nội bộ, gây khó khăn khi thực hiện giao dịch nguyên tử (ví dụ: nộp bài trắc nghiệm, tính điểm và tạo thông báo trong cùng một transaction) và phức tạp hóa khâu triển khai (`CON-02`, `CON-03`).
+  1. Ở quy mô dự án học thuật một học kỳ với 5 thành viên và 13 bảng dữ liệu lõi có quan hệ khóa ngoại chặt chẽ, _Microservices_ làm phát sinh chi phí truyền thông mạng nội bộ, gây khó khăn khi thực hiện giao dịch nguyên tử (ví dụ: nộp bài trắc nghiệm, tính điểm và tạo thông báo trong cùng một transaction) và phức tạp hóa khâu triển khai (`CON-02`, `CON-03`).
   2. _Serverless/BaaS_ đẩy nhiều logic kiểm tra quyền lên tầng giao diện hoặc phụ thuộc chặt vào nhà cung cấp đám mây, gây khó khăn khi chứng minh năng lực thiết kế kiến trúc và kiểm thử độc lập của nhóm.
   3. _Modular Monolith_ kết hợp được ưu điểm của cả hai: triển khai gọn nhẹ như một dịch vụ thống nhất nhưng bên trong mã nguồn được phân tách thành các **Business Modules** độc lập (`AuthModule`, `UserModule`, `CourseModule`, `MaterialModule`, `AssignmentModule`, `SubmissionModule`, `GradingModule`, `NotificationModule`, `CommonModule`).
 - **Đánh đổi (Trade-offs):** Toàn bộ các module chia sẻ chung tài nguyên CPU/RAM của một tiến trình Node.js và một CSDL PostgreSQL. Nhóm chấp nhận đánh đổi này vì tải lượng thực tế trong phạm vi trường/đơn vị đào tạo (`ASM-05`) hoàn toàn nằm trong khả năng đáp ứng của một tiến trình.
@@ -87,7 +87,7 @@ Mọi quyết định kiến trúc dưới đây được suy dẫn trực tiế
 
 - **Các phương án cân nhắc:** (a) React Single Page Application (Vite + TypeScript); (b) Next.js (Server-Side Rendering – SSR); (c) Multi-Page Application render từ máy chủ (EJS/Handlebars).
 - **Quyết định:** Chọn **(a) React SPA (Vite + TypeScript)** kết hợp `React Router`, `Axios` và thư viện UI Component chuẩn responsive.
-- **Lý do khoa học:** Toàn bộ các màn hình nghiệp vụ của LMS (`SCOPE-01` đến `SCOPE-15`) đều nằm sau bước xác thực đăng nhập nên không có nhu cầu tối ưu hóa công cụ tìm kiếm công khai (SEO) — do đó SSR không mang lại giá trị gia tăng mà còn làm phức tạp luồng quản lý trạng thái phiên làm việc. Mô hình SPA giao tiếp với Backend thuần túy qua REST API JSON (`/api/v1`) giúp tách bạch hoàn toàn công việc của Frontend (`Minh Quân`) và 2 Backend (`Gia Khánh`, `Duy Khoa`).
+- **Lý do khoa học:** Toàn bộ các màn hình nghiệp vụ của LMS (`SCOPE-01` đến `SCOPE-15`) đều nằm sau bước xác thực đăng nhập nên không có nhu cầu tối ưu hóa công cụ tìm kiếm công khai (SEO) — do đó SSR không mang lại giá trị gia tăng mà còn làm phức tạp luồng quản lý trạng thái phiên làm việc. Mô hình SPA giao tiếp với Backend thuần túy qua REST API JSON (`/api/v1`) giúp tách bạch hoàn toàn công việc của Frontend (`Duy Khoa`) và 2 Backend (`Minh Quân`, `Gia Khánh`).
 
 ### ADR-03: Vòng đời Xử lý Yêu cầu ở Backend — NestJS Pipeline
 
@@ -107,7 +107,7 @@ Mọi quyết định kiến trúc dưới đây được suy dẫn trực tiế
 - **Các phương án cân nhắc:** (a) PostgreSQL 16; (b) MySQL 8; (c) MongoDB (NoSQL); (d) SQLite.
 - **Quyết định:** Chọn **(a) PostgreSQL 16**, quản lý lược đồ qua cả tệp định nghĩa `database/schema.sql` và `schema.prisma`.
 - **Lý do khoa học:**
-  1. Dữ liệu LMS mang bản chất quan hệ chặt chẽ (13 bảng liên kết từ _Người dùng $\rightarrow$ Thành viên lớp học $\rightarrow$ Tài liệu / Bài tập $\rightarrow$ Câu hỏi & Lựa chọn trắc nghiệm $\rightarrow$ Lần nộp bài $\rightarrow$ Điểm số & Thông báo_). MongoDB không phù hợp để ép các ràng buộc toàn vẹn phức tạp này.
+  1. Dữ liệu LMS mang bản chất quan hệ chặt chẽ (13 bảng lõi liên kết từ _Người dùng $\rightarrow$ Thành viên lớp học $\rightarrow$ Tài liệu / Bài tập $\rightarrow$ Câu hỏi & Lựa chọn trắc nghiệm $\rightarrow$ Lần nộp bài $\rightarrow$ Điểm số & Thông báo_). MongoDB không phù hợp để ép các ràng buộc toàn vẹn phức tạp này.
   2. Thiết kế CSDL của nhóm tận dụng sâu các tính năng mạnh của PostgreSQL 16 để bảo vệ tính đúng đắn dữ liệu ngay tại tầng lưu trữ: kiểu dữ liệu `ENUM`, dấu thời gian chuẩn múi giờ `TIMESTAMPTZ`, ràng buộc `CHECK`, **Khóa ngoại ghép (Composite Foreign Key)** trên bảng `course_members(user_id, member_role)` và `quiz_questions(assignment_id, assignment_type)` nhằm ngăn chặn triệt để việc gán sai vai trò hoặc gắn nhầm câu hỏi trắc nghiệm vào bài tập nộp file.
   3. Sử dụng 2 khung nhìn (**Views**: `v_latest_submissions` và `v_assignment_student_status`) để tính toán tức thời danh sách trạng thái nộp bài (`SCOPE-07`) và bảng điểm tổng hợp (`SCOPE-09`) từ dữ liệu gốc mà không gây dư thừa dữ liệu.
 
@@ -209,7 +209,7 @@ CO3011-LMS/
 │       ├── health/                           # HealthModule: GET /api/v1/health
 │       └── common/                           # Exception filter và dạng lỗi API thống nhất
 ├── database/
-│   ├── schema.sql & schema.prisma              # Định nghĩa 13 bảng chuẩn 3NF, ENUM, FK ghép, Indexes, 2 Views
+│   ├── schema.sql & schema.prisma              # Định nghĩa 13 bảng lõi + 2 bảng lớp, chuẩn 3NF, ENUM, FK ghép, Indexes, 2 Views
 │   └── seed.sql                                # Bộ dữ liệu mẫu (1 Admin, 2 Giảng viên, 6 Sinh viên, Môn học, Bài tập)
 ├── docs/
 │   ├── Milestone1_Report.md                    # Báo cáo Milestone 1 (v5.0)
@@ -251,9 +251,19 @@ Nhóm đã thực hiện kiểm chứng thực nghiệm các thành phần nền
 | :---: | :-------------------------------- | :------------------------------------------------------------------------------------ | :-------------------------------------------- |
 | **1** | Công nghệ Frontend                | **React 18+ (Vite, TypeScript)**                                                      | `frontend/package.json`                       |
 | **2** | Công nghệ Backend                 | **NestJS (TypeScript) – Modular Monolith**                                            | `backend/package.json`                        |
-| **3** | Hệ quản trị Cơ sở dữ liệu         | **PostgreSQL 16** (13 bảng chuẩn 3NF + 2 Views)                                       | `database/schema.sql`, `schema.prisma`        |
+| **3** | Hệ quản trị Cơ sở dữ liệu         | **PostgreSQL 16** (13 bảng lõi + 2 bảng lớp, 2 Views)                                       | `database/schema.sql`, `schema.prisma`        |
 | **4** | Tên miền Email trường hợp lệ      | Mặc định `@hcmut.edu.vn` (cấu hình động qua `.env`)                                   | `ALLOWED_EMAIL_DOMAINS`                       |
 | **5** | Thời hạn & Cơ chế phiên đăng nhập | OTP hiệu lực **5 phút**; JWT hiệu lực **8 giờ** trong cookie `lms_token` (`httpOnly`) | `JWT_SECRET`, `JWT_EXPIRES_IN`                |
 | **6** | Cơ chế gửi Email OTP              | Hỗ trợ `console` (Dev/Demo fallback), `smtp` và `http` (Production)                   | `MAIL_DRIVER` (Kiểm soát rủi ro `R-01`)       |
 | **7** | Giới hạn tệp tải lên              | Tối đa **10 MB/tệp**, định dạng `.pdf`, `.docx`, `.pptx`, `.zip`                      | `MAX_FILE_SIZE_MB` (Kiểm soát rủi ro `R-05`)  |
 | **8** | Quy chuẩn thời gian xét hạn nộp   | Đối chiếu theo **giờ máy chủ chuẩn UTC (`TIMESTAMPTZ`)** tại thời điểm nộp            | Cột `submitted_at` & `deadline_at` (`OBJ-03`) |
+
+
+## Cập nhật phân công ngày 09/11/2026
+
+Theo xác nhận của PM trong phiên rà soát Task 2: **Nguyễn Trần Đức Duy Khoa phụ trách FE**; kế hoạch hiện hành bố trí **Đặng Minh Quân làm BE-1**, **Nguyễn Gia Khánh làm BE-2**, Bùi Tuấn Cường làm PM và Lê Nguyễn Văn Sĩ làm QA. Phân công BE-1/BE-2 kế thừa hai nhánh kỹ năng của kế hoạch và cần từng người review; xác nhận trực tiếp của PM chỉ nêu Khoa làm FE. Phân công dự kiến trong Milestone 1 v5 được giữ làm hồ sơ giai đoạn trước. Xem [kế hoạch nguồn lực](02-planning/resource-plan.md) và [nhật ký thay đổi](change-request-log.md).
+
+
+**Cơ sở nguồn ngày 09/11/2026:** [Milestone 1 v5 → định hướng kiến trúc → thiết kế backend/CSDL](02-planning/source-alignment.md). Giữ 15 SCOPE, 3 OBJ, 5 EX và các mốc nguồn; phân biệt thiết kế với evidence thực hiện.
+
+Phiên bản triển khai hiện có DatabaseService dùng `pg` và QuizRepository; định hướng Prisma/Repository trong tài liệu nguồn cần được technical reviewer đối chiếu theo hợp đồng transaction/query và ghi quyết định tại CP-03. Không coi riêng việc có `schema.prisma` là bằng chứng mọi module đang dùng Prisma.

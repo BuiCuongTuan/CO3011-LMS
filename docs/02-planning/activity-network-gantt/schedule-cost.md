@@ -1,76 +1,123 @@
-# Task 2.11 — Lịch nguồn lực và cơ sở chi phí
+# Task 2.11 - Lịch và cơ sở chi phí theo Milestone 1
 
-> Tình trạng: **lịch mục tiêu có điều kiện, chưa là lịch khả thi đã phê duyệt**. Lập ngày 08/11/2026 theo [PBS/PFD](../pbs-pfd.md), [mạng/checkpoint](../activity-network-checkpoints-effort.md), [hoạt động và rủi ro](../activity-refinement-risk-response.md), [kế hoạch nguồn lực](../resource-plan.md). Hai ngày 09/11 và 07/12/2026 là mốc cố định trong nguồn. Các ngày còn lại dưới đây là **đề xuất điều hành**, không phải số liệu lịch sẵn có trên GitHub.
+Cập nhật **09/11/2026**, trạng thái **draft để review**. Căn cứ chính: [Milestone 1 v5 và các tài liệu kiến trúc/backend/CSDL](../source-alignment.md). M1 mục 2.5 CON-01 và 8.3 xác định Incremental Delivery: **MVP/FILE cho 09/11/2026**, full gồm QUIZ/allowLate/in-app/report/gradebook cho **07/12/2026**. Các mốc này giữ nguyên; ngày forecast không thay deadline. Yêu cầu hình thức Task 2.11 lấy từ Assignment trang 4.
 
-## 1. Phụ thuộc và mốc
+## 1. Công suất và cách sử dụng scenario
 
-| Cổng / hoạt động | Điều kiện vào | Đầu ra / cổng tiếp theo |
+Mỗi người **15h/tuần**, trừ **1h G02** cho họp/log/risk theo M1 mục 7.4, còn **14h** hoạt động/peer review/hỗ trợ. Phân đều thứ hai–thứ sáu 2,8h/ngày; không giảm công suất cố định ở bất kỳ tuần nào, không mặc nhiên làm cuối tuần. Vai trò FE là Khoa theo xác nhận hiện hành của PM.
+
+Hạn nộp toàn bộ dự án/hồ sơ là **09/12/2026** theo PM; giữ demo **07/12** của M1. S4 là kế hoạch được chọn để tổ chức công việc.
+
+S0/S1 là đối chứng nếu xây mới, không phải baseline thay cho dự án đã khởi tạo từ M1. S2/S3/S4 ước lượng phần còn lại ngày 09/11 trên phạm vi M1; điều kiện đầu vào là 34 ID lập kế hoạch/MVP đã được chấp nhận. Chưa có evidence cho mọi ID thì không coi điều kiện đó là actual hoàn thành. Danh sách đầy đủ ở `model-summary.json` và các dòng `ASSUMED_ACCEPTED_PRE_START` có ngày actual trống.
+
+| Scenario | Điều kiện | Chủ trì còn lại | Review | Hỗ trợ | Forecast demo | Forecast closure |
+|---|---|---:|---:|---:|---|---|
+| S0 | Đối chứng xây mới toàn bộ 62 ID, không thay kế hoạch M1 | 281h | 62h | 10h | 2027-03-03 | 2027-03-08 |
+| S1 | MVP đạt, giả sử I2 phải xây mới | 117h | 28h | 10h | 2026-12-31 | 2027-01-06 |
+| S2 | MVP đạt; remaining theo code/thiết kế, mạng chuẩn | 71h | 28h | 10h | 2026-12-14 | 2026-12-17 |
+| S3 | Như S2; song song theo hợp đồng API và chuẩn bị test/UAT sớm | 71h | 28h | 10h | 2026-12-09 | 2026-12-14 |
+| S4 | Kế hoạch hiện hành: review độc lập trong pha V, không giảm effort | 71h | 28h | 10h | 2026-12-07 | 2026-12-09 |
+
+S3 giữ nguyên effort và đầy đủ 15 SCOPE. Theo thiết kế backend, UI soạn câu hỏi chỉ cần authoring API: **A18.3 sau A18.1**; API nộp quiz cần engine: **A19.1 sau A18.2**; UI làm bài đợi cả **A19.1 và A18.3**. Chuẩn bị regression A23.1 sau MVP; chạy regression A23.2 vẫn đợi A22.3. Chuẩn bị môi trường A25.1 sau A24; chạy UAT A25.2 vẫn đợi A23.3 và AR09. Đây là đề xuất dependency để review theo ranh giới module/Incremental Delivery, không tự công bố đã approved; xem CR-T2-02 và source alignment.
+
+**Phương án hiện hành S4:** giữ đủ effort và dependency của S3, bố trí 1h peer review **ngay trong giờ kiểm chứng/sửa lỗi V của owner**. Reviewer khác người và phải có nội dung đủ kiểm; successor chỉ bắt đầu sau khi cả owner/reviewer hoàn tất. A26 vẫn là quyết định độc lập sau UAT. Không bỏ kiểm thử, giảm effort hoặc tăng 15h/người/tuần.
+
+**Demo 07/12; log, closure và hồ sơ nộp hoàn tất 09/12/2026**, đáp ứng hạn nộp toàn dự án PM vừa xác nhận. Khoảng 03–04/12 để dự phòng kỹ thuật trước demo; 08–09/12 hoàn thiện bộ nộp. Xem [đối chiếu đường Gantt](gantt-alignment.md). Lịch còn phụ thuộc inputs/estimates và lịch hẹn Sponsor/người UAT được xác nhận; không phải báo cáo actual.
+
+## 2. Ngày từng ID còn lại của S4
+
+[CSV đủ 62 ID và predecessor](schedule-S4.csv), [Gantt S4 và các phương án đối chiếu](gantt.html), [tải nguồn lực](weekly-load-S4.csv). Bảng sau chỉ hiển thị 28 ID còn lại; 34 ID có điều kiện không bị xóa khỏi hồ sơ.
+
+| ID | Owner | Bắt đầu kế hoạch | Kết thúc kế hoạch |
+|---|---|---|---|
+| A24 | QA | 2026-11-10 | 2026-11-11 |
+| AR07 | BE2 | 2026-11-09 | 2026-11-09 |
+| A18.1 | BE2 | 2026-11-09 | 2026-11-10 |
+| A18.2 | BE2 | 2026-11-10 | 2026-11-10 |
+| A18.3 | FE | 2026-11-10 | 2026-11-11 |
+| A19.1 | BE2 | 2026-11-10 | 2026-11-11 |
+| A20 | BE2 | 2026-11-16 | 2026-11-18 |
+| A19.2 | FE | 2026-11-11 | 2026-11-12 |
+| A21.1 | BE1 | 2026-11-12 | 2026-11-16 |
+| AR08 | BE1 | 2026-11-18 | 2026-11-19 |
+| AR09 | QA | 2026-11-12 | 2026-11-12 |
+| AR10 | PM | 2026-11-10 | 2026-11-10 |
+| A21.2 | FE | 2026-11-16 | 2026-11-18 |
+| A22.1 | BE1 | 2026-11-19 | 2026-11-20 |
+| A22.2 | BE1 | 2026-11-20 | 2026-11-20 |
+| A22.3 | QA | 2026-11-23 | 2026-11-23 |
+| A23.1 | QA | 2026-11-09 | 2026-11-09 |
+| A23.2 | QA | 2026-11-23 | 2026-11-25 |
+| A23.3 | QA | 2026-11-25 | 2026-11-25 |
+| A25.1 | QA | 2026-11-11 | 2026-11-12 |
+| A25.2 | QA | 2026-11-25 | 2026-11-26 |
+| A25.3 | QA | 2026-11-26 | 2026-11-27 |
+| A26 | PM | 2026-11-30 | 2026-11-30 |
+| A27 | PM | 2026-11-30 | 2026-12-01 |
+| AR11 | QA | 2026-12-01 | 2026-12-02 |
+| A28 | PM | 2026-12-07 | 2026-12-07 |
+| A29 | PM | 2026-12-07 | 2026-12-08 |
+| A30 | PM | 2026-12-08 | 2026-12-09 |
+
+Ngày là kế hoạch, không phải actual. CSV kiểm predecessor bằng ô 0,2h và `finish_slot_exclusive`, nên các công việc cùng ngày chỉ hợp lệ nếu thứ tự ô đúng. Demo giữ 2h liên tục cùng ngày cho cả nhóm; UAT có phiên chung 1h với developers, các giờ QA khác để chuẩn bị/ghi nhận và retest. Giờ Sponsor/người tham gia ngoài nhóm cần thống nhất trước cổng.
+
+## 3. Milestone và quality gates
+
+| Mốc/cổng | Thời điểm / điều kiện | Evidence cần có |
 |---|---|---|
-| `CP-02` / `A03.1–A03.3` | `G01`, `AR03` trước `A03.2` | Hồ sơ kế hoạch được review; `A03.3` lập chi phí và chất lượng |
-| `CP-03–CP-05` | Thiết kế `A06–A09`, OTP `A10`, FILE `A11–A15` cùng `AR01`, `AR04`, `AR05` | Thiết kế và module đạt tiêu chí để tích hợp MVP |
-| `CP-06` | `A16`, `A17`, `AR02`, `AR06` | MVP `P4.1.1`, báo cáo test cho Progress Check **09/11/2026** |
-| `CP-07` | `A18–A21`, `AR07`; kiểm tra riêng từng module | Increment 2 sẵn để ghép, nhánh này có thể chạy song song Increment 1 nếu predecessor cho phép |
-| `CP-08` | `A22.1–A22.3`, `A23.1–A23.3`, `AR08`, `AR10` | Bản tích hợp đầy đủ và báo cáo hồi quy |
-| `CP-09` | `A23`, `A24`, `AR09` trước `A25.1` | Sponsor và PM thống nhất kế hoạch UAT, dữ liệu và cách đo |
-| `CP-10` | `A25.1–A25.3`, `A26` | Sponsor/đại diện khách hàng chấp thuận kết quả UAT |
-| `CP-11` | `A27`, `AR11`, `A28` | Final Demo **07/12/2026** và bàn giao |
-| `CP-12` | `A29`, `A30`, `G02` | Báo cáo kết thúc và nghiệm thu cuối |
+| CP-06 / Progress Check | Deadline M1 09/11 | MVP OTP/môn/tài liệu/FILE/chấm; A17, AR02/AR06 và quyết định thật |
+| CP-07 | Sau A18–A21 | QUIZ, in-app và report/gradebook đủ scope; reviewer độc lập |
+| CP-08 | Sau A23.3 | Báo cáo hồi quy, lỗi Critical/High được xử lý |
+| CP-09 | Sau A23.3/A24/AR09, trước A25.2 | Bộ UAT/SCOPE/OBJ, dữ liệu, phương pháp đo và người tham gia đã thống nhất |
+| CP-10 | Sau A26 | Sponsor chấp nhận kết quả UAT; không chỉ PM hoàn thành giờ công |
+| CP-11 / Final Demo | Deadline M1 07/12; kế hoạch S4 07/12 | A27/AR11, release chạy máy sạch, nhóm và Sponsor tham gia |
+| CP-12 | Sau A30; hạn hoàn tất/nộp S4 09/12 | Logs, closure/lessons và checklist bộ nộp; hạn 09/12 theo xác nhận PM |
 
-`AR01–AR06` và `A03.1–A17` nằm trên nhánh điều kiện của MVP. Vì 09/11/2026 là ngày kế tiếp thời điểm lập lịch, **không tự ghi các hoạt động này là đã hoàn thành**: PM phải kiểm tra commit, test report, biên bản CP-01–CP-06 và trạng thái `ARxx` trước khi báo Progress Check. Nếu thiếu bằng chứng, đánh dấu cổng FAIL hoặc pending và báo Sponsor tác động; không ghi ngày hoàn tất hồi tố.
+MVP không phụ thuộc quiz/in-app/report. Full phải kế thừa MVP và đủ phạm vi M1 trước nghiệm thu. Chưa có evidence thì CP vẫn Planned/Pending.
 
-## 2. Lịch mục tiêu để nhóm hiệu chỉnh
+## 4. Phân tích mạng
 
-| Giai đoạn | Bắt đầu đề xuất | Kết thúc đề xuất | ID chính / owner đầu mối | Điều kiện để giữ cửa sổ |
-|---|---|---|---|---|
-| Xác minh MVP và Progress Check | 09/11 | 09/11 | `A17`, `CP-06` — QA/PM | Có bằng chứng hoàn thành `A16`, `A17`, `AR02`, `AR06` và MVP chấm FILE |
-| Chốt phản hồi, prototype QUIZ | 10/11 | 11/11 | `AR10` — PM; `AR07` — BE-2; `A24` — QA có thể bắt đầu sớm | `AR10` sau `A17`; `AR07` sau `A07.3` và `A08.3` |
-| Xây QUIZ, lịch sử và thông báo | 12/11 | 19/11 | `A18.1–A18.3`, `A19.1–A19.2`, `A20` — BE-2/FE | Theo thứ tự bên trong nhánh; `A20` có thể làm song song nếu predecessor hợp lệ |
-| Báo cáo/bảng điểm, review module | 18/11 | 20/11 | `A21.1–A21.2`, `CP-07` — BE-1/FE/QA | `A21.1` chỉ sau `A14.2`, `A15`, `A19.2`; đủ review CP-07 |
-| Tích hợp đầy đủ và hồi quy | 20/11 | 25/11 | `AR08`, `A22.1–A22.3`, `A23.1–A23.3`, `CP-08` — BE-1/QA | `A22.1` sau `A17`, `A19.2`, `A20`, `A21.2`, `AR08`, `AR10` |
-| Chuẩn bị và pilot UAT | 23/11 | 26/11 | `A24`, `AR09`, `CP-09` — QA/PM | Pilot sau `A17` và `A24`; CP-09 đợi CP-08 và kế hoạch đã thống nhất |
-| UAT và ghi lỗi/kiểm lại | 26/11 | 01/12 | `A25.1–A25.3` — QA; BE/FE xử lý lỗi | `A25.1` sau `A23.3`, `A24`, `AR09`; người tham gia có lịch thật |
-| Xác nhận UAT | 02/12 | 02/12 | `A26`, `CP-10` — PM điều phối, Sponsor quyết định | Có kết quả PASS/FAIL, Defect Log và đo OBJ; nếu FAIL phải lên lịch lại |
-| Gói release và diễn tập | 03/12 | 04/12 | `A27`, `AR11` — PM/QA và nhóm | `AR11` sau `A27`; kiểm tra Docker/máy sạch và phương án dự phòng |
-| Cửa sổ điều hành đề xuất | 04/12 | 04/12 | PM | Chỉ dùng nếu lịch thực tế cho phép; **không phải phép quy đổi của 9 ĐCN dự phòng** |
-| Final Demo / bàn giao | 07/12 | 07/12 | `A28`, `CP-11` — cả nhóm; PM chủ trì | `AR11` và `A27` đã xong; Sponsor tham gia |
-| Đóng dự án | 08/12 | 10/12 | `A29`, `A30`, `CP-12` — PM/cả nhóm | Cửa sổ đề xuất, không phải hạn nguồn; chờ nghiệm thu cuối |
+CPM mạng chuẩn toàn phạm vi: **229 giờ công suất lịch** đến closure; [bảng ES/EF/LS/LF/float](cpm-logical.csv). CPM remaining S4: **52 giờ công suất lịch**; [bảng còn lại](cpm-remaining-S4.csv). Không dùng tổng giờ-người của nhiều người làm duration.
 
-**Cách đọc ngày:** ngày bắt đầu/kết thúc là cửa sổ mục tiêu của *nhóm việc*, không thay thế ngày của từng ID. Việc 20/11 vừa hoàn thành CP-07 vừa bắt đầu ghép chỉ hợp lệ nếu kiểm tra/approval hoàn tất trước khi ghép. `A24` có thể chạy sớm, nhưng `A25` không thể bắt đầu trước CP-08/CP-09. Ngày 04/12 là cửa sổ quản lý tự đề xuất, chưa được chứng minh đủ để hấp thụ 9 ĐCN. Thứ bảy/chủ nhật 05–06/12 không được mặc nhiên tính là ngày làm việc.
+Chuỗi găng logic remaining S4 (float = 0): `AR07 → A18.1 → A18.2 → A19.1 → A19.2 → A21.1 → A21.2 → A22.1 → A22.2 → A22.3 → A23.2 → A23.3 → A25.2 → A25.3 → A26 → A27 → AR11 → A28 → A29 → A30`.
 
-```mermaid
-gantt
-    title Lịch mục tiêu có điều kiện (ngày đề xuất, không phải baseline đã duyệt)
-    dateFormat YYYY-MM-DD
-    axisFormat %d/%m
-    section Mốc
-    Progress Check CP-06 :milestone, m1, 2026-11-09, 0d
-    Final Demo CP-11 :milestone, m2, 2026-12-07, 0d
-    section Increment 2
-    Phản hồi và prototype :2026-11-10, 2d
-    QUIZ và thông báo :2026-11-12, 8d
-    Báo cáo và CP-07 :2026-11-18, 3d
-    Tích hợp và CP-08 :2026-11-20, 6d
-    section Nghiệm thu
-    Kịch bản và pilot UAT :2026-11-23, 4d
-    UAT :2026-11-26, 6d
-    CP-10 :milestone, m3, 2026-12-02, 0d
-    Release và diễn tập :2026-12-03, 2d
-```
+CPM chưa xét tranh chấp người/chờ Sponsor/mốc release demo. Lịch nguồn lực kiểm riêng từng ô owner/reviewer/support, không trùng công suất; kết quả không được gọi là “CPM đã tính cả mọi ràng buộc”. Dữ liệu [reservations](resource-reservations-S4.csv) cho phép đối chiếu tải, kể cả hỗ trợ UAT/demo.
 
-## 3. Mạng, đường găng và giới hạn tính toán
+## 5. Cost baseline theo CON-03 và M1 mục 3.3
 
-Chuỗi phụ thuộc **ứng viên găng** từ QUIZ đến demo là `AR07 → A18.1 → A18.2 → A18.3 → A19.1 → A19.2 → A21.1 → A21.2 → A22.1 → A22.2 → A22.3 → A23.1 → A23.2 → A23.3 → A25.1 → A25.2 → A25.3 → A26 → A27 → AR11 → A28`. Các nhánh `A20`, `AR08`, `AR10` đi vào `A22.1`; `A24`, `AR09` đi vào UAT; chúng có thể trở thành găng nếu về muộn. Cổng CP và các owner dùng chung (BE-1, BE-2, FE, QA, PM) có thể làm dịch đường găng. Đây là **phân tích logic**, chưa phải kết quả CPM định lượng. Chưa có giờ còn lại/ID và lịch rảnh/tuần nên không thể tính ES/EF/LS/LF, float, độ dài đường găng hoặc khẳng định ngày 07/12 khả thi. Điền dữ liệu ở [phụ lục ước lượng](estimate-scenario.md), lập lịch có xét owner, rồi tính lại mạng trước khi xin phê duyệt baseline.
+Dự án học thuật, không có ngân sách thương mại. Chi phí chính là công sức 5 thành viên; ưu tiên open-source, Docker cục bộ và free-tier. Chi phí được trình bày bằng giờ-người; tài liệu nguồn không quy định đơn giá nhân công hoặc ngân sách mua dịch vụ. Không tính NPV/IRR khi không có dòng tiền thương mại, phù hợp M1 mục 3.3.
 
-## 4. Cơ sở chi phí
+| Khoản | Cơ sở | Công sức kế hoạch | Tiền mặt mua mới |
+|---|---|---:|---:|
+| Chủ trì remaining | 28 ID theo đầu ra thiết kế/hiện trạng | 71h | 0 VND |
+| Peer review | 1h/ID, khác owner | 28h | 0 VND |
+| Hỗ trợ UAT/demo | Developers/QA được giữ giờ trong lịch | 10h | 0 VND |
+| **Công việc trực tiếp** | 71 + 28 + 10 | **109h** | **0 VND** |
+| G02 | 5 tuần có công việc × 5 người × 1h | 25h | 0 VND |
+| **Baseline công sức còn lại trước dự phòng** | Trực tiếp + G02 | **134h** | **0 VND** |
+| Dự phòng rework đề xuất | BE1/BE2/FE/QA mỗi vai trò 4h, PM 2h | 18h | 0 VND |
+| **Hạn mức công sức remaining đề xuất** | Baseline + dự phòng | **152h** | **0 VND** |
 
-| Khoản | Cơ sở hiện có | Giá trị kế hoạch | Ghi chú |
-|---|---|---:|---|
-| Công sức tạo sản phẩm sau tinh chỉnh | Task 2.7 | 214 ĐCN | Đã gồm kiểm tra thông thường trong gói việc nguồn |
-| Ứng phó rủi ro | Task 2.9 | 23 ĐCN | 11 hoạt động riêng, không đếm hai lần |
-| **Cơ sở công sức trực tiếp** | 214 + 23 | **237 ĐCN** | Theo [phân công](../resource-plan.md) |
-| Dự phòng rủi ro còn lại | Task 2.9, RE còn 8,35 làm tròn | 9 ĐCN | PM quản lý, giải ngân theo rủi ro/Change Log |
-| **Hạn mức công sức dự kiến** | 237 + 9 | **246 ĐCN** | Không tự xem là 246 giờ hoặc tiền |
-| Chi phí tiền mặt | Chưa có đơn giá, hóa đơn, giới hạn miễn phí đã xác nhận | Chờ xác nhận | Không ghi 0 VND khi chưa đối chiếu dịch vụ thực dùng |
-| Chi phí lao động quy tiền | Chưa có giờ và đơn giá theo người | Chờ tính | `Σ(giờ ước lượng × đơn giá)` nếu môn học yêu cầu quy tiền |
+0 VND là **kế hoạch không mua mới** theo phương án chạy local/Docker và dùng tài nguyên sẵn có/free-tier, không khẳng định đã kiểm mọi quota hay actual chi tiêu bằng 0. Nếu cần nâng gói dịch vụ, PM phải ghi nhu cầu/báo giá/tác động và xin quyết định trước khi cập nhật cost baseline; không tự phát sinh mua. Chưa có actual trước 09/11 nên bảng remaining không thay chi phí thực tế toàn dự án.
 
-PM ghi riêng **planned ĐCN**, actual giờ/chi phí, committed chi phí, dự báo còn lại và quỹ dự phòng đã dùng mỗi tuần. Không trừ 9 ĐCN để che việc vượt 237 ĐCN. Nếu một rủi ro kích hoạt, ghi mã RA, hoạt động phát sinh, số ĐCN được duyệt, thay đổi lịch và người phê duyệt. Mốc, chi phí tiền và đường găng chỉ được khóa khi [các điều kiện baseline](../baseline-v1.0/README.md) được đáp ứng.
+Theo quy mô: 214 ĐCN gốc + 23 ĐCN AR = 237 ĐCN; quỹ 9; hạn mức 246 ĐCN. Theo ước lượng giờ độc lập toàn phạm vi: 281h chủ trì + 62h review + 10h hỗ trợ = 353h trực tiếp, chưa gồm G02 lịch sử. Không cộng 353h với remaining 109h; không đổi 1 ĐCN thành số giờ cố định. 18h dự phòng là estimate hành động riêng, không phải phép đổi 9 ĐCN. Quỹ chỉ dùng khi trigger có thật và được ghi log; buffer 03–04/12 dành cho rework nhỏ, không bảo đảm hấp thụ toàn bộ mọi rủi ro.
+
+### Phân kỳ công sức remaining
+
+| Tuần bắt đầu | Trực tiếp | G02 | Tổng giờ | Tiền mặt mua mới |
+|---|---:|---:|---:|---:|
+| 2026-11-09 | 37h | 5h | 42h | 0 VND |
+| 2026-11-16 | 25h | 5h | 30h | 0 VND |
+| 2026-11-23 | 22h | 5h | 27h | 0 VND |
+| 2026-11-30 | 8h | 5h | 13h | 0 VND |
+| 2026-12-07 | 17h | 5h | 22h | 0 VND |
+
+[CSV phân kỳ](cost-phasing-S4.csv) là baseline công sức theo thời gian; tiền mặt dự kiến không mua mới. Từng người ghi actual/remaining riêng trong Weekly Log; không dùng 0 cho số giờ chưa ghi.
+
+## 6. Căn cứ kỹ thuật và phần còn mở
+
+- Report/in-app nằm trong thiết kế M1/backend/DB dù một số file hiện còn rỗng. A20/A21.1/A21.2 giữ 6h chủ trì/ID cho triển khai/tích hợp, không loại khỏi scope hoặc giả định chỉ review nhỏ.
+- Các nhóm khác có code/test source nên remaining là estimate rà soát/sửa, chưa phải PASS. `activity-estimates.csv` có `source_refs` và `estimation_basis`; owners cần review giờ theo đầu ra, không viện M1 làm nguồn cho con số giờ do người soạn đề xuất.
+- Khác biệt 13 bảng lõi/15 bảng hiện hành, 41/46 operations và Prisma/pg được ghi ở [source alignment](../source-alignment.md), không tự sửa cam kết M1 theo số file.
+- Sensitivity trong `model-summary.json` so sánh M/P của S2/S3/S4, giữ công suất 14h ròng mỗi tuần; không mô phỏng kỳ giảm công suất cố định. Đây không phải xác suất trễ được đo.
+- Trước khi khóa: review inputs/remaining, giờ hẹn UAT/Sponsor, lịch giữ demo 07/12 và hoàn tất/nộp 09/12, cost theo CON-03 và team/client agreement. Giữ deadline và lịch sử; không lấy ngày forecast làm mốc mới.

@@ -1,49 +1,64 @@
-# Task 2.10 — Kế hoạch nguồn lực
+# Task 2.10 - Kế hoạch nguồn lực và cân bằng tải
 
-> Cơ sở: [PBS/PFD](pbs-pfd.md), [mạng hoạt động, checkpoint và ước lượng](activity-network-checkpoints-effort.md), [tinh chỉnh hoạt động và ứng phó rủi ro](activity-refinement-risk-response.md), `docs/LMS_Milestone1_v5.docx` mục 7.3. Bản phân công này là **đề xuất để nhóm xác nhận**, không phải bảng giờ rảnh đã được 5 thành viên cam kết.
+Cập nhật **09/11/2026** theo xác nhận mới nhất của PM và [cơ sở Milestone 1/thiết kế](source-alignment.md); trạng thái **để nhóm review**. Yêu cầu gốc: Assignment trang 4, Task 2.10. Mã sản phẩm/hoạt động/ĐCN giữ từ Task 2.1–2.9. Không coi bản phân công là nghiệm thu sản phẩm.
 
-## 1. Quy mô và nguyên tắc
+## 1. Nguồn dữ liệu và lịch công suất
 
-- 51 hoạt động triển khai sau tinh chỉnh: **214 ĐCN**; 11 hoạt động ứng phó `AR01–AR11`: **23 ĐCN**. Tổng 62 hoạt động có chủ trì: **237 ĐCN**. Dự phòng rủi ro **9 ĐCN** quản lý ở cấp dự án, không phân trước cho người hoặc hoạt động. Tổng hạn mức **246 ĐCN**.
-- ĐCN là điểm công sức tương đối, **không phải giờ công hoặc ngày lịch**. Chỉ đổi sang thời lượng khi từng người ước lượng số giờ thực tế cho việc mình nhận, hoặc nhóm có dữ liệu năng suất đủ tin cậy.
-- Mỗi hoạt động có một người chủ trì chịu trách nhiệm theo dõi và bàn giao; review chéo, cộng tác FE/BE/QA và quyết định của Sponsor không bị thay thế bởi cột chủ trì.
-- `G02` là chu kỳ họp, Weekly Log, rà rủi ro và checkpoint lặp hằng tuần, không cộng thêm ĐCN trong mạng 62 hoạt động. Khi chốt lịch, phải **trừ số giờ G02 khỏi giờ rảnh thực tế** của từng người liên quan trước khi xếp việc khác.
+- **Đã được người dùng xác nhận 09/11:** Khoa phụ trách FE; **mỗi thành viên khoảng 15 giờ/tuần**.
+- **Bố trí kế hoạch để review:** Minh Quân BE-1 (DB, course, material, tích hợp); Gia Khánh BE-2 (auth, submission, quiz); Tuấn Cường PM; Văn Sĩ QA. Hai nhánh BE kế thừa nhóm kỹ năng của kế hoạch trước, cần owners xác nhận.
+- **Giả định A-RES-01:** 15h là tổng giờ dự án, đã nằm ngoài giờ học, việc môn khác và sinh hoạt; trừ **1h/người/tuần G02** (họp 45 phút + log/risk 15 phút) còn **14h** cho hoạt động, peer review và hỗ trợ. Không trừ việc ngoài dự án hai lần.
+- **Giả định A-RES-02:** phân bổ đều 14h hoạt động vào thứ hai–thứ sáu, tương đương 2,8h/ngày; không áp dụng giảm công suất cố định ở bất kỳ tuần nào. Không mặc nhiên làm cuối tuần.
+- 15h là mức gần đúng, không phải cam kết thời khóa biểu. Lịch dùng ô 0,2h chung cho nhóm; thời gian trong ngày cần chốt trước UAT/demo. Không mặc định một người làm hai việc trùng ô.
 
-## 2. Phân bổ theo người
+| Vai trò | Người | Tổng/tuần | G02 | Ròng/tuần | Ròng/ngày | Trạng thái |
+|---|---|---:|---:|---:|---:|---|
+| PM | Bùi Tuấn Cường | 15h | 1h | 14h | 2,8h | 15h được xác nhận; phân bố giờ trong ngày là giả định |
+| BE1 | Đặng Minh Quân | 15h | 1h | 14h | 2,8h | Như trên; cần xác nhận nhận nhánh BE1 |
+| BE2 | Nguyễn Gia Khánh | 15h | 1h | 14h | 2,8h | Như trên; cần xác nhận nhận nhánh BE2 |
+| FE | Nguyễn Trần Đức Duy Khoa | 15h | 1h | 14h | 2,8h | Vai trò FE đã được PM xác nhận |
+| QA | Lê Nguyễn Văn Sĩ | 15h | 1h | 14h | 2,8h | Phụ trách kiểm thử/UAT theo kế hoạch |
 
-| Người / vai trò theo Milestone 1 v5 | Hoạt động chủ trì | Số hoạt động | ĐCN | Tỷ trọng 237 ĐCN |
-|---|---|---:|---:|---:|
-| Bùi Tuấn Cường — PM | `G01`, `A03.1–A03.3`, `A04–A06`, `A26–A30`, `AR03`, `AR10` | 14 | 66 | 27,8% |
-| Đặng Minh Quân — BE-1, CSDL và luồng FILE | `A07.1–A07.3`, `A08.1–A08.3`, `A12.1–A12.2`, `A13.1`, `A16`, `A21.1`, `A22.1–A22.2`, `AR04`, `AR08` | 15 | 49 | 20,7% |
-| Nguyễn Trần Đức Duy Khoa — BE-2, OTP và quiz | `A10.1–A10.2`, `A11`, `A14.1`, `A15`, `A18.1–A18.2`, `A19.1`, `A20`, `AR01–AR02`, `AR05`, `AR07` | 13 | 48 | 20,3% |
-| Nguyễn Gia Khánh — FE | `A09`, `A10.3`, `A12.3`, `A13.2`, `A14.2`, `A18.3`, `A19.2`, `A21.2` | 8 | 32 | 13,5% |
-| Lê Nguyễn Văn Sĩ — QA | `A17`, `A22.3`, `A23.1–A23.3`, `A24`, `A25.1–A25.3`, `AR06`, `AR09`, `AR11` | 12 | 42 | 17,7% |
-| **Tổng** | **51 hoạt động gốc + 11 AR; mỗi ID xuất hiện một lần** | **62** | **237** | **100%** |
+## 2. Phân bổ từng hoạt động và reviewer
 
-Đây là phân bổ theo **tổng điểm**, chưa chứng minh tính khả thi theo tuần. PM có 66 ĐCN nhưng phần `A26` phụ thuộc quyết định Sponsor và `A28` cần cả nhóm cùng diễn tập/demo. `A10.3` do FE chủ trì nhưng QA phải review bảo mật/kiểm thử tại CP-04; `A22.1` do BE-1 chủ trì nhưng BE-2 và FE hỗ trợ ghép module. `A06` cần BE-1/BE-2 review kỹ thuật. `AR08` thuộc BE-1 để thống nhất tích hợp. Nếu khả năng thực tế khác, thay đổi người chủ trì bằng Change Log, không tự đổi ĐCN nguồn.
+[activity-estimates.csv](activity-network-gantt/activity-estimates.csv) gán đủ **62 ID**, mỗi ID một owner và một reviewer khác người. Không gán lại hoạt động cha đã phân rã. Tổng **237 ĐCN**, quỹ **9 ĐCN** tách riêng. ĐCN đo quy mô; giờ là ước lượng độc lập theo đầu ra, không có hệ số ĐCN → giờ.
 
-## 3. Rủi ro, giới hạn năng lực và chia sẻ nguồn lực
+| Vai trò | Số ID | ĐCN chủ trì | Giờ chủ trì toàn phạm vi | Giờ peer review | Giờ còn lại S4, gồm hỗ trợ |
+|---|---:|---:|---:|---:|---:|
+| PM | 14 | 66 | 53 | 12 | 21 |
+| BE1 | 15 | 49 | 67 | 21 | 23 |
+| BE2 | 13 | 48 | 71 | 15 | 20 |
+| FE | 8 | 32 | 40 | 0 | 13 |
+| QA | 12 | 42 | 50 | 14 | 32 |
+| **Tổng** | **62** | **237** | **281h** | **62h** | **109h** |
 
-| Rủi ro | Người theo dõi | Biện pháp/điểm kiểm soát |
+10h hỗ trợ thêm ngoài owner/reviewer được tính riêng: ba developers cùng tham gia 1h UAT và 2h demo (9h), QA tham dự thêm 1h demo ngoài 1h peer-review (1h). Toàn phạm vi có **353h trực tiếp** = 281 + 62 + 10; S4 có **109h còn lại** = 71 + 28 + 10. Đây là hai phạm vi tính khác nhau, không cộng chúng với nhau. G02 nằm ngoài các tổng này và đã bị trừ khỏi công suất tuần.
+
+## 3. Ràng buộc kỹ năng và nguồn lực chung
+
+- BE1 review API/DB của BE2 và hợp đồng API mà FE tích hợp; BE2 review thay đổi BE1. QA review tài liệu PM; PM review bằng chứng QA. Reviewer kiểm phần đủ chuyên môn; nếu không đủ, dừng cổng và đổi reviewer bằng change log. Một người không tự duyệt việc mình làm.
+- BE1, BE2, FE hỗ trợ UAT trong một phiên chung 1h; toàn nhóm dành 2h demo. Các giờ này được giữ trong lịch nguồn lực, không chỉ ghi chú bằng lời.
+- Một DB/môi trường staging dùng chung: chỉ một lần merge/migration phá vỡ schema tại A22.2; các prototype dùng schema/test fixtures cô lập. QA chỉ nhận release candidate đã được smoke test. Máy demo/SMTP và tài khoản thử phải được kiểm tại AR11.
+- Sponsor và người dùng UAT là nguồn lực ngoài nhóm, chưa có lịch được cam kết. A25.2 dự kiến ít nhất 10 sinh viên và 2 giảng viên, 1h phiên chung; PM thống nhất người tham gia/giờ với Sponsor trước CP-09. Nếu cần nhiều phiên hơn, tăng estimate và tính lại lịch.
+- A26 chứa 1h PM tổng hợp/quyết định và 1h QA review trong scenario S4; không đồng nghĩa Sponsor đã chấp thuận. Mô hình giả định Sponsor trả lời trong cửa sổ A26, chưa tính thời gian chờ ngoài cửa sổ. Chậm xác nhận làm trễ lịch.
+
+## 4. Cân bằng tải và lịch được chọn để review
+
+[Xem lịch S4](activity-network-gantt/schedule-S4.csv), [tải từng tuần](activity-network-gantt/weekly-load-S4.csv), [Gantt](activity-network-gantt/gantt.html). Thuật toán serial schedule generation ưu tiên chuỗi phụ thuộc dài, xếp ô sớm nhất không trùng owner/reviewer/support. Có thể chia một công việc qua nhiều ngày, không kéo theo tăng giờ/ngày. Đây là heuristic, không bảo đảm tối ưu toàn cục.
+
+S4 chuẩn bị bộ hồi quy A23.1 sau MVP và môi trường UAT A25.1 sau A24; **chạy hồi quy A23.2 vẫn đợi A22.3**, **chạy UAT A25.2 vẫn đợi A23.3 và AR09**. Việc chuẩn bị sớm không bỏ kiểm thử hay cổng nghiệm thu. Nhánh UI soạn quiz và API submission được bố trí song song theo hợp đồng API, vẫn giữ điểm hội tụ trước full integration; xem [căn cứ kỹ thuật](source-alignment.md). Các cạnh thay đổi được ghi ở schedule-S4.csv và Change Log; mạng lý tưởng gốc được giữ nguyên.
+
+S4 giữ 14h/người/tuần cho hoạt động và 1h G02, **demo 07/12 và hoàn tất closure/hồ sơ nộp 09/12**. Review độc lập 1h/ID được bố trí đồng thời với phần V (owner kiểm chứng, phản hồi và sửa lỗi), không cộng thêm một lượt chờ sau khi owner hoàn tất. A26 vẫn là quyết định riêng sau UAT; các predecessor đều đợi owner và reviewer hoàn tất. Không cắt effort, bỏ nghiệm thu hoặc tăng availability. Giai đoạn 03–04/12 dành khoảng trống trước demo; nếu phát sinh rework vượt công suất còn lại, PM cập nhật lịch và escalation, không tự báo đã đạt.
+
+Ngày 09/12 là hạn **hoàn tất toàn bộ dự án và bộ hồ sơ để nộp** theo xác nhận mới nhất của PM. A29 tổng hợp log ngày 07–08/12; A30 hoàn thiện báo cáo/lessons/contribution và checklist nộp ngày 08–09/12. PM chủ trì, QA review; các thành viên gửi contribution/actual trước khi PM khóa hồ sơ. Việc nhấn nộp trên LMS phải theo kênh và giờ được giảng viên công bố.
+
+## 5. Chủ sở hữu rủi ro hiện hành
+
+| Rủi ro | Vai trò | Người theo kế hoạch hiện tại |
 |---|---|---|
-| `RA-01`, `RA-02`, `RA-05`, `RA-06`, `RA-07` | Duy Khoa | OTP, upload, quiz; `AR01`, `AR02`, `AR05`, `AR07`; CP-04/05/07 |
-| `RA-03`, `RA-09` | Minh Quân | Contract API, tích hợp; `AR04`, `AR08`; CP-03/08 |
-| `RA-04`, `RA-11` | Tuấn Cường | Giờ rảnh/thi và thay đổi phạm vi; `AR03`, `AR10`; Weekly Log |
-| `RA-08` | Gia Khánh | Đối chiếu số liệu báo cáo/bảng điểm tại CP-07 |
-| `RA-10`, `RA-12` | Văn Sĩ | Tuyển UAT, đo OBJ và demo; `AR09`, `AR11`; CP-09/10/11 |
+| RA-01, RA-02, RA-05, RA-06, RA-07 | BE2 | Gia Khánh |
+| RA-03, RA-09 | BE1 | Minh Quân |
+| RA-04, RA-11 | PM | Tuấn Cường |
+| RA-08 | FE | Duy Khoa, phối hợp BE1 đối chiếu dữ liệu |
+| RA-10, RA-12 | QA | Văn Sĩ |
 
-**Ràng buộc thực tế cần xác nhận:** lịch học và thi, deadline môn khác, việc ngoài dự án, số giờ G02, giờ có thể dành cho dự án, khả năng hỗ trợ chéo, thời gian Sponsor/giảng viên cho Progress Check và UAT. `AR03` được đặt trước `A03.2` trong tài liệu nguồn chính vì các dữ liệu này chưa có. Không được suy từ chênh lệch tỷ trọng ĐCN rằng một người đang dư hoặc thiếu giờ.
-
-| Người | Giờ rảnh/tuần đã xác nhận | Họp/G02/tuần | Việc ngoài dự án/tuần | Giờ khả dụng ròng/tuần | Tuần thi/vắng |
-|---|---:|---:|---:|---:|---|
-| Tuấn Cường | Chờ điền | Chờ điền | Chờ điền | Chờ tính | Chờ điền |
-| Minh Quân | Chờ điền | Chờ điền | Chờ điền | Chờ tính | Chờ điền |
-| Duy Khoa | Chờ điền | Chờ điền | Chờ điền | Chờ tính | Chờ điền |
-| Gia Khánh | Chờ điền | Chờ điền | Chờ điền | Chờ tính | Chờ điền |
-| Văn Sĩ | Chờ điền | Chờ điền | Chờ điền | Chờ tính | Chờ điền |
-
-**Cách chốt lịch khả thi:** (1) từng người xác nhận giờ rảnh theo tuần và nghỉ/thi; (2) trừ G02, việc ngoài dự án và thời gian review chéo; (3) tự ước lượng **giờ còn lại** cho từng hoạt động được giao; (4) xếp hoạt động theo predecessor, không cho một người làm hai việc đồng thời vượt giờ ròng; (5) rà chỗ nghẽn PM/QA/BE tại CP-06–CP-10; (6) nếu không kịp mốc cố định, chuyển việc cho người đủ kỹ năng, giảm phạm vi bằng Change Request hoặc báo Sponsor. [Bảng lịch](activity-network-gantt/schedule-cost.md) chỉ là khung cửa sổ kế hoạch cho đến khi bước này hoàn tất.
-
-## 4. Quy tắc cập nhật
-
-PM cập nhật bảng trên cùng Weekly Log hằng tuần: ngày xác nhận, công sức thực tế theo giờ, ĐCN đã bàn giao, phần việc còn lại, giờ khả dụng mới, sự kiện `RA-04` và tác động tới mốc 09/11, 07/12. Các phê duyệt CP-02/CP-10 và Baseline V1.0 cần bằng chứng riêng; việc viết tài liệu không được coi là đã phê duyệt.
+RA-06 do BE2 chịu trách nhiệm upload/submission; QA chủ trì AR06 đo tải, BE1 phụ trách material storage. Risk owner khác activity owner khi công việc kiểm chứng cần độc lập. Mỗi tuần cập nhật actual giờ, remaining effort, giờ khả dụng và quyết định tại [Weekly Log](../weekly-logs/week-01.md); thiếu actual không được điền 0.

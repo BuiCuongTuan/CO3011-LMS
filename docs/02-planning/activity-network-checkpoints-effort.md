@@ -323,8 +323,8 @@ flowchart TB
 #### CP-03 - Rà soát thiết kế kỹ thuật (sau A06–A09)
 
 - **Kiểm tra `P2.1`:** Có các quyết định ADR-01..06; yêu cầu/rủi ro `CON-01..05`, `R-01..05` có giải pháp hoặc kế hoạch xử lý; ranh giới module và quy trình request rõ ràng (theo PD-01).
-- **Kiểm tra `P2.2`:** Schema PostgreSQL 16 phản ánh **13 bảng và 2 views** theo PD-02; DDL/seed/migration chạy kiểm tra; các FK/CHECK/UNIQUE quan trọng hoạt động; có giải thích/ma trận truy vết thiết kế.
-- **Kiểm tra `P2.3`:** Đặc tả `docs/openapi.yaml` tuân OAS 3.0.3, **45 HTTP operations** tại phiên bản đối chiếu 07/11/2026; `operationId` không trùng; `x-activity`, `x-roles` và schema lỗi đúng; ma trận truy vết `SCOPE-01..15` được hoàn thiện và review trước khi phê duyệt baseline chính thức. Không tự coi `x-scope-id` đã tồn tại vì tài liệu nguồn nói hiện chưa có.
+- **Kiểm tra `P2.2`:** Schema PostgreSQL 16 phản ánh **13 bảng lõi và 2 bảng lớp bổ sung (15 bảng SQL hiện hành), 2 views** theo PD-02; DDL/seed/migration chạy kiểm tra; các FK/CHECK/UNIQUE quan trọng hoạt động; có giải thích/ma trận truy vết thiết kế.
+- **Kiểm tra `P2.3`:** Đặc tả `docs/openapi.yaml` tuân OAS 3.0.3, **46 HTTP operations** tại phiên bản đối chiếu 09/11/2026; `operationId` không trùng; `x-activity`, `x-roles` và schema lỗi đúng; ma trận truy vết `SCOPE-01..15` được hoàn thiện và review trước khi phê duyệt baseline chính thức. Không tự coi `x-scope-id` đã tồn tại vì tài liệu nguồn nói hiện chưa có.
 - **Kiểm tra `P2.4`:** UI/UX thể hiện luồng Admin/Lecturer/Student và khớp API/phạm vi. Tiêu chí kiểm tra này được suy ra từ định nghĩa `P2.4` trong PBS và nhánh `P2.3 → P2.4` của PFD.
 - **Bằng chứng:** `docs/architecture.md`, `database/schema.sql`, `database/seed.sql`, `docs/openapi.yaml`, thiết kế UI/UX, kết quả schema tests/API validation, `docs/traceability-matrix.md` (sản phẩm kiểm chứng truy vết thuộc hoạt động A08/CP-03).
 - **Reviewer / Approver:** Reviewer chuyên môn kiến trúc, DB, API và UI; PM chấp nhận kết quả review.
@@ -601,3 +601,10 @@ Quy trình bottom-up được thực hiện thống nhất theo **ba cấp**: (1
 - **Task 2.12:** kiểm tra nhất quán `PBS/PFD → Axx → CP-xx → effort/schedule/cost/quality`, sau đó lưu Project Baseline V1.0 cùng quy trình thay đổi phiên bản.
 
 **Kết luận Task 2.6:** 30 hoạt động đã được phân rã và ước lượng bằng một thang công sức tương đối thống nhất; tổng **214 ĐCN** là chỉ số **khối lượng kế hoạch**, không phải số giờ lao động. Điều này bảo đảm các phần sau có cơ sở định lượng tương đối để phân rã và phân bổ việc mà không phải sử dụng số giờ tự đặt.
+
+
+## Bổ sung 09/11/2026 - Ước lượng giờ và phân công hiện hành
+
+214 ĐCN trong tài liệu là quy mô tương đối. Để đáp ứng Task 2.6/2.10/2.11 của Assignment, [phụ lục ước lượng](activity-network-gantt/estimate-scenario.md) bổ sung giờ O/M/P theo từng ID lá sau tinh chỉnh, giờ peer review/hỗ trợ riêng và phương pháp phân biệt effort/duration. Tổng scope sau AR là 237 ĐCN; mô hình giờ toàn phạm vi 353h trực tiếp là estimate độc lập, không phải phép đổi ĐCN và không phải actual. [Resource plan](resource-plan.md) cập nhật Khoa làm FE, mỗi người 15h/tuần theo xác nhận hiện hành của PM, không giảm công suất cố định. Mạng lý tưởng gốc không bị đổi; các cạnh song song theo hợp đồng API và chuẩn bị sớm của S4 được ghi riêng trong Change Log và CSV.
+
+Nguồn kỹ thuật trực tiếp: [định hướng kiến trúc, backend và CSDL kế thừa M1](source-alignment.md). Cột `source_refs`/`estimation_basis` trong CSV ghi căn cứ đầu ra của từng ID; các số giờ là ước lượng sau PBS/PFD, không trích ngược thành số liệu M1.

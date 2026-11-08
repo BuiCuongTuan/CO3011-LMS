@@ -72,7 +72,7 @@ Kỹ năng: `PM` quản lý dự án, `BE` backend, `FE` frontend, `QA` kiểm t
 | A03.2 | **Allocate resources and schedule** - Phân bổ nguồn lực, lập lịch | Resource plan, Gantt, đường găng (Task 2.10–2.11) | P1.3.1 | A03.1 | PM | 3 |
 | A03.3 | **Establish cost and quality baseline** - Lập baseline chi phí, chất lượng | Cost baseline, quality plan, hồ sơ Baseline V1.0 (Task 2.11–2.12) | P1.3.3 | A03.2 | PM | 3 |
 | **A07** | *Design database schema* (cha) | | P2.2 | | | **9** |
-| A07.1 | **Design relational schema** - Thiết kế lược đồ quan hệ | `schema.sql` 13 bảng, 2 view, ràng buộc FK/CHECK/UNIQUE | P2.2.1 | A06 | BE | 3 |
+| A07.1 | **Design relational schema** - Thiết kế lược đồ quan hệ | `schema.sql` 13 bảng lõi + 2 bảng lớp, 2 view, ràng buộc FK/CHECK/UNIQUE | P2.2.1 | A06 | BE | 3 |
 | A07.2 | **Prepare seed data** - Chuẩn bị dữ liệu mẫu | `seed.sql`, fixtures nạp được trên DB sạch | P2.2.2 | A07.1 | BE | 3 |
 | A07.3 | **Document schema traceability** - Tài liệu hóa và truy vết CSDL | Tài liệu giải thích thiết kế, kết quả schema test | P2.2.3 | A07.1, A07.2 | BE | 3 |
 | **A08** | *Specify REST API* (cha) | | P2.3 | | | **9** |
@@ -338,7 +338,7 @@ Chủ sở hữu rủi ro chịu trách nhiệm theo dõi dấu hiệu kích ho�
 | **RA-01** | R-01 | A10.1; dùng lại ở A25.2, A28 | Phụ thuộc SMTP gói miễn phí → email OTP bị rate-limit, trễ hoặc vào thư rác → người dùng không đăng nhập được, toàn bộ luồng dừng, kể cả khi UAT/demo | Trong test, > 10% email OTP lỗi hoặc đến sau 60 giây; nhà cung cấp cảnh báo quota |
 | **RA-02** | Mới | A10.2, A10.3 | Logic OTP và phiên có nhiều điều kiện bảo mật (TTL, giới hạn lần sai, hủy mã cũ, cookie) → lỗi bảo mật phát hiện muộn → CP-04 FAIL, sửa auth và kiểm lại mọi module dùng guard | Auth test FAIL; review phát hiện lỗi phân quyền |
 | **RA-03** | R-04 | A08.3 → A12.3, A13.2, A14.2, A16 | BE và FE làm song song trên OpenAPI → code lệch hợp đồng (field, status code, schema lỗi) → sửa lại khi tích hợp A16, trễ MVP | > 3 lỗi tích hợp FE/BE trong một tuần; PR đổi API mà không sửa `openapi.yaml` |
-| **RA-04** | R-03 | Chuỗi A12–A17 (trước 09/11); A22–A25 (trước 07/12) | Năm thành viên học song song, thi giữa kỳ/cuối kỳ → giờ công thực tế giảm ở tuần cao điểm → hoạt động trên chuỗi chính trễ, nguy cơ lỡ mốc | Weekly Log: hoạt động trễ ≥ 1 tuần; thành viên báo bận > 50% thời gian trong tuần tới |
+| **RA-04** | R-03 | Chuỗi A12–A17 (trước 09/11); A22–A25 (trước 07/12) | Năm thành viên học song song, deadline môn khác → giờ công thực tế giảm ở tuần cao điểm → hoạt động trên chuỗi chính trễ, nguy cơ lỡ mốc | Weekly Log: hoạt động trễ ≥ 1 tuần; thành viên báo bận > 50% thời gian trong tuần tới |
 | **RA-05** | R-05 | A13.1, A14.1, A19.1 | Deadline/`allowLate` có nhiều ca biên, lệch múi giờ client–server → gán sai nhãn đúng hạn/trễ hoặc chặn nhầm → sai lịch sử nộp bài, vi phạm OBJ-03, phải sửa dữ liệu | Unit test ca biên (đúng giây deadline, đổi múi giờ) FAIL |
 | **RA-06** | R-05 | A12.2, A14.1 | File lớn, nhiều sinh viên nộp cùng lúc sát hạn, dung lượng lưu trữ hạn chế → upload lỗi, timeout, đầy đĩa → mất bài nộp, không đạt OBJ-03 | Dung lượng lưu trữ > 70%; tỷ lệ upload lỗi > 2% trong test |
 | **RA-07** | R-02 | A18.1–A18.3, A19.1 | Chấm tự động kết hợp quy tắc nộp trễ có nhiều ca biên → effort vượt 20–29% như M1 dự báo → trễ Increment 2 | Hoạt động A18.x vượt ĐCN kế hoạch > 25% hoặc trễ > 1 tuần |
@@ -439,7 +439,7 @@ Hai rủi ro **Rất cao** (RA-01, RA-04) trùng với hai rủi ro ưu tiên s�
 |:--:|---|---|:--:|---|:--:|:--:|:--:|--:|
 | **AR01** | **Prototype OTP email delivery** - Thử nghiệm gửi email OTP | Prototype | RA-01 | Báo cáo tỷ lệ gửi thành công và độ trễ tới hộp thư trường; chọn nhà cung cấp chính | A06 | A10.1 | BE | 2 |
 | **AR02** | **Prepare OTP fallback mode** - Chuẩn bị chế độ OTP dự phòng | Chuẩn bị dự phòng | RA-01 | Nhà cung cấp thứ hai và mock OTP bật/tắt bằng biến môi trường, đã thử chuyển đổi | A10.1 | A17 | BE | 2 |
-| **AR03** | **Collect team availability** - Thu thập lịch rảnh của nhóm | Thu thập thông tin | RA-04 | Bảng lịch rảnh, lịch thi, deadline môn khác của 5 thành viên | G01 | A03.2 | PM | 2 |
+| **AR03** | **Collect team availability** - Thu thập lịch rảnh của nhóm | Thu thập thông tin | RA-04 | Bảng lịch rảnh, deadline môn khác của 5 thành viên | G01 | A03.2 | PM | 2 |
 | **AR04** | **Set up API contract checks** - Thiết lập kiểm tra hợp đồng API | Kiểm thử bổ sung | RA-03 | Test so khớp response với `openapi.yaml` chạy được; checklist PR | A08.3 | A16 | BE | 2 |
 | **AR05** | **Prototype late-submission rules** - Thử nghiệm quy tắc nộp trễ | Prototype | RA-05 | Bộ unit test ca biên deadline/`allowLate`/múi giờ PASS; quy tắc được chốt | A07.3 | A13.1 | BE | 2 |
 | **AR06** | **Test upload limits near deadline** - Kiểm thử giới hạn upload sát hạn | Kiểm thử bổ sung | RA-06 | Kết quả nộp đồng thời, file quá dung lượng, rớt mạng giữa chừng | A14.1 | A17 | QA | 2 |
@@ -577,7 +577,7 @@ Số hoạt động trong mạng: 51 (sau 2.7) + 11 `ARxx` = **62**.
 | RA-12 | 20% / 4 / 0.8 | AR11 | 5% / 4 / 0.2 | 1×4 = 4, Trung bình | 0.6 |
 | **Tổng** | **RE 19.2** | **23 ĐCN** | **RE 8.35** | Không còn rủi ro Rất cao | **10.85** |
 
-RA-04 vẫn ở mức Cao vì lịch thi là yếu tố bên ngoài: AR03 chỉ giúp xếp lịch tránh tuần cao điểm, không làm giảm xác suất. Rủi ro này tiếp tục được xử lý ở Task 2.10 (cân bằng tải) và Task 2.11 (thời gian đệm trước mốc).
+RA-04 vẫn ở mức Cao trong đánh giá ban đầu vì lịch học và deadline môn khác là yếu tố bên ngoài: AR03 chỉ giúp xếp lịch tránh tuần cao điểm, không làm giảm xác suất. Rủi ro này tiếp tục được xử lý ở Task 2.10 (cân bằng tải) và Task 2.11 (thời gian đệm trước mốc).
 
 #### 5.3. Quy tắc dùng quỹ dự phòng
 
@@ -611,8 +611,16 @@ Không thêm checkpoint mới. Các CP hiện có bổ sung tiêu chí kiểm tr
 
 ### 8. Liên kết Task 2.10–2.12
 
-- **Task 2.10:** gán người vào 62 hoạt động (51 + 11 `ARxx`) và vai trò chủ sở hữu `RA-xx`; trừ trước công suất cho `G02`; dùng bảng AR03 để tránh tuần thi.
+- **Task 2.10:** gán người vào 62 hoạt động (51 + 11 `ARxx`) và vai trò chủ sở hữu `RA-xx`; trừ trước công suất cho `G02`; dùng bảng AR03 để cân bằng tải theo giờ rảnh.
 - **Task 2.11:** lập lịch có xét nguồn lực trên 237 ĐCN; đặt thời gian đệm từ quỹ 9 ĐCN trước hai mốc; kiểm tra lại đường găng khi các `ARxx` dùng chung người với chuỗi chính.
 - **Task 2.12:** kiểm tra nhất quán `PBS/PFD → Axx/Axx.n/ARxx → CP-xx → RA-xx → effort/schedule/cost`; đưa sổ rủi ro và quỹ dự phòng vào Project Baseline V1.0.
 
 **Kết luận Task 2.7–2.9:** Mạng hoạt động được tinh chỉnh từ 30 thành 51 hoạt động kiểm soát được (3–8 ĐCN, tổng vẫn 214 ĐCN). Có 12 rủi ro cấp hoạt động được định lượng với tổng RE 19.2 ĐCN. Kế hoạch bổ sung 11 hoạt động ứng phó (23 ĐCN), đưa baseline lên **237 ĐCN**, cộng **9 ĐCN dự phòng** cho rủi ro còn lại (RE 8.35). Sau ứng phó không còn rủi ro Rất cao; RA-04 (thiếu giờ công) vẫn ở mức Cao và được chuyển tiếp sang Task 2.10–2.11.
+
+
+## Cập nhật liên kết ngày 09/11/2026
+
+Vai trò PM/BE-1/BE-2/FE/QA ở trên là trách nhiệm chức năng. Tên hiện hành theo [resource plan](resource-plan.md): PM Tuấn Cường, BE1 Minh Quân, BE2 Gia Khánh, FE Duy Khoa, QA Văn Sĩ; thay phân công dự kiến trong M1 khi có khác biệt. Giữ nguyên scores/RE ước lượng ở bước 2.8–2.9, chưa coi là dữ liệu rủi ro đã đo. Availability mới nhất giữ 15h/người/tuần, không giảm công suất cố định; rủi ro mất giờ ngoài dự kiến vẫn được theo dõi theo R-03 của M1. [Mô hình 2.11](activity-network-gantt/schedule-cost.md) đã đưa AR vào predecessor, ghi riêng lịch S4 chuẩn bị hồi quy/UAT sớm và giữ cổng thực thi. Quỹ 9 ĐCN chưa thể tự đổi thành buffer ngày; dự phòng giờ được ước lượng riêng theo hành động, không có hệ số đổi cố định.
+
+
+**Cơ sở nguồn ngày 09/11/2026:** [Milestone 1 v5 → định hướng kiến trúc → thiết kế backend/CSDL](source-alignment.md). Giữ 15 SCOPE, 3 OBJ, 5 EX và các mốc nguồn; phân biệt thiết kế với evidence thực hiện.
