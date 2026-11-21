@@ -1,6 +1,6 @@
 
 import { Inject, Injectable } from '@nestjs/common';
-import { unlink } from 'fs/promises';
+import { removeStoredFile } from '../storage/file-storage';
 
 import { AuthUser } from '../auth/auth.types';
 import { ApiError } from '../common/api-error';
@@ -201,7 +201,7 @@ export class SubmissionsService {
     } catch (error) {
       // Không giữ file tải lên nếu nghiệp vụ thất bại
       if (file?.path) {
-        await unlink(file.path).catch(() => undefined);
+        await removeStoredFile(file.path).catch(() => undefined);
       }
 
       throw error;

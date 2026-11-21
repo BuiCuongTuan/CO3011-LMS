@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: co3011-lms
+    runtime: node
+    plan: free
+    buildCommand: npm run build:deploy
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_FRONTEND
+        value: 'true'
+      - key: VITE_API_BASE_URL
+        value: /api/v1
+      - key: MAIL_DRIVER
+        value: brevo
+      - key: STORAGE_DRIVER
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: lms-files
+      - key: DATABASE_SSL
+        value: 'true'
+      - key: ALLOWED_EMAIL_DOMAINS
+        value: hcmut.edu.vn
+      - key: OTP_SECRET
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: HCMUT LMS

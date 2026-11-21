@@ -28,6 +28,7 @@ export const materialService = {
 
       return apiClient.post(`/courses/${courseId}/materials`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
+      timeout: 120000,
       });
     }
 

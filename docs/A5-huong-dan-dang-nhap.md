@@ -12,6 +12,49 @@ Trong lúc phát triển, đặt `MAIL_DRIVER=console`: mã OTP sẽ hiện ở 
 
 ## 2. Luồng đăng nhập
 
+### Cấu hình Gmail SMTP
+
+Backend hỗ trợ Gmail gửi OTP tới email trường hoặc Gmail cá nhân đã được tạo/import
+trong bảng `users`. Email gửi SMTP và email đăng nhập là hai cấu hình độc lập;
+không tự tạo tài khoản hoặc nâng quyền từ địa chỉ gửi email.
+
+Trong `backend/.env` (hoặc Environment Variables của backend trên hosting):
+
+```dotenv
+MAIL_DRIVER=smtp
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=your-project@gmail.com
+SMTP_PASSWORD=your-google-app-password
+MAIL_FROM="HCMUT LMS <your-project@gmail.com>"
+ALLOWED_EMAIL_DOMAINS=hcmut.edu.vn,gmail.com
+```
+
+Bật xác minh 2 bước và tạo App Password của Google, không dùng mật khẩu đăng nhập
+Gmail. Backend tự loại khoảng trắng phân nhóm trong App Password của Gmail.
+Cổng 465 dùng TLS trực tiếp; cổng 587 bắt buộc STARTTLS khi dùng Gmail.
+Giữ `.env` ngoài Git. Sau khi đổi cấu hình, restart backend/redeploy.
+
+Từ thư mục `backend`, kiểm tra kết nối/xác thực **không gửi email**:
+
+```powershell
+npm.cmd run mail:check
+```
+
+Kết quả `SMTP OK` chỉ xác nhận kết nối và thông tin đăng nhập SMTP, không chứng minh
+email đến hộp thư. Để kiểm tra đầy đủ, đăng nhập trên UI bằng email có thật đã có
+tài khoản, kiểm tra Inbox/Spam, nhập OTP trong 5 phút, tải lại trang để kiểm tra phiên.
+Email ngoài miền cho phép, chưa có tài khoản, bị khóa hoặc vượt giới hạn giờ đều
+không được gửi OTP dù API trả 202. Không dùng địa chỉ seed giả để kiểm tra gửi thật.
+Không cần bật đăng nhập Gmail cá nhân nếu phạm vi triển khai chỉ cho email trường.
+
+Nếu kiểm tra thất bại: `EAUTH`/535 thường liên quan App Password; `ETIMEDOUT` hoặc
+`ECONNECTION` cần kiểm tra kết nối SMTP từ hosting. Xem log `OTP delivery failed`
+khi gửi thất bại. OTP gửi lỗi bị vô hiệu hóa và không thể dùng đăng nhập.
+
+Tham khảo: [Google App Passwords](https://support.google.com/mail/answer/185833?hl=en),
+[Nodemailer SMTP](https://nodemailer.com/smtp).
+
 ### Bước 1 — Yêu cầu OTP
 
 `POST /api/v1/auth/request-otp`

@@ -16,18 +16,19 @@ test('OTP generation and HMAC binding', () => {
   assert.equal(matchesOtp('sv@hcmut.edu.vn', '000124', hash, secret), false);
 });
 
-test('Nest A5 HTTP login flow, lockout, replay, and disabled account', async () => {
+for (const domain of ['hcmut.edu.vn', 'gmail.com']) {
+test(`Nest A5 ${domain} HTTP login flow, lockout, replay, and disabled account`, async () => {
   process.env.OTP_SECRET = 'o'.repeat(32);
   process.env.JWT_SECRET = 'j'.repeat(32);
   process.env.MAIL_DRIVER = 'console';
-  process.env.ALLOWED_EMAIL_DOMAINS = 'hcmut.edu.vn';
+  process.env.ALLOWED_EMAIL_DOMAINS = 'hcmut.edu.vn,gmail.com';
 
   const { AppModule } = await import('./app.module');
   const { DatabaseService } = await import('./database/database.service');
   const { MailService } = await import('./auth/mail.service');
   const { configureApp } = await import('./configure-app');
 
-  const user = { id: '1', email: 'sv@hcmut.edu.vn', fullName: 'Test Student', studentCode: '123', role: 'STUDENT', status: 'INVITED' };
+  const user = { id: '1', email: `sv@${domain}`, fullName: 'Test Student', studentCode: '123', role: 'STUDENT', status: 'INVITED' };
   const records: OtpRecord[] = [];
   const sentCodes: string[] = [];
 
@@ -91,7 +92,7 @@ test('Nest A5 HTTP login flow, lockout, replay, and disabled account', async () 
   try {
     const unknown = await post('request-otp', { email: 'missing@hcmut.edu.vn' });
     const outside = await post('request-otp', { email: 'sv@example.com' });
-    const accepted = await post('request-otp', { email: 'SV@HCMUT.EDU.VN' });
+    const accepted = await post('request-otp', { email: ` SV@${domain.toUpperCase()} ` });
     assert.equal(unknown.status, 202);
     assert.equal(outside.status, 202);
     assert.equal(accepted.status, 202);
@@ -148,3 +149,5 @@ test('Nest A5 HTTP login flow, lockout, replay, and disabled account', async () 
     await app.close();
   }
 });
+
+}
