@@ -7,6 +7,7 @@ import type { SelectedQuizAnswer } from './quiz-grading';
 export interface QuizAssignmentRow {
   id: string;
   courseId: string;
+  title?: string;
   type: 'FILE' | 'QUIZ';
   publishedAt: Date | null;
   allowLate: boolean;
@@ -49,7 +50,7 @@ export class QuizRepository {
 
   async findAssignment(client: PoolClient, assignmentId: number, write: boolean): Promise<QuizAssignmentRow | undefined> {
     const { rows } = await client.query<QuizAssignmentRow>(
-      `SELECT id, course_id AS "courseId", type, published_at AS "publishedAt",
+      `SELECT id, course_id AS "courseId", title, type, published_at AS "publishedAt",
               allow_late AS "allowLate", max_score AS "maxScore"
        FROM assignments WHERE id = $1 ${write ? 'FOR UPDATE' : 'FOR SHARE'}`,
       [assignmentId],

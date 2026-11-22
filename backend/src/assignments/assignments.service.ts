@@ -4,9 +4,25 @@ import { AuthUser } from '../auth/auth.types';
 import { ApiError } from '../common/api-error';
 import { CoursesService } from '../courses/courses.service';
 import { DatabaseService } from '../database/database.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto';
 import { unlink } from 'fs/promises';
+
+function formatDeadline(date: Date): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const pick = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? '';
+  return `${pick('day')}/${pick('month')}/${pick('year')}, ${pick('hour')}:${pick('minute')}`;
+}
 
 // Count enrolled students and only their latest attempt for each assignment.
 const submissionCountSql = `CASE WHEN $2::text <> 'STUDENT' THEN (
@@ -30,6 +46,9 @@ export class AssignmentsService {
 
     @Inject(CoursesService)
     private readonly courses: CoursesService,
+
+    @Inject(NotificationsService)
+    private readonly notifications: NotificationsService,
   ) {}
 
   
@@ -213,54 +232,92 @@ async publish(user: AuthUser, assignmentId: string) {
     );
   }
 
-  // Tìm bài tập
-  const { rows } = await this.db.query(
-    `SELECT course_id::text AS "courseId", type
-     FROM assignments
-     WHERE id = $1`,
-    [assignmentId],
-  );
+  const client = await this.db.connect();
 
-  if (!rows.length) {
-    throw new ApiError(
-      404,
-      'NOT_FOUND',
-      'Không tìm thấy bài tập.',
-    );
-  }
+  try {
+    await client.query('BEGIN');
 
-  // Kiểm tra quyền giảng viên
-  await this.courses.assertCanManage(
-    user,
-    rows[0].courseId,
-  );
-
-  // Không công bố quiz chưa có câu hỏi
-  if (rows[0].type === 'QUIZ') {
-    const questions = await this.db.query(
-      `SELECT 1 FROM quiz_questions
-       WHERE assignment_id = $1 LIMIT 1`,
+    // Khóa bản ghi để chỉ phát thông báo trong lần công bố đầu tiên.
+    const { rows } = await client.query<{
+      courseId: string;
+      type: 'FILE' | 'QUIZ';
+      title: string;
+      deadlineAt: Date;
+      allowLate: boolean;
+      publishedAt: Date | null;
+    }>(
+      `SELECT
+         course_id::text AS "courseId",
+         type,
+         title,
+         deadline_at AS "deadlineAt",
+         allow_late AS "allowLate",
+         published_at AS "publishedAt"
+       FROM assignments
+       WHERE id = $1
+       FOR UPDATE`,
       [assignmentId],
     );
 
-    if (!questions.rowCount) {
+    if (!rows.length) {
       throw new ApiError(
-        409,
-        'CONFLICT',
-        'Bài trắc nghiệm chưa có câu hỏi.',
+        404,
+        'NOT_FOUND',
+        'Không tìm thấy bài tập.',
       );
     }
-  }
 
-  // Công bố bài tập, giữ nguyên thời điểm nếu đã công bố
-  await this.db.query(
-    `UPDATE assignments
-     SET published_at = COALESCE(
-       published_at, CURRENT_TIMESTAMP
-     )
-     WHERE id = $1`,
-    [assignmentId],
-  );
+    const assignment = rows[0];
+
+    await this.courses.assertCanManage(
+      user,
+      assignment.courseId,
+    );
+
+    // Không công bố quiz chưa có câu hỏi
+    if (assignment.type === 'QUIZ') {
+      const questions = await client.query(
+        `SELECT 1 FROM quiz_questions
+         WHERE assignment_id = $1 LIMIT 1`,
+        [assignmentId],
+      );
+
+      if (!questions.rowCount) {
+        throw new ApiError(
+          409,
+          'CONFLICT',
+          'Bài trắc nghiệm chưa có câu hỏi.',
+        );
+      }
+    }
+
+    if (!assignment.publishedAt) {
+      await client.query(
+        `UPDATE assignments
+         SET published_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [assignmentId],
+      );
+
+      const deadlineText = formatDeadline(new Date(assignment.deadlineAt));
+      const lateText = assignment.allowLate ? 'Cho phép nộp trễ' : 'Không cho phép nộp trễ';
+
+      await this.notifications.createForCourseStudents(client, {
+        courseId: assignment.courseId,
+        assignmentId,
+        type: 'ASSIGNMENT_PUBLISHED',
+        title: `Bài tập mới: ${assignment.title}`,
+        message: `Hạn nộp ${deadlineText} · ${lateText}.`,
+      });
+    }
+
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 
   return this.getById(user, assignmentId);
 }

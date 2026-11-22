@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { AuthUser } from '../auth/auth.types';
 import { ApiError } from '../common/api-error';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ReplaceQuizQuestionsDto } from './dto/replace-quiz-questions.dto';
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import { gradeQuiz } from './quiz-grading';
@@ -16,7 +17,10 @@ function responseId(value: string): number {
 
 @Injectable()
 export class QuizService {
-  constructor(@Inject(QuizRepository) private readonly repository: QuizRepository) {}
+  constructor(
+    @Inject(QuizRepository) private readonly repository: QuizRepository,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+  ) {}
 
   async getQuestions(assignmentId: number, user: AuthUser): Promise<QuizQuestionsResponse> {
     return this.repository.transaction(async (client) => {
@@ -50,6 +54,14 @@ export class QuizService {
       const result = gradeQuiz(await this.repository.readQuestions(client, assignmentId), input, assignment.maxScore);
       const submission = await this.repository.createSubmission(client, assignmentId, user.id, result.score, clock.submittedAt, clock.isLate);
       await this.repository.saveAnswers(client, submission.id, assignmentId, result.selectedAnswers);
+      await this.notifications.createForUser(client, {
+        userId: user.id,
+        type: 'SUBMISSION_GRADED',
+        title: `Đã có điểm: ${assignment.title ?? 'Bài trắc nghiệm'}`,
+        message: `Điểm: ${result.score}/${Number(assignment.maxScore)} (chấm tự động).`,
+        courseId: assignment.courseId,
+        assignmentId,
+      });
       return {
         ...this.mapSubmission(submission), status: 'GRADED', score: result.score,
         gradedAt: submission.gradedAt!.toISOString(), gradedBy: null, note: null, feedback: null,
