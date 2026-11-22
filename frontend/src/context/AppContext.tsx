@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { AppContextValue, ConfirmOptions, CourseTab, GoParams, Modal, NewNotification, Role, Toast, View } from "../types";
-import { INITIAL_NOTIFS, INITIAL_USERS } from "../data/mockData";
-import type { Assignment, Course, MaterialsByCourse } from "../types";
+import { INITIAL_USERS } from "../data/mockData";
+import type { Assignment, Course, MaterialsByCourse, Notification } from "../types";
+import { getApiErrorMessage } from "../services/apiClient";
 import { courseService } from "../services/course.service";
 import { materialService } from "../services/material.service";
-import { toAssignment, toCourse, toMaterial } from "../data/apiMappers";
+import { notificationService } from "../services/notification.service";
+import { toAssignment, toCourse, toMaterial, toNotification } from "../data/apiMappers";
 import { Icon } from "../components/Icon";
 import { pathnameToView, resolveViewPath } from "../routes/navigation";
 import { useAuth } from "./AuthContext";
@@ -68,7 +70,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [myCourses, setMyCourses] = useState<string[]>([]); // môn giảng viên phụ trách (backend chỉ trả môn của họ)
   const [materials, setMaterials] = useState<MaterialsByCourse>({});
   const [allAssignments, setAssignments] = useState<Assignment[]>([]);
-  const [notifs, setNotifs] = useState(INITIAL_NOTIFS);
+  const [notifs, setNotifs] = useState<Notification[]>([]);
+  const [unreadNotifCount, setUnreadNotifCount] = useState(0);
+  const [notifTotal, setNotifTotal] = useState(0);
+  const [notifsLoading, setNotifsLoading] = useState(false);
+  const [notifError, setNotifError] = useState("");
   const [users, setUsers] = useState(INITIAL_USERS);
 
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -77,6 +83,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [modalClosing, setModalClosing] = useState(false);
   const toastId = useRef(0);
   const notifId = useRef(100);
+  const notifsRef = useRef<Notification[]>([]);
+  notifsRef.current = notifs;
 
   const reloadMaterials = useCallback(async (id: string) => {
     const items = await materialService.getMaterials(id);
@@ -195,6 +203,36 @@ setAssignments(synced);
   }, [reloadMaterials, reloadAssignments]);
 
 
+  const reloadNotifications = useCallback(
+    async (opts?: { page?: number; pageSize?: number; append?: boolean; silent?: boolean }) => {
+      const page = opts?.page ?? 1;
+      const pageSize = opts?.pageSize ?? 50;
+      const append = opts?.append ?? false;
+      if (!opts?.silent) setNotifsLoading(true);
+      try {
+        const [listRes, countRes] = await Promise.all([
+          notificationService.getNotifications({ page, pageSize }),
+          notificationService.getUnreadCount(),
+        ]);
+        const mapped = listRes.items.map(toNotification);
+        setNotifs((prev) => {
+          if (!append) return mapped;
+          const seen = new Set(prev.map((item) => item.id));
+          return [...prev, ...mapped.filter((item) => !seen.has(item.id))];
+        });
+        setNotifTotal(listRes.total);
+        setUnreadNotifCount(countRes.unreadCount);
+        setNotifError("");
+      } catch (error) {
+        setNotifError(getApiErrorMessage(error, "Không thể tải thông báo."));
+        throw error;
+      } finally {
+        if (!opts?.silent) setNotifsLoading(false);
+      }
+    },
+    []
+  );
+
   // Tải môn học + tài liệu từ backend sau khi đăng nhập
   useEffect(() => {
     if (!auth.isAuthenticated) {
@@ -203,12 +241,37 @@ setAssignments(synced);
       setMyCourses([]);
       setMaterials({});
       setAssignments([]);
+      setNotifs([]);
+      setUnreadNotifCount(0);
+      setNotifTotal(0);
+      setNotifsLoading(false);
+      setNotifError("");
       return;
     }
     reloadCourses().catch((error) => {
-  console.error("Không tải được dữ liệu học tập:", error);
-});
+      console.error("Không tải được dữ liệu học tập:", error);
+    });
   }, [auth.isAuthenticated, auth.role, reloadCourses]);
+
+  // Đồng bộ thông báo in-app thật từ backend khi đăng nhập, khi focus cửa sổ và định kỳ
+  useEffect(() => {
+    if (!auth.isAuthenticated) return;
+    let active = true;
+    const refresh = (silent: boolean) => {
+      reloadNotifications({ silent }).catch((error) => {
+        if (active) console.error("[A11] Không tải được thông báo:", error);
+      });
+    };
+    refresh(false);
+    const onFocus = () => refresh(true);
+    const timer = window.setInterval(() => refresh(true), 30000);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [auth.isAuthenticated, auth.role, reloadNotifications]);
 
   // Bài tập vẫn là dữ liệu mẫu (chưa có API A8): chỉ hiện bài thuộc môn học có thật
   const assignments = useMemo(
@@ -279,13 +342,44 @@ setAssignments(synced);
     setNotifs((list) => [{ id: ++notifId.current, time: "Vừa xong", unread: true, ...n }, ...list]);
   }, []);
 
-  const markNotifRead = useCallback((id: number) => {
-    setNotifs((list) => list.map((n) => (n.id === id ? { ...n, unread: false } : n)));
-  }, []);
+  const markNotifRead = useCallback(
+    async (id: number) => {
+      const target = notifsRef.current.find((n) => n.id === id);
+      if (!target || !target.unread) return;
 
-  const markAllNotifsRead = useCallback(() => {
+      setNotifs((list) => list.map((n) => (n.id === id ? { ...n, unread: false } : n)));
+      setUnreadNotifCount((count) => Math.max(0, count - 1));
+
+      try {
+        const updated = await notificationService.markAsRead(id);
+        const mapped = toNotification(updated);
+        setNotifs((list) => list.map((n) => (n.id === id ? mapped : n)));
+      } catch (error) {
+        setNotifs((list) => list.map((n) => (n.id === id ? { ...n, unread: true } : n)));
+        setUnreadNotifCount((count) => count + 1);
+        toast(getApiErrorMessage(error, "Không thể đánh dấu thông báo đã đọc."), "alert");
+      }
+    },
+    [toast]
+  );
+
+  const markAllNotifsRead = useCallback(async () => {
+    const prevNotifs = notifsRef.current;
+    const prevUnread = unreadNotifCount;
+    if (!prevNotifs.some((n) => n.unread) && prevUnread === 0) return;
+
     setNotifs((list) => list.map((n) => ({ ...n, unread: false })));
-  }, []);
+    setUnreadNotifCount(0);
+
+    try {
+      await notificationService.markAllAsRead();
+      toast("Đã đánh dấu tất cả thông báo là đã đọc.", "check");
+    } catch (error) {
+      setNotifs(prevNotifs);
+      setUnreadNotifCount(prevUnread);
+      toast(getApiErrorMessage(error, "Không thể đánh dấu tất cả thông báo là đã đọc."), "alert");
+    }
+  }, [unreadNotifCount, toast]);
 
   const updateAssignment = useCallback((id: string, patch: Partial<import("../types").Assignment>) => {
     setAssignments((list) => list.map((a) => (a.id === id ? { ...a, ...patch } : a)));
@@ -306,7 +400,8 @@ setAssignments(synced);
     logout: auth.logout,
     people: auth.people,
     view, courseId, assignId, courseTab, gradeSel, userFilter, setUserFilter,
-    courses, assignments, notifs, users, materials, setMaterials, reloadCourses, reloadMaterials, myCourses, setMyCourses,
+    courses, assignments, notifs, unreadNotifCount, notifTotal, notifsLoading, notifError,
+    users, materials, setMaterials, reloadCourses, reloadMaterials, reloadNotifications, myCourses, setMyCourses,
     setCourses, setAssignments, setNotifs, setUsers,
     go, toast, openModal, closeModal, openConfirm,
     settingsOpen, setSettingsOpen,
