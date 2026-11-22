@@ -11,6 +11,7 @@ import { SubmissionsModule } from './submissions/submissions.module';
 import { UsersModule } from './users/users.module';
 import { GradingModule } from './grading/grading.module';
 import { QuizModule } from './quiz/quiz.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { QuizModule } from './quiz/quiz.module';
     UsersModule,
     GradingModule,
     QuizModule,
+    NotificationsModule,
   ],
   providers: [
     {
