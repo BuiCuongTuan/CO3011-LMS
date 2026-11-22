@@ -208,6 +208,9 @@ CREATE TABLE notifications (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE INDEX idx_notifications_user_read_created
+    ON notifications (user_id, is_read, created_at DESC, id DESC);
+
 -- 9. VIEWS CHO THỐNG KÊ & BẢNG ĐIỂM
 CREATE OR REPLACE VIEW v_latest_submissions AS
 SELECT s.*
