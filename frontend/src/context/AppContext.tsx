@@ -53,7 +53,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
 
   const [view, setView] = useState<View>(() => {
-    return pathnameToView(window.location.pathname) || HOME_VIEW[auth.role];
+    return pathnameToView(location.pathname) || HOME_VIEW[auth.role];
   });
   const [courseId, setCourseId] = useState<string | null>(null);
   const [assignId, setAssignId] = useState<string | null>(null);
