@@ -11,6 +11,7 @@ import { SubmissionsModule } from './submissions/submissions.module';
 import { UsersModule } from './users/users.module';
 import { GradingModule } from './grading/grading.module';
 import { QuizModule } from './quiz/quiz.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { UploadCleanupInterceptor } from './storage/upload-cleanup.interceptor';
 
 @Module({
@@ -25,6 +26,7 @@ import { UploadCleanupInterceptor } from './storage/upload-cleanup.interceptor';
     UsersModule,
     GradingModule,
     QuizModule,
+    NotificationsModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: UploadCleanupInterceptor },

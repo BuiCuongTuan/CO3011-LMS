@@ -202,11 +202,16 @@ export interface AppContextValue {
   courses: Course[];
   assignments: Assignment[];
   notifs: Notification[];
+  unreadNotifCount: number;
+  notifTotal: number;
+  notifsLoading: boolean;
+  notifError: string;
   users: AdminUser[];
   materials: MaterialsByCourse;
   setMaterials: React.Dispatch<React.SetStateAction<MaterialsByCourse>>;
   reloadCourses: () => Promise<void>;
   reloadMaterials: (courseId: string) => Promise<void>;
+  reloadNotifications: (opts?: { page?: number; pageSize?: number; append?: boolean; silent?: boolean }) => Promise<void>;
   myCourses: string[];
   setMyCourses: React.Dispatch<React.SetStateAction<string[]>>;
   setCourses: React.Dispatch<React.SetStateAction<Course[]>>;

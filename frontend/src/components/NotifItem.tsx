@@ -1,7 +1,6 @@
 import type { Notification } from "../types";
 import { Icon } from "./Icon";
 import { useApp } from "../context/AppContext";
-import { courseById } from "../data/helpers";
 
 const TONE_CLASS: Record<string, string> = { star: "t-star", clock: "t-clock" };
 
@@ -9,23 +8,37 @@ const TONE_CLASS: Record<string, string> = { star: "t-star", clock: "t-clock" };
 // notifications page. Click: mark read + navigate to the linked target.
 export function NotifItem({ n, pad }: { n: Notification; pad?: string | number }) {
   const { go, markNotifRead, role, courses } = useApp();
-  const c = n.course ? courseById(n.course, courses) : null;
-  const meta = c ? c.code + " — " + c.name : "Hệ thống";
+  const c = n.course ? courses.find((item) => item.id === n.course) ?? null : null;
+  const meta = c ? `${c.code} — ${c.name}` : "Hệ thống";
   const onClick = () => {
     markNotifRead(n.id);
-    if (n.assign) {
-      if (role === "student") {
-        go("s-detail", { assignId: n.assign });
-      } else if (role === "lecturer") {
-        go("l-grade", { gradeSel: n.assign });
+    if (role === "student") {
+      if (n.view === "s-grades") {
+        go("s-grades");
+        return;
       }
+      if (n.assign) {
+        go("s-detail", { assignId: n.assign });
+        return;
+      }
+      if (n.course) {
+        go("s-course", { courseId: n.course, tab: n.tab || "materials" });
+        return;
+      }
+      if (n.view) go(n.view);
       return;
     }
-    if (n.course) {
-      go(role === "lecturer" ? "l-course" : "s-course", { courseId: n.course, tab: n.tab || "materials" });
-      return;
+    if (role === "lecturer") {
+      if (n.assign) {
+        go("l-grade", { gradeSel: n.assign });
+        return;
+      }
+      if (n.course) {
+        go("l-course", { courseId: n.course, tab: n.tab || "materials" });
+        return;
+      }
     }
-    if (n.view) go(n.view);
+    go("s-notifs");
   };
   return (
     <button type="button" className={"notif-item" + (n.unread ? " unread" : "")} style={pad ? { padding: pad } : undefined} onClick={onClick}>
