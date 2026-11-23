@@ -50,6 +50,7 @@ export interface AuthUser {
   studentCode: string | null;
   role: UserRole;
   status: AccountStatus;
+  demo?: { accountEmail: string; activeRole: UserRole | 'ACCOUNT'; roles: UserRole[] };
 }
 
 export interface VerifyOtpResponse {

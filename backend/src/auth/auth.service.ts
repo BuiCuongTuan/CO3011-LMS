@@ -2,7 +2,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { DatabaseService } from '../database/database.service';
 import { authSecret, createOtp, hashOtp, isAllowedEmail, matchesOtp, positiveLimit } from './otp.util';
-import { AuthUser } from './auth.types';
+import { AuthenticatedRequest, AuthUser, Role } from './auth.types';
+import { canUseDemo, describeDemo, isDemoProfile, provisionDemo, resolveDemoUser } from './demo-session';
 import { MailService } from './mail.service';
 import { ApiError } from '../common/api-error';
 
@@ -19,7 +20,7 @@ export class AuthService {
   ) {}
 
   async requestOtp(email: string): Promise<void> {
-    if (!isAllowedEmail(email)) return;
+    if (!isAllowedEmail(email) || isDemoProfile(email)) return;
     const secret = authSecret('OTP_SECRET');
     const client = await this.db.connect();
     let otpId: string | undefined;
@@ -66,7 +67,7 @@ export class AuthService {
   }
 
   async verifyOtp(email: string, code: string): Promise<{ user: AuthUser; token: string }> {
-    if (!isAllowedEmail(email)) throw this.invalidOtp();
+    if (!isAllowedEmail(email) || isDemoProfile(email)) throw this.invalidOtp();
     const secret = authSecret('OTP_SECRET');
     const client = await this.db.connect();
     let authenticatedUser: AuthUser | undefined;
@@ -106,7 +107,24 @@ export class AuthService {
 
     if (!authenticatedUser) throw this.invalidOtp();
     const token = await this.jwt.signAsync({ userId: authenticatedUser.id });
-    return { user: authenticatedUser, token };
+    return { user: describeDemo(authenticatedUser, authenticatedUser), token };
+  }
+
+  async switchDemoRole(request: AuthenticatedRequest, role: Role | 'ACCOUNT') {
+    const account = request.authAccount;
+    if (!account || !canUseDemo(account)) throw new ApiError(403, 'FORBIDDEN', 'Tài khoản không được phép chuyển vai trò demo.');
+    let user = describeDemo(account, account);
+    if (role !== 'ACCOUNT') {
+      await provisionDemo(this.db, account);
+      user = await resolveDemoUser(this.db, account, role);
+    }
+    const issuedAt = Math.floor(Date.now() / 1000);
+    const remaining = (request.sessionExpiresAt || 0) - issuedAt;
+    if (remaining <= 0) throw new ApiError(401, 'UNAUTHORIZED', 'Phiên đăng nhập đã hết hạn.');
+    // Preserve the original absolute expiry even if provisioning takes several seconds.
+    const token = await this.jwt.signAsync({ userId: account.id, iat: issuedAt,
+      ...(role !== 'ACCOUNT' ? { demoRole: role } : {}) }, { expiresIn: remaining });
+    return { user, token, maxAge: remaining * 1000 };
   }
 
   private invalidOtp(): ApiError {

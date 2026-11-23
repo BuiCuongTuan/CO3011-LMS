@@ -25,6 +25,8 @@ services:
         value: 'true'
       - key: ALLOWED_EMAIL_DOMAINS
         value: hcmut.edu.vn
+      - key: DEMO_ACCOUNT_EMAILS
+        value: cuong.bui789tuan@hcmut.edu.vn,tam.nguyen272@hcmut.edu.vn
       - key: OTP_SECRET
         generateValue: true
       - key: JWT_SECRET

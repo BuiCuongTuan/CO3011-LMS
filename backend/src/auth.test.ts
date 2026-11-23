@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 import { Test } from '@nestjs/testing';
+import { JwtService } from '@nestjs/jwt';
 import { createOtp, hashOtp, matchesOtp } from './auth/otp.util';
 
 type OtpRecord = { id: string; email: string; code_hash: string; attempts: number; expires_at: Date; used_at: Date | null; created_at: Date };
@@ -18,6 +19,8 @@ test('OTP generation and HMAC binding', () => {
 
 for (const domain of ['hcmut.edu.vn', 'gmail.com']) {
 test(`Nest A5 ${domain} HTTP login flow, lockout, replay, and disabled account`, async () => {
+  const previousDemoEmails = process.env.DEMO_ACCOUNT_EMAILS;
+  delete process.env.DEMO_ACCOUNT_EMAILS;
   process.env.OTP_SECRET = 'o'.repeat(32);
   process.env.JWT_SECRET = 'j'.repeat(32);
   process.env.MAIL_DRIVER = 'console';
@@ -31,10 +34,25 @@ test(`Nest A5 ${domain} HTTP login flow, lockout, replay, and disabled account`,
   const user = { id: '1', email: `sv@${domain}`, fullName: 'Test Student', studentCode: '123', role: 'STUDENT', status: 'INVITED' };
   const records: OtpRecord[] = [];
   const sentCodes: string[] = [];
+  const secondOwner = { ...user, id: '2', email: `teacher@${domain}`, role: 'LECTURER', studentCode: null, status: 'ACTIVE' };
+  const profiles: typeof secondOwner[] = [];
+  const memberships = new Set<string>();
 
   async function fakeQuery(sql: string, params: unknown[] = []): Promise<{ rows: any[] }> {
     if (/^(BEGIN|COMMIT|ROLLBACK|SELECT pg_advisory)/.test(sql)) return { rows: [] };
     if (sql === 'SELECT 1') return { rows: [{ '?column?': 1 }] };
+    if (sql.startsWith('INSERT INTO courses')) return { rows: [{ id: '100' }] };
+    if (sql.startsWith('INSERT INTO users')) {
+      if (!profiles.some((profile) => profile.email === params[0])) profiles.push({
+        id: String(100 + profiles.length), email: String(params[0]), fullName: String(params[1]),
+        studentCode: params[2] as null, role: String(params[3]), status: 'ACTIVE',
+      });
+      return { rows: [] };
+    }
+    if (sql.startsWith('INSERT INTO course_members')) {
+      memberships.add(`${params[0]}:${params[1]}:${params[2]}`);
+      return { rows: [] };
+    }
     if (sql.startsWith('SELECT status FROM users')) {
       return { rows: params[0] === user.email ? [{ status: user.status }] : [] };
     }
@@ -70,7 +88,9 @@ test(`Nest A5 ${domain} HTTP login flow, lockout, replay, and disabled account`,
       return { rows: [] };
     }
     if (sql.startsWith('SELECT id, email, full_name')) {
-      return { rows: params[0] === 1 ? [{ ...user }] : [] };
+      const allUsers = [user, secondOwner, ...profiles];
+      const found = allUsers.find((item) => sql.includes('WHERE email') ? item.email === params[0] : Number(item.id) === params[0]);
+      return { rows: found ? [{ ...found }] : [] };
     }
     throw new Error(`Unexpected SQL in test: ${sql}`);
   }
@@ -113,6 +133,74 @@ test(`Nest A5 ${domain} HTTP login flow, lockout, replay, and disabled account`,
     assert.equal((await fetch(`${base}/me`, { headers: { Cookie: cookie } })).status, 200);
     const token = cookie.match(/lms_token=([^;]+)/)![1];
     assert.equal((await fetch(`${base}/me`, { headers: { Authorization: `Bearer ${token}` } })).status, 200);
+
+    // Demo uses the original authenticated identity and never accepts a target user ID.
+    assert.equal((await post('demo-role', { role: 'ADMIN' }, cookie)).status, 403);
+    process.env.DEMO_ACCOUNT_EMAILS = ` ${user.email.toUpperCase()}, ${secondOwner.email}`;
+    const jwt = moduleRef.get(JwtService);
+    const originalExpiry = jwt.decode(token).exp;
+    assert.equal((await post('demo-role', { role: 'SUPERADMIN' }, cookie)).status, 400);
+    assert.equal((await post('demo-role', { role: 'ADMIN', userId: 2 }, cookie)).status, 400);
+    assert.equal((await post('demo-role', { role: 'ADMIN' })).status, 401);
+    let demoCookie = cookie;
+    const profileIds = new Map<string, number>();
+    for (const role of ['ADMIN', 'LECTURER', 'STUDENT']) {
+      const changed = await post('demo-role', { role }, demoCookie);
+      assert.equal(changed.status, 200);
+      demoCookie = changed.headers.get('set-cookie')!;
+      assert.match(demoCookie, /HttpOnly.*SameSite=Lax/i);
+      const demoUser = (await changed.json()).user;
+      profileIds.set(role, demoUser.id);
+      assert.notEqual(demoUser.id, Number(user.id));
+      assert.equal(demoUser.role, role);
+      assert.equal(demoUser.demo.accountEmail, user.email);
+      assert.equal(demoUser.demo.activeRole, role);
+      assert.deepEqual(demoUser.demo.roles, ['ADMIN', 'LECTURER', 'STUDENT']);
+      const claims = jwt.decode(demoCookie.match(/lms_token=([^;]+)/)![1]);
+      assert.equal(claims.userId, 1);
+      assert.equal(claims.demoRole, role);
+      assert.equal(claims.exp, originalExpiry);
+      const restored = await fetch(`${base}/me`, { headers: { Cookie: demoCookie } });
+      assert.equal(restored.status, 200);
+      assert.equal((await restored.json()).user.id, demoUser.id);
+    }
+    assert.equal(new Set(profileIds.values()).size, 3);
+    assert.equal(profiles.length, 3);
+    assert.equal(memberships.size, 2);
+    const studentProfile = profiles.find((profile) => profile.role === 'STUDENT')!;
+    studentProfile.status = 'DISABLED';
+    assert.equal((await fetch(`${base}/me`, { headers: { Cookie: demoCookie } })).status, 403);
+    const backToAccount = await post('demo-role', { role: 'ACCOUNT' }, demoCookie);
+    assert.equal(backToAccount.status, 200);
+    assert.equal((await backToAccount.json()).user.id, 1);
+    assert.equal((await post('demo-role', { role: 'STUDENT' }, cookie)).status, 403);
+    assert.equal(studentProfile.status, 'DISABLED');
+    studentProfile.status = 'ACTIVE';
+    studentProfile.role = 'LECTURER';
+    assert.equal((await fetch(`${base}/me`, { headers: { Cookie: demoCookie } })).status, 403);
+    studentProfile.role = 'STUDENT';
+    const directToken = await jwt.signAsync({ userId: Number(studentProfile.id) });
+    assert.equal((await fetch(`${base}/me`, { headers: { Authorization: `Bearer ${directToken}` } })).status, 401);
+    const sentBeforeProfileOtp = sentCodes.length;
+    await post('request-otp', { email: studentProfile.email });
+    assert.equal(sentCodes.length, sentBeforeProfileOtp);
+    // Another allowlisted owner receives different profiles in the same course.
+    const teacherToken = await jwt.signAsync({ userId: 2 });
+    const teacherSwitch = await post('demo-role', { role: 'STUDENT' }, `lms_token=${teacherToken}`);
+    assert.equal(teacherSwitch.status, 200);
+    const teacherUser = (await teacherSwitch.json()).user;
+    assert.notEqual(teacherUser.id, Number(studentProfile.id));
+    assert.equal(teacherUser.demo.accountEmail, secondOwner.email);
+    assert.equal(profiles.length, 6);
+    assert.equal(memberships.size, 4);
+    user.status = 'DISABLED';
+    assert.equal((await fetch(`${base}/me`, { headers: { Cookie: demoCookie } })).status, 401);
+    user.status = 'ACTIVE';
+    delete process.env.DEMO_ACCOUNT_EMAILS;
+    assert.equal((await fetch(`${base}/me`, { headers: { Cookie: demoCookie } })).status, 403);
+    assert.equal((await post('demo-role', { role: 'ADMIN' }, demoCookie)).status, 403);
+    assert.equal((await post('logout', undefined, demoCookie)).status, 204);
+
     const logout = await post('logout', undefined, cookie);
     assert.equal(logout.status, 204);
     assert.match(logout.headers.get('set-cookie')!, /lms_token=;.*Expires=/i);
@@ -146,6 +234,8 @@ test(`Nest A5 ${domain} HTTP login flow, lockout, replay, and disabled account`,
     assert.equal(missing.status, 404);
     assert.equal((await missing.json()).error.code, 'NOT_FOUND');
   } finally {
+    if (previousDemoEmails === undefined) delete process.env.DEMO_ACCOUNT_EMAILS;
+    else process.env.DEMO_ACCOUNT_EMAILS = previousDemoEmails;
     await app.close();
   }
 });

@@ -10,6 +10,7 @@ import { HOME_ROUTES } from '../routes/navigation';
 export interface AuthContextValue {
   isAuthenticated: boolean; role: Role; lastRole: Role; screen: Screen;
   enterApp: (user: AuthUser) => void; logout: () => void; people: Person;
+  demo: AuthUser['demo'];
 }
 const AuthCtx = createContext<AuthContextValue | null>(null);
 export function useAuth() {
@@ -31,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authService.getMe().then(({ user: current }) => { if (active) setUser(current); }).catch((err: unknown) => {
       if (!active) return;
       setUser(null);
-      if ((err as { code?: string }).code !== 'UNAUTHORIZED') setError(getApiErrorMessage(err));
+      if (!['UNAUTHORIZED', 'FORBIDDEN'].includes((err as { code?: string }).code || '')) setError(getApiErrorMessage(err));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [retry]);
@@ -57,5 +58,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     name: user?.fullName || '', email: user?.email || '', id: String(user?.id || ''), code: user?.studentCode || '',
     av: 'av-1', codeLabel: user?.role === 'STUDENT' ? 'MSSV' : 'Mã tài khoản', unit: 'Đại học Bách khoa',
   };
-  return <AuthCtx.Provider value={{ isAuthenticated: !!user, role, lastRole: role, screen: user ? 'app' : 'login', enterApp, logout, people }}>{children}</AuthCtx.Provider>;
+  return <AuthCtx.Provider value={{ isAuthenticated: !!user, role, lastRole: role, screen: user ? 'app' : 'login', enterApp, logout, people, demo: user?.demo }}>{children}</AuthCtx.Provider>;
 }
