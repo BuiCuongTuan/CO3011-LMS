@@ -17,6 +17,7 @@ export default function Grade() {
   const [message, setMessage] = useState('');
   const [retry, setRetry] = useState(0);
   const assignmentId = Number(params.get('assignId')) || assignments[0]?.id;
+  const submissionId = Number(params.get('submissionId'));
   const assignment = assignments.find((a) => a.id === assignmentId);
   useEffect(() => {
     let active = true;
@@ -30,10 +31,19 @@ export default function Grade() {
     setSelected(null); setSubmissions([]); setMessage('');
     if (!assignmentId) return;
     setLoading(true); setError('');
-    gradingService.submissions(assignmentId).then(({ items }) => { if (active) setSubmissions(items); })
+    gradingService.submissions(assignmentId).then(({ items }) => {
+      if (!active) return;
+      setSubmissions(items);
+      const match = items.find((item) => item.id === submissionId);
+      if (match) {
+        setSelected(match);
+        setScore(match.score === null ? '' : String(match.score));
+        setFeedback(match.feedback || '');
+      }
+    })
       .catch((err) => { if (active) setError(getApiErrorMessage(err)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [assignmentId, retry]);
+  }, [assignmentId, submissionId, retry]);
   const select = (submission: GradingSubmission) => { if (busy) return; setSelected(submission); setScore(submission.score === null ? '' : String(submission.score)); setFeedback(submission.feedback || ''); setMessage(''); };
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
