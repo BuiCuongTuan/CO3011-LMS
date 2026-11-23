@@ -1,5 +1,5 @@
-import type { Assignment, Course, Material } from "../types";
-import type { AssignmentItem, CourseItem, MaterialItem } from "../services/types";
+import type { Assignment, Course, Material, Notification } from "../types";
+import type { AssignmentItem, CourseItem, MaterialItem, NotificationItem } from "../services/types";
 import { COURSE_ART } from "./artData";
 
 const ART_KEYS = Object.keys(COURSE_ART);
@@ -44,7 +44,7 @@ export function toMaterial(m: MaterialItem): Material {
   };
 }
 
-function formatAssignmentDeadline(iso: string): string {
+function formatDateTime(iso: string): string {
   const d = new Date(iso);
 
   if (Number.isNaN(d.getTime())) {
@@ -58,6 +58,26 @@ function formatAssignmentDeadline(iso: string): string {
     `${d.getFullYear()}, ` +
     `${pad(d.getHours())}:${pad(d.getMinutes())}`
   );
+}
+
+function formatNotificationTime(iso: string, nowMs = Date.now()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+
+  const diffMs = nowMs - d.getTime();
+  if (diffMs < 0) return formatDateTime(iso);
+
+  const minutes = Math.floor(diffMs / 60000);
+  if (minutes < 1) return "Vừa xong";
+  if (minutes < 60) return `${minutes} phút trước`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} giờ trước`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} ngày trước`;
+
+  return formatDateTime(iso);
 }
 
 export function toAssignment(item: AssignmentItem): Assignment {
@@ -80,7 +100,7 @@ export function toAssignment(item: AssignmentItem): Assignment {
     title: item.title,
     type: item.type === "QUIZ" ? "quiz" : "file",
     desc: item.description ?? "",
-    deadline: formatAssignmentDeadline(item.deadlineAt),
+    deadline: formatDateTime(item.deadlineAt),
     max: item.maxScore,
     allowLate: item.allowLate,
     duration: item.durationMinutes ?? 15,
@@ -100,5 +120,23 @@ export function toAssignment(item: AssignmentItem): Assignment {
 
     // Câu hỏi QUIZ thuộc module A8b
     questions: [],
+  };
+}
+
+export function toNotification(item: NotificationItem): Notification {
+  const isGraded = item.type === "SUBMISSION_GRADED";
+  const isPublished = item.type === "ASSIGNMENT_PUBLISHED";
+
+  return {
+    id: item.id,
+    icon: isGraded ? "star" : isPublished ? "clipboard" : "bell",
+    title: item.title,
+    body: item.message,
+    time: formatNotificationTime(item.createdAt),
+    unread: !item.isRead,
+    view: isGraded ? "s-grades" : isPublished ? "s-detail" : "s-notifs",
+    course: item.courseId != null ? String(item.courseId) : undefined,
+    assign: item.assignmentId != null ? String(item.assignmentId) : undefined,
+    tab: item.courseId != null ? "assigns" : undefined,
   };
 }

@@ -12,7 +12,7 @@ import { useApp, TITLES } from "../context/AppContext";
 import { avFor, initials } from "../data/helpers";
 import type { Assignment, Notification, Role, View } from "../types";
 
-const NAVS: Record<Role, { label: string; items: { view: View; icon: string; name: string; badge?: (s: { assignments: Assignment[]; notifs: Notification[]; myCourses: string[] }) => number }[] }[]> = {
+const NAVS: Record<Role, { label: string; items: { view: View; icon: string; name: string; badge?: (s: { assignments: Assignment[]; notifs: Notification[]; unreadNotifCount?: number; myCourses: string[] }) => number }[] }[]> = {
   student: [
     {
       label: "Chung",
@@ -22,7 +22,7 @@ const NAVS: Record<Role, { label: string; items: { view: View; icon: string; nam
         { view: "s-quizzes", icon: "zap", name: "Trắc nghiệm" },
         { view: "s-assign", icon: "clipboard", name: "Bài tập", badge: (s) => s.assignments.filter((a) => a.mine.state === "todo").length },
         { view: "s-grades", icon: "star", name: "Điểm & phản hồi" },
-        { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.notifs.filter((n) => n.unread).length },
+        { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.unreadNotifCount ?? s.notifs.filter((n) => n.unread).length },
       ],
     },
   ],
@@ -38,7 +38,7 @@ const NAVS: Record<Role, { label: string; items: { view: View; icon: string; nam
           badge: (s) => s.assignments.filter((a) => s.myCourses.includes(a.course)).reduce((n, a) => n + a.subs.filter((x) => x[3] !== "none" && x[4] === null).length, 0),
         },
         { view: "l-book", icon: "chart", name: "Bảng điểm tổng hợp" },
-        { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.notifs.filter((n) => n.unread).length },
+        { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.unreadNotifCount ?? s.notifs.filter((n) => n.unread).length },
       ],
     },
   ],
@@ -50,7 +50,7 @@ const NAVS: Record<Role, { label: string; items: { view: View; icon: string; nam
         { view: "a-users", icon: "users", name: "Quản lý tài khoản" },
         { view: "a-import", icon: "book", name: "Import danh sách lớp" },
         { view: "a-perms", icon: "shield", name: "Phân quyền vai trò" },
-        { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.notifs.filter((n) => n.unread).length },
+        { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.unreadNotifCount ?? s.notifs.filter((n) => n.unread).length },
       ],
     },
   ],
@@ -168,10 +168,10 @@ function TopbarSearch() {
 }
 
 function Bell() {
-  const { notifs, go, markAllNotifsRead } = useApp();
+  const { notifs, unreadNotifCount, go, markAllNotifsRead, reloadNotifications } = useApp();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
-  const unread = notifs.filter((n) => n.unread).length;
+  const unread = unreadNotifCount ?? notifs.filter((n) => n.unread).length;
   useEffect(() => {
     const onDoc = (e: PointerEvent) => {
       if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) setOpen(false);
@@ -181,7 +181,15 @@ function Bell() {
   }, []);
   return (
     <div className="bell-wrap" ref={ref}>
-      <button className="icon-btn" aria-label="Thông báo" onClick={() => setOpen(!open)}>
+      <button
+        className="icon-btn"
+        aria-label="Thông báo"
+        onClick={() => {
+          const next = !open;
+          setOpen(next);
+          if (next) reloadNotifications?.({ silent: true }).catch(() => undefined);
+        }}
+      >
         <Icon name="bell" size={19} />
         {unread ? <span className="bell-badge">{unread > 9 ? "9+" : unread}</span> : null}
       </button>
@@ -227,7 +235,7 @@ export function Shell({ children }: { children?: ReactNode }) {
     window.scrollTo({ top: 0 });
   }, [location.pathname, view]);
 
-  const navState = { assignments: app.assignments, notifs: app.notifs, myCourses: app.myCourses };
+  const navState = { assignments: app.assignments, notifs: app.notifs, unreadNotifCount: app.unreadNotifCount, myCourses: app.myCourses };
 
   return (
     <section id="app-screen" className={"on" + (collapsed ? " sb-collapsed" : "")}>

@@ -367,18 +367,31 @@ export interface GradebookItem {
 // -------------------------------------------------------------
 // 9. Notifications (A11)
 // -------------------------------------------------------------
+export type NotificationType = "ASSIGNMENT_PUBLISHED" | "SUBMISSION_GRADED";
+
 export interface NotificationItem {
-  id: string;
+  id: number;
+  type: NotificationType;
   title: string;
-  content: string;
-  type: "ASSIGNMENT_PUBLISHED" | "SUBMISSION_GRADED" | "SYSTEM" | string;
+  message: string;
+  courseId: number | null;
+  assignmentId: number | null;
   isRead: boolean;
   createdAt: string;
-  courseId?: string;
-  assignmentId?: string;
+}
+
+export interface NotificationListResponse {
+  page: number;
+  pageSize: number;
+  total: number;
+  items: NotificationItem[];
 }
 
 export interface UnreadCountResponse {
-  count: number;
+  unreadCount: number;
+}
+
+export interface MarkAllNotificationsReadResponse {
+  updatedCount: number;
 }
 

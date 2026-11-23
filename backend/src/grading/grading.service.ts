@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { AuthUser } from '../auth/auth.types';
 import { ApiError } from '../common/api-error';
+import { NotificationsService } from '../notifications/notifications.service';
 import { GradeSubmissionDto } from './grading.dto';
 
 const submissionFields = `s.id::int AS id, s.assignment_id::int AS "assignmentId", s.student_id::int AS "studentId",
@@ -15,7 +16,10 @@ const submissionJoins = `JOIN assignments a ON a.id = s.assignment_id JOIN cours
 
 @Injectable()
 export class GradingService {
-  constructor(@Inject(DatabaseService) private readonly db: DatabaseService) {}
+  constructor(
+    @Inject(DatabaseService) private readonly db: DatabaseService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+  ) {}
 
   async assignments(actor: AuthUser) {
     const { rows } = await this.db.query(`SELECT a.id::int AS id, a.title, a.type, a.max_score::float8 AS "maxScore",
@@ -61,7 +65,7 @@ export class GradingService {
     const client = await this.db.connect();
     try {
       await client.query('BEGIN');
-      const { rows } = await client.query(`SELECT s.id, s.student_id, a.course_id, a.type, a.title, a.max_score::float8 AS "maxScore"
+      const { rows } = await client.query(`SELECT s.id, s.student_id, s.assignment_id, a.course_id, a.type, a.title, a.max_score::float8 AS "maxScore"
         FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.id = $1 FOR UPDATE OF s, a`, [id]);
       const submission = rows[0];
       if (!submission) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy bài nộp.');
@@ -73,9 +77,14 @@ export class GradingService {
       if (input.score > submission.maxScore) throw new ApiError(400, 'VALIDATION_ERROR', `Điểm phải nằm trong khoảng 0–${submission.maxScore}.`);
       await client.query(`UPDATE submissions SET score = $2, feedback = $3, status = 'GRADED', graded_by = $4, graded_at = NOW() WHERE id = $1`,
       [id, input.score, input.feedback?.trim() || null, actor.id]);
-      await client.query(`INSERT INTO notifications (user_id, type, title, message, course_id, assignment_id)
-        SELECT student_id, 'SUBMISSION_GRADED', $2, $3, $4, assignment_id FROM submissions WHERE id = $1`,
-      [id, `Đã có điểm: ${submission.title}`, `Điểm: ${input.score}/${submission.maxScore}${input.feedback?.trim() ? '. ' + input.feedback.trim() : ''}`, submission.course_id]);
+      await this.notifications.createForUser(client, {
+        userId: submission.student_id,
+        type: 'SUBMISSION_GRADED',
+        title: `Đã có điểm: ${submission.title}`,
+        message: `Điểm: ${input.score}/${submission.maxScore}${input.feedback?.trim() ? '. ' + input.feedback.trim() : ''}`,
+        courseId: submission.course_id,
+        assignmentId: submission.assignment_id,
+      });
       const result = await client.query(`SELECT ${submissionFields} FROM submissions s ${submissionJoins} WHERE s.id = $1`, [id]);
       await client.query('COMMIT');
       return result.rows[0];

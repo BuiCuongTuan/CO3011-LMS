@@ -19,6 +19,7 @@ test('A6/A10 HTTP integration with isolated PostgreSQL schema', { skip: !process
     await pool.query(sql);
     await pool.query(await readFile('../database/seed.sql', 'utf8'));
     await pool.query(await readFile('../database/migrations/003_member_role_type.sql', 'utf8'));
+    await pool.query(await readFile('../database/migrations/005_notifications_index.sql', 'utf8'));
     await pool.query(await readFile('../database/fixtures/a10-demo.sql', 'utf8'));
     await pool.query(await readFile('../database/fixtures/a10-demo.sql', 'utf8')); // fixture is idempotent
     const { AppModule } = await import('./app.module');
@@ -137,6 +138,26 @@ test('A6/A10 HTTP integration with isolated PostgreSQL schema', { skip: !process
       assert.equal(list.items.length, 1); assert.equal(list.items[0].attemptNo, 2);
       await pool.query("UPDATE files SET file_path = '../backend/package.json' WHERE file_path = 'uploads/demo-submission.txt'");
       assert.equal((await call('/submissions/1/file', 'GET', undefined, lecturer)).status, 404);
+    });
+    await t.test('A11 lists, isolates, marks read, and emits notifications on assignment publish', async () => {
+      const before = await (await call('/notifications/unread-count', 'GET', undefined, student)).json();
+      assert.equal(before.unreadCount, 2);
+      const list = await (await call('/notifications?unreadOnly=true', 'GET', undefined, student)).json();
+      assert.equal(list.total, 2);
+      assert.equal(list.items[0].type, 'SUBMISSION_GRADED');
+      assert.equal((await call(`/notifications/${list.items[0].id}/read`, 'PATCH', undefined, otherStudent)).status, 404);
+      const draft = await pool.query(
+        "INSERT INTO assignments (course_id, title, type, deadline_at, allow_late) VALUES (1, 'Draft FILE A11', 'FILE', NOW() + INTERVAL '2 days', TRUE) RETURNING id",
+      );
+      const draftId = draft.rows[0].id;
+      assert.ok([200, 201].includes((await call(`/assignments/${draftId}/publish`, 'POST', undefined, lecturer)).status));
+      assert.ok([200, 201].includes((await call(`/assignments/${draftId}/publish`, 'POST', undefined, lecturer)).status));
+      assert.equal((await (await call('/notifications/unread-count', 'GET', undefined, student)).json()).unreadCount, 3);
+      assert.equal((await (await call('/notifications/unread-count', 'GET', undefined, otherStudent)).json()).unreadCount, 1);
+      const readAll = await call('/notifications/read-all', 'POST', undefined, student);
+      assert.equal(readAll.status, 200);
+      assert.equal((await readAll.json()).updatedCount, 3);
+      assert.equal((await (await call('/notifications/unread-count', 'GET', undefined, student)).json()).unreadCount, 0);
     });
   } finally {
     if (app) await app.close();
