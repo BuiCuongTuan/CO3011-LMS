@@ -12,6 +12,7 @@ export const submissionService = {
     formData.append("file", file);
     return apiClient.post(`/assignments/${assignmentId}/submissions`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
+      timeout: 120000,
     });
   },
 

@@ -1,0 +1,11 @@
+{
+  "name": "co3011-lms",
+  "private": true,
+  "version": "0.1.0",
+  "engines": { "node": ">=22 <25" },
+  "scripts": {
+    "build:deploy": "npm --prefix frontend ci --include=dev && npm --prefix backend ci --include=dev && npm --prefix frontend run build && npm --prefix backend run build",
+    "start": "npm --prefix backend start",
+    "test": "npm --prefix backend test"
+  }
+}

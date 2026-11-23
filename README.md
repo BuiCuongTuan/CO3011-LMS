@@ -1,5 +1,9 @@
 # CO3011 LMS
 
+Deploy miễn phí với Render + Supabase + Brevo: [hướng dẫn triển khai](docs/deploy-free.md).
+Có sẵn `render.yaml`, build/start scripts ở thư mục gốc và cấu hình mẫu
+`backend/.env.production.example`. Chế độ local tiếp tục dùng Gmail SMTP và file trên đĩa.
+
 Backend dùng NestJS (TypeScript) với Express adapter, PostgreSQL và các module `AuthModule`, `HealthModule`, `DatabaseModule`.
 
 ## A5: Đăng nhập email trường + OTP
