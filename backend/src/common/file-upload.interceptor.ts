@@ -1,12 +1,10 @@
 
 import { FileInterceptor } from '@nestjs/platform-express';
-import { randomUUID } from 'crypto';
-import { mkdirSync } from 'fs';
-import { diskStorage } from 'multer';
-import { extname, resolve } from 'path';
+import { extname } from 'path';
+import { createUploadStorage } from '../storage/file-storage';
 import { ApiError } from './api-error';
 
-const UPLOAD_DIR = resolve(process.env.UPLOAD_DIR || 'uploads');
+
 
 
 function normalizeFilename(name: string): string {
@@ -65,15 +63,5 @@ export const LmsFileUploadInterceptor = FileInterceptor('file', {
     callback(null, true);
   },
 
-  storage: diskStorage({
-    destination: (_req, _file, callback) => {
-      mkdirSync(UPLOAD_DIR, { recursive: true });
-      callback(null, UPLOAD_DIR);
-    },
-
-    filename: (_req, file, callback) => {
-      const ext = extname(file.originalname).toLowerCase();
-      callback(null, `${randomUUID()}${ext}`);
-    },
-  }),
+  storage: createUploadStorage(),
 });

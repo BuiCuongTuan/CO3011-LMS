@@ -27,6 +27,7 @@ import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto';
 import { LmsFileUploadInterceptor } from '../common/file-upload.interceptor';
 import type { Response } from 'express';
+import { sendStoredFile } from '../storage/file-storage';
 
 @Controller()
 @UseGuards(AuthGuard, RolesGuard)
@@ -114,8 +115,7 @@ addAttachment(
       fileId,
     );
 
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.download(file.path, file.name);
+    await sendStoredFile(file.path, file.name, res);
   }
 
   @Delete('assignments/:assignmentId/attachments/:fileId')

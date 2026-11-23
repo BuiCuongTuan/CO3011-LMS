@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { unlink } from 'fs/promises';
+import { removeStoredFile } from '../storage/file-storage';
 import { extname } from 'path';
 import { ApiError } from '../common/api-error';
 import { AuthUser } from '../auth/auth.types';
@@ -93,7 +93,7 @@ export class MaterialsService {
         client.release();
       }
     } catch (e) {
-      if (file) await unlink(file.path).catch(() => undefined); // dọn file mồ côi
+      if (file) await removeStoredFile(file.path).catch(() => undefined); // dọn file mồ côi
       throw e;
     }
   }
@@ -124,7 +124,7 @@ export class MaterialsService {
        RETURNING file_path`,
       [current.fileId],
     );
-    if (rows[0]) await unlink(rows[0].file_path).catch(() => undefined);
+    if (rows[0]) await removeStoredFile(rows[0].file_path).catch(() => undefined);
     return { message: 'Đã xóa tài liệu.' };
   }
 

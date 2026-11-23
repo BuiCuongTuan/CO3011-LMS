@@ -7,7 +7,7 @@ import { DatabaseService } from '../database/database.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { UpdateAssignmentDto } from './dto/update-assignment.dto';
-import { unlink } from 'fs/promises';
+import { removeStoredFile } from '../storage/file-storage';
 
 function formatDeadline(date: Date): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -634,7 +634,7 @@ async addAttachment(
   } catch (error) {
     // Nếu lưu database thất bại, dọn file đã upload
     if (file?.path) {
-      await unlink(file.path).catch(() => undefined);
+      await removeStoredFile(file.path).catch(() => undefined);
     }
 
     throw error;
@@ -732,6 +732,7 @@ async removeAttachment(
   }
 
   const client = await this.db.connect();
+  let orphanPath: string | undefined;
 
   try {
     await client.query('BEGIN');
@@ -776,6 +777,15 @@ async removeAttachment(
       );
     }
 
+    const orphan = await client.query(
+      `DELETE FROM files WHERE id = $1
+         AND NOT EXISTS (SELECT 1 FROM materials WHERE file_id = $1)
+         AND NOT EXISTS (SELECT 1 FROM assignment_attachments WHERE file_id = $1)
+         AND NOT EXISTS (SELECT 1 FROM submissions WHERE file_id = $1)
+       RETURNING file_path`,
+      [fileId],
+    );
+    orphanPath = orphan.rows[0]?.file_path;
     await client.query('COMMIT');
 
   } catch (error) {
@@ -784,6 +794,7 @@ async removeAttachment(
   } finally {
     client.release();
   }
+  if (orphanPath) await removeStoredFile(orphanPath).catch(() => undefined);
 }
 
 async create(

@@ -4,7 +4,10 @@ import { ApiError } from './common/api-error';
 
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api/v1');
-  app.enableCors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173', credentials: true });
+  const frontendUrl = process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173';
+  app.enableCors({ origin: frontendUrl, credentials: true });
+  // One controlled reverse proxy on Render. Do not trust arbitrary forwarded IPs locally.
+  if (process.env.RENDER === 'true') app.getHttpAdapter().getInstance().set('trust proxy', 1);
   app.use(cookieParser());
   app.useGlobalPipes(createValidationPipe());
 }
