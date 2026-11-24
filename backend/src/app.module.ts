@@ -13,6 +13,7 @@ import { GradingModule } from './grading/grading.module';
 import { QuizModule } from './quiz/quiz.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { UploadCleanupInterceptor } from './storage/upload-cleanup.interceptor';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { UploadCleanupInterceptor } from './storage/upload-cleanup.interceptor';
     GradingModule,
     QuizModule,
     NotificationsModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: UploadCleanupInterceptor },
