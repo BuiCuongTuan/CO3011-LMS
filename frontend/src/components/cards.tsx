@@ -1,3 +1,4 @@
+import { useManageAssignment } from "../pages/lecturer/ManageAssignmentModal";
 import type { Course, Assignment } from "../types";
 import { Icon } from "./Icon";
 import { CourseArt } from "./art";
@@ -90,6 +91,7 @@ export function LectAssignRow({
 
   const { go } = useApp();
   const cnt = subCounts(a);
+  const manageAssignment = useManageAssignment();
   return (
     <div className="assign-card" style={{ animationDelay: (idx || 0) * 70 + "ms" }}>
       <div className="assign-tile">
@@ -107,8 +109,10 @@ export function LectAssignRow({
       </div>
 
 <TypeChip assign={a} />
+{a.type === "file" && <span className="caption">{a.isPublished ? "Đã công bố" : "Bản nháp"}</span>}
 
 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+  {a.type === "file" && <button type="button" className="btn ghost sm" onClick={() => manageAssignment(a)}>Quản lý</button>}
   {a.type === "file" && onManageAttachments && (
     <button
       type="button"

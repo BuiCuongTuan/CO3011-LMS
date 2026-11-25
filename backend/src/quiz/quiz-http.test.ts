@@ -48,7 +48,7 @@ test('A8b HTTP question management', async (t) => {
     async query(sql: string, params: unknown[] = []) {
       if (sql.includes('FROM users WHERE id = $1')) {
         const user = users.get(Number(params[0]));
-        return { rows: user ? [user] : [] };
+        return { rows: user ? [{ ...user, email: `user.${user.id}@hcmut.edu.vn` }] : [] };
       }
       if (sql.includes('SELECT a.id, a.type')) {
         const assignment = assignments.get(Number(params[0]));

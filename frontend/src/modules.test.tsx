@@ -24,6 +24,13 @@ beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); });
 afterEach(() => { cleanup(); });
 
 describe('A5 session and real login UI', () => {
+  it('returns to login when a restored demo session no longer has permission', async () => {
+    vi.mocked(authService.getMe).mockRejectedValue({ code: 'FORBIDDEN', message: 'Demo access revoked' });
+    function Probe() { const auth = useAuth(); return <p>{auth.isAuthenticated ? 'Signed in' : 'Login required'}</p>; }
+    render(<MemoryRouter><AuthProvider><Probe /></AuthProvider></MemoryRouter>);
+    expect(await screen.findByText('Login required')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
   it('restores server user instead of trusting localStorage role', async () => {
     localStorage.setItem('lms_auth', 'true'); localStorage.setItem('lms_role', 'admin');
     vi.mocked(authService.getMe).mockResolvedValue({ user });

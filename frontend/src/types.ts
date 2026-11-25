@@ -108,6 +108,10 @@ export interface Assignment {
   type: AssignmentType;
   desc: string;
   deadline: string;
+  deadlineAt?: string;
+  publishedAt?: string | null;
+  isPublished?: boolean;
+  attachments?: import('./services/types').FileMetadata[];
   max: number;
   allowLate: boolean;
   criteria?: string;

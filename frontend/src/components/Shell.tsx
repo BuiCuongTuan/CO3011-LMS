@@ -7,6 +7,7 @@ import { ApiNotice } from './ApiNotice';
 import { Avatar } from "./ui";
 import { NotifItem } from "./NotifItem";
 import { SettingsModal } from "./SettingsModal";
+import { DemoRoleSwitcher } from './DemoRoleSwitcher';
 import { useApp, TITLES } from "../context/AppContext";
 import { avFor, initials } from "../data/helpers";
 import type { Assignment, Notification, Role, View } from "../types";
@@ -328,6 +329,7 @@ export function Shell({ children }: { children?: ReactNode }) {
         </header>
         <main className="content anim-in" id="content" key={animKey}>
           <ApiNotice />
+          <DemoRoleSwitcher />
           <ErrorBoundary>
             {children || <Outlet />}
           </ErrorBoundary>

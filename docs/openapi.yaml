@@ -1557,6 +1557,107 @@ paths:
 # =====================================================================
 # COMPONENTS
 # =====================================================================
+  /assignments/{assignmentId}/submission-status:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+    get:
+      tags: [Reports]
+      summary: Danh sách đã nộp/chưa nộp của cả lớp (lần nộp mới nhất của từng sinh viên)
+      operationId: getLegacyAssignmentSubmissionStatus
+      x-activity: A12
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '200':
+          description: Thống kê tình trạng nộp bài của từng sinh viên trong môn
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assignmentId, totalStudents, submittedCount, lateCount, gradedCount, items]
+                properties:
+                  assignmentId:
+                    type: integer
+                  totalStudents:
+                    type: integer
+                  submittedCount:
+                    type: integer
+                  lateCount:
+                    type: integer
+                  gradedCount:
+                    type: integer
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StudentSubmissionStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
+  /courses/{courseId}/gradebook:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+    get:
+      tags: [Reports]
+      summary: Bảng điểm tổng hợp theo lớp (sinh viên chỉ nhận dòng của chính mình)
+      description: Chỉ gồm bài đã công bố và sinh viên hiện thuộc môn. Dùng attempt mới nhất; lần mới chưa chấm không lấy điểm lần cũ. average10 là trung bình điểm đã chấm chuẩn hóa về thang 10, giữ điểm 0 và bỏ null; không thay điểm học phần có trọng số. weeks đếm mọi lần nộp trong 6 tuần gần nhất theo giờ Việt Nam, không trả thống kê lớp cho STUDENT.
+      operationId: getCourseGradebookSummary
+      x-activity: A12
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Bảng điểm tổng hợp của môn học
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [courseId, assignments, rows]
+                properties:
+                  courseId:
+                    type: integer
+                  assignments:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, maxScore, deadlineAt]
+                      properties:
+                        id:
+                          type: integer
+                        title:
+                          type: string
+                        maxScore:
+                          type: number
+                        deadlineAt:
+                          type: string
+                          format: date-time
+                  averageRule:
+                    type: string
+                  weeks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        weekStart:
+                          type: string
+                          format: date
+                        count:
+                          type: integer
+                  rows:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GradebookRow'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ===================================================================
+  # A11 — NOTIFICATIONS (4)
+  # ===================================================================
+
 components:
   securitySchemes:
     cookieAuth:
@@ -2310,6 +2411,64 @@ components:
           type: string
           format: date-time
           nullable: true
+
+    StudentSubmissionStatus:
+      type: object
+      required: [studentId, fullName, email, hasSubmitted]
+      properties:
+        studentId:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        studentCode:
+          type: string
+          nullable: true
+        hasSubmitted:
+          type: boolean
+        latestSubmission:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Submission'
+
+    GradebookRow:
+      type: object
+      required: [studentId, fullName, email, grades]
+      properties:
+        studentId:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        studentCode:
+          type: string
+          nullable: true
+        average10:
+          type: number
+          nullable: true
+          description: Trung bình tham khảo trên thang 10 của các điểm đã chấm ở attempt mới nhất.
+        grades:
+          type: array
+          items:
+            type: object
+            required: [assignmentId, status]
+            properties:
+              assignmentId:
+                type: integer
+              status:
+                type: string
+                enum: [NOT_SUBMITTED, SUBMITTED, GRADED]
+              score:
+                type: number
+                nullable: true
+              isLate:
+                type: boolean
+                nullable: true
 
     ReportScope:
       type: object

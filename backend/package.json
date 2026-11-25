@@ -7,11 +7,12 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "mail:check": "npm run build && node dist/check-mail.js",
-    "test": "npm run build && node --test dist/auth.test.js dist/auth/mail.test.js dist/deploy.integration.test.js dist/deployment.test.js dist/modules.integration.test.js dist/courses/course-import.test.js dist/notifications/notifications.test.js dist/reports/reports.service.test.js dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js",
+    "test": "npm run build && node --test dist/auth.test.js dist/auth/mail.test.js dist/deploy.integration.test.js dist/deployment.test.js dist/modules.integration.test.js dist/courses/course-import.test.js dist/notifications/notifications.test.js dist/reports/reports.service.test.js dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js dist/submissions/submissions.test.js dist/submissions/submissions.integration.test.js",
     "test:integration": "node src/quiz/testing/run-postgres-tests.mjs",
     "test:integration:courses": "npm run build && node --test dist/courses/course-import.test.js",
     "test:integration:modules": "npm run build && node --test dist/modules.integration.test.js",
-    "demo:quiz": "npm run build && node src/quiz/testing/serve-browser-demo.mjs"
+    "demo:quiz": "npm run build && node src/quiz/testing/serve-browser-demo.mjs",
+    "test:integration:submissions": "npm run build && node --test dist/submissions/submissions.integration.test.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.3.2",

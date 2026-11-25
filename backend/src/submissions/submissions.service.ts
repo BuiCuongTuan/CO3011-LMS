@@ -24,7 +24,9 @@ export class SubmissionsService {
     assignmentId: string,
     file?: Express.Multer.File,
     note?: string,
+    requestId?: string,
   ) {
+    let commitAttempted = false;
     try {
       if (!file) {
         throw new ApiError(
@@ -50,7 +52,13 @@ export class SubmissionsService {
         );
       }
 
+      if (requestId !== undefined && (typeof requestId !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId))) {
+        throw new ApiError(400, 'VALIDATION_ERROR', 'Mã yêu cầu nộp bài không hợp lệ.');
+      }
+
       const client = await this.db.connect();
+      let discard = false;
 
       try {
         await client.query('BEGIN');
@@ -98,6 +106,30 @@ export class SubmissionsService {
           throw new ApiError(
             404, 'NOT_FOUND', 'Không tìm thấy bài tập.',
           );
+        }
+
+        // Serialize retries with ordinary submissions. A retry returns the original
+        // attempt even if its deadline has passed since the first request committed.
+        if (requestId) {
+          const previous = await client.query(
+            `SELECT s.id::text AS id, s.assignment_id::text AS "assignmentId",
+               s.student_id::text AS "studentId", s.attempt_no AS "attemptNo",
+               s.status, s.is_late AS "isLate", s.submitted_at AS "submittedAt",
+               s.request_id AS "requestId", s.note, s.score::float8 AS score,
+               s.feedback, s.graded_by::text AS "gradedBy", s.graded_at AS "gradedAt",
+               CASE WHEN f.id IS NOT NULL THEN json_build_object(
+                 'id', f.id::text, 'originalName', f.original_name,
+                 'mimeType', f.mime_type, 'sizeBytes', f.size_bytes
+               ) ELSE NULL END AS file
+             FROM submissions s LEFT JOIN files f ON f.id = s.file_id
+             WHERE s.assignment_id = $1 AND s.student_id = $2 AND s.request_id = $3`,
+            [assignmentId, user.id, requestId],
+          );
+          if (previous.rows.length) {
+            await client.query('COMMIT');
+            await removeStoredFile(file.path).catch(() => undefined);
+            return previous.rows[0];
+          }
         }
 
         // Lấy thời gian từ database sau khi khóa
@@ -154,9 +186,9 @@ export class SubmissionsService {
           `INSERT INTO submissions
              (assignment_id, student_id, attempt_no,
               status, is_late, file_id, note,
-              submitted_at)
+              submitted_at, request_id)
            VALUES ($1, $2, $3, 'SUBMITTED',
-                   $4, $5, $6, $7)
+                   $4, $5, $6, $7, $8)
            RETURNING
              id::text AS id,
              assignment_id::text AS "assignmentId",
@@ -165,6 +197,7 @@ export class SubmissionsService {
              status,
              is_late AS "isLate",
              submitted_at AS "submittedAt",
+             request_id AS "requestId",
              note`,
           [
             assignmentId,
@@ -174,9 +207,13 @@ export class SubmissionsService {
             fileId,
             note?.trim() || null,
             submittedAt,
+            requestId ?? null,
           ],
         );
 
+        // If the connection drops during COMMIT, the outcome is unknown. Keep
+        // the original file so an idempotent retry can still download it.
+        commitAttempted = true;
         await client.query('COMMIT');
 
         return {
@@ -193,14 +230,14 @@ export class SubmissionsService {
           gradedAt: null,
         };
       } catch (error) {
-        await client.query('ROLLBACK');
+        try { await client.query('ROLLBACK'); } catch { discard = true; }
         throw error;
       } finally {
-        client.release();
+        client.release(discard);
       }
     } catch (error) {
       // Không giữ file tải lên nếu nghiệp vụ thất bại
-      if (file?.path) {
+      if (file?.path && !commitAttempted) {
         await removeStoredFile(file.path).catch(() => undefined);
       }
 
@@ -258,6 +295,7 @@ async listMySubmissions(
       s.status,
       s.is_late AS "isLate",
       s.submitted_at AS "submittedAt",
+      s.request_id AS "requestId",
       s.note,
       s.score::float8 AS score,
       s.feedback,

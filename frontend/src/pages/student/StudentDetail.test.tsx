@@ -1,0 +1,30 @@
+import { beforeEach, afterEach, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import StudentDetail from "./StudentDetail";
+import { assignmentService } from "../../services/assignment.service";
+import { apiClient } from "../../services/apiClient";
+vi.mock("../../context/AppContext", () => ({ useApp: () => ({ assignments: [], courses: [{ id: "1", code: "CO3011", name: "LMS", lecturer: "Teacher" }], assignId: "42", go: vi.fn() }) }));
+vi.mock("../../services/assignment.service", () => ({ assignmentService: { getAssignmentById: vi.fn() } }));
+vi.mock("./FileSubmissionPanel", () => ({ default: () => <p>Panel nộp bài</p> }));
+const item = { id: "42", courseId: "1", title: "Full FILE", description: "Yêu cầu chi tiết từ API", type: "FILE" as const, deadlineAt: "2099-01-01T00:00:00Z", allowLate: false, maxScore: 10, isPublished: true, attachments: [{ id: "7", originalName: "Đề bài.pdf", sizeBytes: 123, uploadedAt: "2026-11-24T00:00:00Z", mimeType: "application/pdf" }] };
+beforeEach(() => vi.resetAllMocks()); afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+it("fetches the full assignment and downloads its authenticated attachment", async () => {
+  vi.mocked(assignmentService.getAssignmentById).mockResolvedValue(item);
+  const get = vi.spyOn(apiClient, "get").mockResolvedValue(new Blob(["pdf"]));
+  Object.defineProperty(URL, "createObjectURL", { configurable: true, value: vi.fn(() => "blob:pdf") });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  render(<MemoryRouter><StudentDetail /></MemoryRouter>);
+  expect(await screen.findByText("Yêu cầu chi tiết từ API")).toBeTruthy(); expect(screen.getByText(/Đề bài.pdf/)).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Tải xuống" }));
+  expect(get).toHaveBeenCalledWith("/assignments/42/attachments/7/download", { responseType: "blob" }); expect(click).toHaveBeenCalled();
+});
+it("shows a real failure and retries instead of loading forever", async () => {
+  vi.mocked(assignmentService.getAssignmentById).mockRejectedValueOnce({ message: "Không tìm thấy bài tập" }).mockResolvedValueOnce(item);
+  render(<MemoryRouter><StudentDetail /></MemoryRouter>);
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+  expect(await screen.findByText("Yêu cầu chi tiết từ API")).toBeTruthy();
+});

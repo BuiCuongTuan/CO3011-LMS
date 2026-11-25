@@ -22,7 +22,7 @@ vi.mock('./services/material.service', () => ({
   materialService: { getMaterials: vi.fn() },
 }));
 vi.mock('./services/assignment.service', () => ({
-  assignmentService: { getAssignments: vi.fn() },
+  assignmentService: { getAssignments: vi.fn(), getAssignmentById: vi.fn() },
 }));
 vi.mock('./services/submission.service', () => ({
   submissionService: { getMySubmissionHistory: vi.fn() },
@@ -89,6 +89,7 @@ beforeEach(() => {
   ]);
   vi.mocked(materialService.getMaterials).mockResolvedValue([]);
   vi.mocked(assignmentService.getAssignments).mockResolvedValue([]);
+  vi.mocked(assignmentService.getAssignmentById).mockResolvedValue({ id: '10', courseId: '1', title: 'Lab 1', description: 'Đề bài từ thông báo', type: 'FILE', deadlineAt: '2099-01-01T00:00:00Z', allowLate: true, maxScore: 10, isPublished: true });
   vi.mocked(submissionService.getMySubmissionHistory).mockResolvedValue([]);
   vi.mocked(notificationService.getNotifications).mockResolvedValue({
     page: 1,

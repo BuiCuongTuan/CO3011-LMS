@@ -2,8 +2,8 @@
 -- Deliberately rejects placeholders and never promotes an existing account.
 DO $$
 DECLARE
-  admin_email text := 'REPLACE_WITH_REAL_EMAIL@hcmut.edu.vn';
-  admin_name text := 'REPLACE_WITH_REAL_NAME';
+  admin_email text := 'cuong.bui789tuan@hcmut.edu.vn';
+  admin_name text := 'Bui Tuan Cuong';
 BEGIN
   IF admin_email LIKE 'REPLACE_%' OR admin_name LIKE 'REPLACE_%' THEN
     RAISE EXCEPTION 'Replace bootstrap admin email and name first';

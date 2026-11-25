@@ -1,4 +1,5 @@
 import { apiClient } from './apiClient';
+import type { GradebookResponse, SubmissionStatusResponse } from './types';
 
 export interface ReportCourse { id: string; code: string; name: string; semester: string }
 export interface ReportClass { id: string; code: string }
@@ -29,6 +30,22 @@ export interface ReportGradebook {
 
 const params = (classId?: string) => ({ params: classId ? { classId } : {} });
 export const reportService = {
+  /**
+   * [A12] Thống kê tình trạng nộp bài của sinh viên cho một bài tập (View v_assignment_student_status)
+   * GET /api/v1/assignments/:assignmentId/submission-status
+   */
+  getSubmissionStatus(assignmentId: string): Promise<SubmissionStatusResponse> {
+    return apiClient.get(`/assignments/${assignmentId}/submission-status`);
+  },
+
+  /**
+   * [A12] Xem bảng điểm tổng hợp của toàn bộ lớp học phần (View v_latest_submissions)
+   * GET /api/v1/courses/:courseId/gradebook
+   */
+  getGradebook(courseId: string): Promise<GradebookResponse> {
+    return apiClient.get(`/courses/${courseId}/gradebook`);
+  },
+
   overview: (courseId: string, classId?: string) =>
     apiClient.get<unknown, ReportOverview>(`/reports/courses/${courseId}/overview`, params(classId)),
   assignmentStatus: (courseId: string, assignmentId: string, classId?: string) =>
