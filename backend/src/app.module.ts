@@ -1,4 +1,3 @@
-import { ReportsModule } from './reports/reports.module';
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
@@ -14,6 +13,7 @@ import { GradingModule } from './grading/grading.module';
 import { QuizModule } from './quiz/quiz.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { UploadCleanupInterceptor } from './storage/upload-cleanup.interceptor';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [

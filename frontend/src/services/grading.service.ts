@@ -14,6 +14,7 @@ export interface GradingSubmission {
 export const gradingService = {
   assignments: () => apiClient.get<unknown, { items: GradingAssignment[] }>('/grading/assignments'),
   submissions: (id: number) => apiClient.get<unknown, { items: GradingSubmission[] }>(`/grading/assignments/${id}/submissions`),
+  get: (id: number) => apiClient.get<unknown, GradingSubmission>(`/submissions/${id}`),
   mine: () => apiClient.get<unknown, { items: GradingSubmission[] }>('/grades/me'),
   grade: (id: number, score: number, feedback: string) => apiClient.put<unknown, GradingSubmission>(`/submissions/${id}/grade`, { score, feedback }),
   file: (id: number) => apiClient.get<unknown, Blob>(`/submissions/${id}/file`, { responseType: 'blob' }),

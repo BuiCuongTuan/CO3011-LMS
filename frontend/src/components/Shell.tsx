@@ -37,7 +37,7 @@ const NAVS: Record<Role, { label: string; items: { view: View; icon: string; nam
           view: "l-grade", icon: "edit", name: "Chấm bài",
           badge: (s) => s.assignments.filter((a) => s.myCourses.includes(a.course)).reduce((n, a) => n + a.subs.filter((x) => x[3] !== "none" && x[4] === null).length, 0),
         },
-        { view: "l-book", icon: "chart", name: "Bảng điểm tổng hợp" },
+        { view: "l-book", icon: "chart", name: "Thống kê Báo cáo" },
         { view: "s-notifs", icon: "bell", name: "Thông báo", badge: (s) => s.unreadNotifCount ?? s.notifs.filter((n) => n.unread).length },
       ],
     },
