@@ -473,6 +473,7 @@ async remove(
   }
 
   const client = await this.db.connect();
+  const orphanPaths: string[] = [];
 
   try {
     await client.query('BEGIN');
@@ -517,12 +518,26 @@ async remove(
       );
     }
 
+    const attachments = await client.query(
+      'SELECT file_id FROM assignment_attachments WHERE assignment_id = $1', [assignmentId],
+    );
+
     // Xóa bài tập
     await client.query(
       'DELETE FROM assignments WHERE id = $1',
       [assignmentId],
     );
 
+    for (const attachment of attachments.rows) {
+      const orphan = await client.query(
+        `DELETE FROM files WHERE id = $1
+           AND NOT EXISTS (SELECT 1 FROM materials WHERE file_id = $1)
+           AND NOT EXISTS (SELECT 1 FROM assignment_attachments WHERE file_id = $1)
+           AND NOT EXISTS (SELECT 1 FROM submissions WHERE file_id = $1)
+         RETURNING file_path`, [attachment.file_id],
+      );
+      if (orphan.rows[0]) orphanPaths.push(orphan.rows[0].file_path);
+    }
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');
@@ -530,6 +545,7 @@ async remove(
   } finally {
     client.release();
   }
+  await Promise.all(orphanPaths.map((path) => removeStoredFile(path).catch(() => undefined)));
 }
 
 

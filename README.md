@@ -4,6 +4,9 @@ Deploy miễn phí với Render + Supabase + Brevo: [hướng dẫn triển khai
 Có sẵn `render.yaml`, build/start scripts ở thư mục gốc và cấu hình mẫu
 `backend/.env.production.example`. Chế độ local tiếp tục dùng Gmail SMTP và file trên đĩa.
 
+Chuyển đủ ba vai trò với một lần đăng nhập OTP cho tài khoản demo của Cường và
+thầy Tâm: [hướng dẫn bật chuyển vai trò](docs/demo-roles.md).
+
 Backend dùng NestJS (TypeScript) với Express adapter, PostgreSQL và các module `AuthModule`, `HealthModule`, `DatabaseModule`.
 
 ## A5: Đăng nhập email trường + OTP
@@ -234,6 +237,49 @@ Controller phân luồng theo định dạng yêu cầu khi nộp bài và loạ
 đăng nhập OTP thật, cookie HttpOnly và kiểm tra quyền phía backend.
 Xem [hướng dẫn cấu hình, migration và chạy thử A6/A10](docs/A6-A10-huong-dan.md).
 
-Các module A7/A11/A12 chưa được triển khai đầy đủ; màn hình tương ứng
-vẫn còn dữ liệu minh họa. A8a/A9a đã kết nối API bài tập FILE và nộp bài như mô tả ở trên.
+A7 (môn/tài liệu), A11 (thông báo) và A12 (report/gradebook) đã có API tích hợp;
+giao diện báo cáo và dashboard giảng viên dùng dữ liệu thật. Xem trạng thái nghiệm thu trong docs/submission/README.md. A8a/A9a đã kết nối API bài tập FILE và nộp bài như mô tả ở trên.
 A10 có fixture bài nộp để thử độc lập với A9.
+
+
+### Hoàn thiện assignment/submission FILE
+
+- Sinh viên xem mô tả và tải file đề bài từ API chi tiết; nộp kèm ghi chú tối đa
+  2.000 ký tự, tải từng file đã nộp, xem điểm và feedback theo lịch sử.
+- Giao diện kiểm tra PDF/DOCX/PPTX/ZIP, tối đa 10 MB; chặn nộp khi hết hạn và
+  không cho nộp trễ. Countdown dùng thời gian thực và timestamp gốc từ API;
+  backend vẫn quyết định hạn nộp bằng đồng hồ PostgreSQL.
+- Giảng viên chọn **Lưu bản nháp** hoặc **Tạo và công bố**. Trong danh sách bài
+  tập FILE, chọn **Quản lý** để sửa, gia hạn, cho nộp trễ, công bố nháp hoặc xóa
+  bài chưa có bài nộp; chọn **Đính kèm** để thêm đề trước khi công bố.
+- FILE multipart hỗ trợ `requestId` UUID tùy chọn. Một thao tác mới dùng một mã
+  mới; gửi lại cùng mã trong cùng assignment/sinh viên trả attempt đã lưu,
+  kể cả sau deadline. Giao diện giữ mã khi mất mạng và đối soát qua lịch sử.
+  Nếu kết quả COMMIT không xác định do mất kết nối, backend giữ file gốc để
+  tránh mất file của bài có thể đã được lưu.
+
+**Database đang tồn tại:** chạy
+`database/migrations/006_file_submission_request_id.sql` trước khi chạy backend
+mới. Migration chỉ thêm cột UUID nullable và unique index, không xóa lịch sử;
+chạy lại được. Database tạo mới dùng `database/schema.sql` đã bao gồm thay đổi.
+
+**Kiểm thử:** `npm.cmd --prefix frontend test` và `npm.cmd --prefix backend test`.
+Test FILE đơn vị nằm tại `backend/src/submissions/submissions.test.ts`; test
+HTTP/PostgreSQL/file thật nằm tại `submissions.integration.test.ts`, chỉ chạy
+khi `TEST_DATABASE_URL` trỏ tới database kiểm thử localhost. Có thể chạy riêng
+bằng `npm.cmd --prefix backend run test:integration:submissions`. Test dùng schema
+và thư mục upload tạm, rồi tự dọn; không dùng URL database production.
+
+
+## Báo cáo lớp và bộ hồ sơ nộp CO3011
+
+`ReportsModule` cung cấp `GET /assignments/:assignmentId/submission-status` cho
+Admin/GV phụ trách và `GET /courses/:courseId/gradebook` (SV chỉ nhận dòng của mình).
+Báo cáo dùng roster và attempt mới nhất, chỉ tổng hợp bài đã công bố; giữ riêng
+chưa nộp/chờ chấm/điểm 0. Trung bình tham khảo chuẩn hóa điểm đã chấm về /10,
+không thay điểm học phần có trọng số. Dashboard dùng 6 tuần nộp thật theo giờ VN.
+
+[Bộ hồ sơ nộp và các việc chờ xác nhận](docs/submission/README.md) gồm report PDF,
+runbook, CIL, kế hoạch, traceability, test log, closure/reflection và dữ liệu minh họa.
+Dữ liệu giờ/UAT/change giả theo yêu cầu PM được ghi rõ SIMULATED; không dùng để
+khẳng định actual, UAT hay phê duyệt thật.

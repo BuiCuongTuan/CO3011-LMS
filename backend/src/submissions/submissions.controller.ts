@@ -44,7 +44,7 @@ export class SubmissionsController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     if (req.is('multipart/form-data')) {
-      return this.submissions.submitFile(req.user!, assignmentId, file, req.body?.note);
+      return this.submissions.submitFile(req.user!, assignmentId, file, req.body?.note, req.body?.requestId);
     }
 
     if (!req.is('application/json')) {

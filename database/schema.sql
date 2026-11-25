@@ -163,6 +163,7 @@ CREATE TABLE submissions (
     assignment_id BIGINT NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
     student_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     attempt_no INT NOT NULL DEFAULT 1,
+    request_id UUID,
     status submission_status NOT NULL DEFAULT 'SUBMITTED',
     is_late BOOLEAN NOT NULL DEFAULT FALSE,
     file_id BIGINT REFERENCES files(id) ON DELETE SET NULL,
@@ -172,6 +173,7 @@ CREATE TABLE submissions (
     graded_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
     graded_at TIMESTAMPTZ,
     submitted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_submission_request UNIQUE (assignment_id, student_id, request_id),
     CONSTRAINT uq_student_assignment_attempt UNIQUE (assignment_id, student_id, attempt_no),
     CONSTRAINT uq_quiz_submission_assignment UNIQUE (id, assignment_id),
     CONSTRAINT chk_score_valid CHECK (score IS NULL OR (score >= 0 AND score <= 100))

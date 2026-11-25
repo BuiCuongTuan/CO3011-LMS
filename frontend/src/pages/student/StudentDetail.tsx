@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
-import type { Assignment } from "../../types";
+import { useEffect, useState } from "react";
+import { assignmentService } from "../../services/assignment.service";
+import { apiClient, getApiErrorMessage } from "../../services/apiClient";
+import { toAssignment } from "../../data/apiMappers";
+import type { Assignment, Course } from "../../types";
 import { useParams } from "react-router-dom";
 import { Icon } from "../../components/Icon";
 import { MineChip, StatusChip, TypeChip } from "../../components/ui";
@@ -39,41 +43,45 @@ function LateChip({ assign: a }: { assign: Assignment }) {
 }
 
 export default function StudentDetail() {
-  const app = useApp();
-  const { assignId: paramAssignId } = useParams<{ assignId: string }>();
-  const { assignments, courses, assignId, go } = app;
-
-const activeAssignId = paramAssignId || assignId;
-
-// Tìm đúng bài tập theo ID trên URL
-const a = assignments.find(
-  (x) => x.id === activeAssignId
-);
-
-// Tìm môn học tương ứng
-const c = a
-  ? courses.find((x) => x.id === a.course)
-  : undefined;
-
-// Tránh lỗi khi API chưa tải xong
-if (!a || !c) {
-  return (
-    <div className="card pad" role="status">
-      <h3>Đang tải dữ liệu bài tập...</h3>
-      <p>
-        Nếu bài tập không xuất hiện, hãy quay lại
-        danh sách bài tập và kiểm tra kết nối.
-      </p>
-      <button
-        className="btn ghost"
-        onClick={() => go("s-assign")}
-      >
-        Quay lại danh sách bài tập
-      </button>
-    </div>
-  );
+  const { assignments, courses, assignId, go } = useApp();
+  const { assignId: paramId } = useParams<{ assignId: string }>();
+  const id = paramId || assignId;
+  const [detail, setDetail] = useState<Assignment | null>(null);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setDetail(null); setError("");
+    if (!id) { setError("Không tìm thấy bài tập."); return; }
+    assignmentService.getAssignmentById(id)
+      .then((item) => { if (active) setDetail(toAssignment(item)); })
+      .catch((err) => { if (active) setError(getApiErrorMessage(err)); });
+    return () => { active = false; };
+  }, [id, retry]);
+  const course = detail && courses.find((c) => c.id === detail.course);
+  if (error) return <div className="card pad"><p role="alert">{error}</p><button className="btn" onClick={() => setRetry((n) => n + 1)}>Thử lại</button><button className="btn ghost" onClick={() => go("s-assign")}>Danh sách bài tập</button></div>;
+  if (!detail || detail.id !== id || !course) return <div className="card pad" role="status">Đang tải dữ liệu bài tập...</div>;
+  const cached = assignments.find((a) => a.id === id);
+  return <StudentDetailContent key={id} a={{ ...detail, mine: cached?.mine ?? detail.mine }} c={course} />;
 }
 
+function StudentDetailContent({ a, c }: { a: Assignment; c: Course }) {
+  const { go } = useApp();
+  const [, tick] = useState(0);
+  const [downloadError, setDownloadError] = useState("");
+  useEffect(() => {
+    const timer = window.setInterval(() => tick((n) => n + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const download = async (fileId: string, name: string) => {
+    setDownloadError("");
+    try {
+      const blob = await apiClient.get<unknown, Blob>(`/assignments/${a.id}/attachments/${fileId}/download`, { responseType: "blob" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url; link.download = name; link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) { setDownloadError(getApiErrorMessage(err)); }
+  };
 // Chỉ sử dụng dữ liệu khi đã tồn tại
 const m = a.mine;
 const urg = remainingInfo(a);
@@ -156,7 +164,15 @@ const urg = remainingInfo(a);
             <div className="d-sub">
               <span className="mono" style={{ fontWeight: 700, color: "var(--brand-ink)" }}>{c.code}</span> · {c.name} · GV {c.lecturer}
             </div>
-            <p className="d-desc">{a.desc}</p>
+            <p className="d-desc" style={{ whiteSpace: "pre-wrap" }}>{a.desc || "Chưa có mô tả."}</p>
+            {!!a.attachments?.length && <div style={{ position: "relative", zIndex: 1 }}>
+              <h4>Đề bài và tài liệu hướng dẫn</h4>
+              {a.attachments.map((file) => <div className="list-row" key={file.id}>
+                <span className="grow">{file.originalName} · {(file.sizeBytes / 1024).toFixed(1)} KB</span>
+                <button className="btn ghost sm" onClick={() => void download(file.id, file.originalName)}>Tải xuống</button>
+              </div>)}
+              {downloadError && <p role="alert">{downloadError}</p>}
+            </div>}
             <div className="meta-grid">
               <MetaCell icon="clock" lab="Hạn nộp" val={a.deadline} />
               <MetaCell icon="star" lab="Điểm tối đa" val={a.max + " điểm"} />

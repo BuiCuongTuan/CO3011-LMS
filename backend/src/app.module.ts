@@ -1,3 +1,4 @@
+import { ReportsModule } from './reports/reports.module';
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
@@ -27,6 +28,7 @@ import { UploadCleanupInterceptor } from './storage/upload-cleanup.interceptor';
     GradingModule,
     QuizModule,
     NotificationsModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: UploadCleanupInterceptor },

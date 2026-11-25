@@ -229,6 +229,7 @@ export interface AssignmentItem {
   maxScore: number;
   durationMinutes?: number;
   isPublished: boolean;
+  publishedAt?: string | null;
   attachments?: FileMetadata[];
   submissionCount?: {
     total: number;
@@ -317,6 +318,9 @@ export interface QuizSubmission {
 // 7. Submissions & Grading (A9a, A10)
 // -------------------------------------------------------------
 export interface SubmissionItem {
+  requestId?: string | null;
+  status?: 'SUBMITTED' | 'GRADED';
+  note?: string | null;
   id: string;
   assignmentId: string;
   studentId: string;
@@ -348,20 +352,26 @@ export interface QuizAnswerSubmissionPayload {
 // 8. Reports (A12)
 // -------------------------------------------------------------
 export interface SubmissionStatusItem {
-  studentId: string;
-  studentName: string;
-  studentCode: string;
-  status: "submitted" | "late" | "missing" | "graded";
-  submittedAt?: string;
-  score?: number | null;
+  studentId: number;
+  fullName: string;
+  email: string;
+  studentCode: string | null;
+  hasSubmitted: boolean;
+  latestSubmission: { id: number; assignmentId: number; studentId: number; attemptNo: number; status: "SUBMITTED" | "GRADED"; isLate: boolean; submittedAt: string; score: number | null; feedback: string | null; note: string | null } | null;
 }
-
+export interface SubmissionStatusResponse {
+  assignmentId: number; totalStudents: number; submittedCount: number; lateCount: number; gradedCount: number;
+  items: SubmissionStatusItem[];
+}
+export interface GradebookAssignment { id: number; title: string; type: "FILE" | "QUIZ"; maxScore: number; deadlineAt: string }
 export interface GradebookItem {
-  studentId: string;
-  studentName: string;
-  studentCode: string;
-  scores: Record<string, number | null>; // assignmentId -> score
-  totalAverage?: number;
+  studentId: number; fullName: string; email: string; studentCode: string | null; average10: number | null;
+  grades: { assignmentId: number; status: "NOT_SUBMITTED" | "SUBMITTED" | "GRADED"; score: number | null; isLate: boolean | null; attemptNo: number | null; submissionId: number | null; submittedAt: string | null }[];
+}
+export interface SubmissionWeek { weekStart: string; count: number }
+export interface GradebookResponse {
+  courseId: number; course: { code: string; name: string }; assignments: GradebookAssignment[]; rows: GradebookItem[];
+  weeks: SubmissionWeek[]; averageRule: string;
 }
 
 // -------------------------------------------------------------

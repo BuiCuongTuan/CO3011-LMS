@@ -69,6 +69,8 @@ test('quiz HTTP E2E after upgrading a full legacy database', { skip: !testUrl, t
       assert.deepEqual((await pool!.query('SELECT assignment_id FROM quiz_answers')).rows, [{ assignment_id: '2' }]);
     });
 
+    await pool.query(readFileSync(resolve(__dirname, '../../../database/migrations/006_file_submission_request_id.sql'), 'utf8'));
+
     process.env.DATABASE_URL = url.toString();
     process.env.JWT_SECRET = 'j'.repeat(32);
     process.env.OTP_SECRET = 'o'.repeat(32);

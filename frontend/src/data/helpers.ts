@@ -33,19 +33,11 @@ export function courseById(id: string | undefined, courses: Course[] = COURSES):
 
 export function parseDeadline(s: string): Date | null {
   const m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,\s*(\d{1,2}):(\d{2}))?/);
-  return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 23), +(m[5] || 59), 0) : null;
+  return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] ?? 23), +(m[5] ?? 59), 0) : null;
 }
 
-let _cdBase: number | null = null;
-let _cdStart = 0;
 export function demoNow(): Date {
-  const real = new Date();
-  if (real.getFullYear() === 2026 && real.getMonth() === 9) return real;
-  if (!_cdBase) {
-    _cdBase = new Date(2026, 9, 19, 16, 45, 0).getTime();
-    _cdStart = Date.now();
-  }
-  return new Date(_cdBase + (Date.now() - _cdStart));
+  return new Date();
 }
 
 // level: done | critical (<1 day / overdue) | urgent (<3 days) | ok
@@ -54,7 +46,7 @@ export function remainingInfo(a: Assignment, now: Date = demoNow()): RemainingIn
     return { level: "done" as RemainingLevel, label: "Đã có điểm " + fmtScore(a.mine.score) + "/" + a.max, ms: Infinity };
   if (a.mine && a.mine.state === "submitted")
     return { level: "done" as RemainingLevel, label: "Đã nộp · chờ chấm", ms: Infinity };
-  const dl = parseDeadline(a.deadline);
+  const dl = a.deadlineAt ? new Date(a.deadlineAt) : parseDeadline(a.deadline);
   if (!dl) return { level: "ok" as RemainingLevel, label: "", ms: Infinity };
   const ms = dl.getTime() - now.getTime();
   if (ms < 0) return { level: "critical" as RemainingLevel, label: "Đã quá hạn", ms };
@@ -71,7 +63,7 @@ export function remainingInfo(a: Assignment, now: Date = demoNow()): RemainingIn
 }
 
 export function countdownLabel(a: Assignment, now: Date = demoNow()): string {
-  const dl = parseDeadline(a.deadline);
+  const dl = a.deadlineAt ? new Date(a.deadlineAt) : parseDeadline(a.deadline);
   if (!dl) return "";
   const ms = dl.getTime() - now.getTime();
   if (ms < 0) return "Đã quá hạn";

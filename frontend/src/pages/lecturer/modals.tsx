@@ -38,9 +38,10 @@ function CreateAssignBody({ courseId }: { courseId: string }) {
   const [allowLate, setAllowLate] = useState(true);
   const [desc, setDesc] = useState("");
   const [busy, setBusy] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
 
 
-const save = async () => {
+const save = async (shouldPublish: boolean) => {
   if (busy) return;
 
   if (!title.trim()) {
@@ -70,7 +71,7 @@ const save = async () => {
     return;
   }
 
-  if (!Number.isFinite(score) || score <= 0 || score > 100) {
+  if (!Number.isFinite(score) || score < 1 || score > 100) {
     app.toast("Điểm tối đa phải từ 1 đến 100.", "alert");
     return;
   }
@@ -81,24 +82,19 @@ const save = async () => {
   let published = false;
 
   try {
-    // 1. Tạo bài tập thật trên Backend
-    const created = await assignmentService.createAssignment(
-      courseId,
-      {
-        title: title.trim(),
-        description: desc.trim(),
-        type: "FILE",
-        deadlineAt: deadlineDate.toISOString(),
-        allowLate,
-        maxScore: score,
-      }
-    );
-
+    const payload = {
+      title: title.trim(), description: desc.trim(), type: "FILE" as const,
+      deadlineAt: deadlineDate.toISOString(), allowLate, maxScore: score,
+    };
+    const created = savedId
+      ? await assignmentService.updateAssignment(savedId, payload)
+      : await assignmentService.createAssignment(courseId, payload);
     createdId = created.id;
-
-    // 2. Công bố bài tập
-    await assignmentService.publishAssignment(created.id);
-    published = true;
+    setSavedId(created.id);
+    if (shouldPublish) {
+      await assignmentService.publishAssignment(created.id);
+      published = true;
+    }
 
     // 3. Tải lại dữ liệu từ PostgreSQL
     await app.reloadCourses();
@@ -107,7 +103,7 @@ const save = async () => {
     app.closeModal();
 
     app.toast(
-      "<b>Đã tạo và công bố bài tập!</b> Dữ liệu đã lưu trên hệ thống.",
+      shouldPublish ? "Đã tạo và công bố bài tập!" : "Đã lưu bản nháp. Bạn có thể thêm file đề bài trước khi công bố.",
       "checkCircle"
     );
 
@@ -118,6 +114,7 @@ const save = async () => {
 
   } catch (error) {
     console.error("[A8a] Lỗi tạo bài tập:", error);
+    if (createdId && !published) await app.reloadCourses().catch(() => undefined);
 
     if (published) {
       app.toast(
@@ -126,12 +123,12 @@ const save = async () => {
       );
     } else if (createdId) {
       app.toast(
-        "Bài tập đã tạo nhưng công bố thất bại. Kiểm tra bản nháp trước khi thử lại.",
+        "Bản nháp đã được lưu. Bạn có thể thử lại thao tác hoặc đóng để quản lý bản nháp trong danh sách.",
         "alert"
       );
     } else {
       app.toast(
-        "Không tạo được bài tập. Kiểm tra Console để xem lỗi.",
+        getApiErrorMessage(error, "Không tạo được bài tập."),
         "alert"
       );
     }
@@ -201,8 +198,9 @@ const save = async () => {
       </div>
       <div className="modal-foot">
         <button className="btn ghost" onClick={app.closeModal}>Hủy</button>
-        <button className="btn" onClick={save} disabled={busy}>
-          <Icon name="plus" size={15} /> Tạo bài tập
+        <button className="btn ghost" onClick={() => void save(false)} disabled={busy}>Lưu bản nháp</button>
+        <button className="btn" onClick={() => void save(true)} disabled={busy}>
+          <Icon name="plus" size={15} /> Tạo và công bố
         </button>
       </div>
     </>
@@ -216,7 +214,7 @@ export function useCreateAssign() {
     openModal({
       icon: "clipboard",
       title: "Tạo bài tập mới — " + c.code,
-      desc: "Giao bài cho lớp " + c.code + " · sinh viên nhận thông báo trong ứng dụng ngay khi tạo.",
+      desc: "Giao bài cho lớp " + c.code + " · sinh viên nhận thông báo trong ứng dụng khi công bố.",
       wide: true,
       body: <CreateAssignBody courseId={c.id} />,
     });
