@@ -75,6 +75,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notifTotal, setNotifTotal] = useState(0);
   const [notifsLoading, setNotifsLoading] = useState(false);
   const [notifError, setNotifError] = useState("");
+  const [coursesLoading, setCoursesLoading] = useState(false);
+  const [coursesError, setCoursesError] = useState("");
   const [users, setUsers] = useState(INITIAL_USERS);
 
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -208,11 +210,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setNotifTotal(0);
       setNotifsLoading(false);
       setNotifError("");
+      setCoursesLoading(false);
+      setCoursesError("");
       return;
     }
-    reloadCourses().catch((error) => {
-      console.error("Không tải được dữ liệu học tập:", error);
-    });
+    setCoursesLoading(true);
+    setCoursesError("");
+    reloadCourses()
+      .catch((error) => {
+        console.error("Không tải được dữ liệu học tập:", error);
+        setCoursesError(getApiErrorMessage(error, "Không thể tải danh sách môn học."));
+      })
+      .finally(() => setCoursesLoading(false));
   }, [auth.isAuthenticated, auth.role, reloadCourses]);
 
   // Đồng bộ thông báo in-app thật từ backend khi đăng nhập, khi focus cửa sổ và định kỳ
@@ -363,6 +372,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     people: auth.people,
     view, courseId, assignId, courseTab, gradeSel, userFilter, setUserFilter,
     courses, assignments, notifs, unreadNotifCount, notifTotal, notifsLoading, notifError,
+    coursesLoading, coursesError,
     users, materials, setMaterials, reloadCourses, reloadMaterials, reloadNotifications, myCourses, setMyCourses,
     setCourses, setAssignments, setNotifs, setUsers,
     go, toast, openModal, closeModal, openConfirm,

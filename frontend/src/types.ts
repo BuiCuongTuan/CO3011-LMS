@@ -213,6 +213,8 @@ export interface AppContextValue {
   notifTotal: number;
   notifsLoading: boolean;
   notifError: string;
+  coursesLoading: boolean;
+  coursesError: string;
   users: AdminUser[];
   materials: MaterialsByCourse;
   setMaterials: React.Dispatch<React.SetStateAction<MaterialsByCourse>>;
