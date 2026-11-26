@@ -95,9 +95,8 @@ describe('A10 grading and student result UI', () => {
     await actor.type(screen.getByLabelText('Điểm (tối đa 10)'), '8,5');
     await actor.type(screen.getByLabelText('Phản hồi'), 'Bài làm tốt.');
     await actor.click(screen.getByRole('button', { name: 'Lưu điểm & phản hồi' }));
-    await screen.findByText('Đã lưu điểm và phản hồi. Sinh viên có thể xem kết quả.');
+    expect(await screen.findByText('8.5/10')).toBeTruthy();
     expect(gradingService.grade).toHaveBeenCalledWith(1, 8.5, 'Bài làm tốt.');
-    expect(screen.getByText('8.5/10')).toBeTruthy();
   });
   it('renders real student feedback as text and refreshes from the API', async () => {
     vi.mocked(gradingService.mine).mockResolvedValueOnce({ items: [{ ...submission, status: 'GRADED', score: 8.5, feedback: '<img src=x onerror=alert(1)>' }] })

@@ -3,8 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import { gradingService } from '../../services/grading.service';
 import type { GradingAssignment, GradingSubmission } from '../../services/grading.service';
 import { getApiErrorMessage } from '../../services/apiClient';
+import { useApp } from '../../context/AppContext';
+
+const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
 export default function Grade() {
+  const { toast } = useApp();
   const [params, setParams] = useSearchParams();
   const [assignments, setAssignments] = useState<GradingAssignment[]>([]);
   const [submissions, setSubmissions] = useState<GradingSubmission[]>([]);
@@ -72,8 +76,8 @@ export default function Grade() {
     try {
       const updated = await gradingService.grade(selected.id, value, feedback);
       setSubmissions((list) => list.map((item) => item.id === updated.id ? updated : item)); setSelected(updated);
-      setScore(String(updated.score)); setFeedback(updated.feedback || ''); setMessage('Đã lưu điểm và phản hồi. Sinh viên có thể xem kết quả.');
-    } catch (err) { setError(getApiErrorMessage(err)); }
+      setScore(String(updated.score)); setFeedback(updated.feedback || ''); toast(`Đã lưu điểm cho <b>${esc(updated.studentName)}</b>: ${updated.score}/${updated.maxScore}. Sinh viên đã có thể xem kết quả.`);
+    } catch (err) { const msg = getApiErrorMessage(err); setError(msg); toast(esc(msg), 'alert'); }
     finally { setBusy(false); }
   };
   const download = async () => {
