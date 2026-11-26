@@ -1,15 +1,17 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Gradebook from './Gradebook';
 import { courseService } from '../../services/course.service';
 import { reportService } from '../../services/report.service';
 import { gradingService } from '../../services/grading.service';
+import { downloadGradebookExcel } from './gradebookExcel';
 
 vi.mock('../../services/course.service', () => ({ courseService: { getCourses: vi.fn(), getCourseClasses: vi.fn() } }));
 vi.mock('../../services/report.service', () => ({ reportService: { overview: vi.fn(), assignmentStatus: vi.fn(), gradebook: vi.fn() } }));
 vi.mock('../../services/grading.service', () => ({ gradingService: { get: vi.fn(), file: vi.fn() } }));
+vi.mock('./gradebookExcel', () => ({ downloadGradebookExcel: vi.fn() }));
 
 const assignment = { id: '10', title: 'Bài FILE', type: 'FILE' as const, deadlineAt: '2026-11-22T00:00:00Z', maxScore: 10 };
 const overview = { course: { id: '1', code: 'CO3011', name: 'LMS', semester: '261' },
@@ -74,4 +76,38 @@ it('keeps the status table visible if downloading a submission fails', async () 
   await user.click(within(screen.getByText('Bình').closest('tr')!).getByRole('button', { name: 'Tải bài nộp' }));
   expect((await screen.findByRole('alert')).textContent).toContain('Tệp không còn trong kho lưu trữ.');
   expect(screen.getByText('Bình')).toBeTruthy();
+});
+
+it('exports the entire selected class even when the search narrows visible students', async () => {
+  const user = userEvent.setup();
+  setup('gradebook');
+  await screen.findByText('Chi');
+  await user.type(screen.getByLabelText('Tìm sinh viên trong bảng điểm'), 'Chi');
+  expect(screen.queryByText('An')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Xuất Excel' }));
+  await waitFor(() => expect(downloadGradebookExcel).toHaveBeenCalledOnce());
+  const exported = vi.mocked(downloadGradebookExcel).mock.calls[0][0];
+  expect(exported.course.id).toBe('1');
+  expect(exported.classInfo?.id).toBe('2');
+  expect(exported.students).toHaveLength(3);
+});
+
+it('shows an export failure and allows retry without losing the gradebook', async () => {
+  const user = userEvent.setup();
+  vi.mocked(downloadGradebookExcel).mockRejectedValueOnce(new Error('Write failed')).mockResolvedValueOnce(undefined);
+  setup('gradebook');
+  await screen.findByText('Chi');
+  await user.click(screen.getByRole('button', { name: 'Xuất Excel' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('Không xuất được');
+  expect(screen.getByText('Chi')).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'Xuất Excel' }));
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  expect(downloadGradebookExcel).toHaveBeenCalledTimes(2);
+});
+
+it('disables export when the class has no students', async () => {
+  vi.mocked(reportService.gradebook).mockResolvedValueOnce({ course: overview.course, classInfo: overview.classInfo, assignments: [], students: [] });
+  setup('gradebook');
+  await screen.findByText('Không có sinh viên phù hợp.');
+  expect((screen.getByRole('button', { name: 'Xuất Excel' }) as HTMLButtonElement).disabled).toBe(true);
 });

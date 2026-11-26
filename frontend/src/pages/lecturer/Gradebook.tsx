@@ -34,6 +34,8 @@ export default function Gradebook() {
   const [loading, setLoading] = useState(false);
   const [retry, setRetry] = useState(0);
   const [fileBusy, setFileBusy] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
 
   const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -63,7 +65,7 @@ export default function Gradebook() {
 
   useEffect(() => {
     let active = true;
-    setOverview(null); setStatus(null); setGradebook(null); setError(''); setActionError('');
+    setOverview(null); setStatus(null); setGradebook(null); setError(''); setActionError(''); setExportError('');
     if (!courseId) return;
     setLoading(true);
     const load = async () => {
@@ -99,6 +101,16 @@ export default function Gradebook() {
     matches(row.studentName, row.studentCode, query)), [gradebook, query]);
   const openSubmission = (assignment: string, submission: string) =>
     navigate(`/lecturer/grading?assignId=${encodeURIComponent(assignment)}&submissionId=${encodeURIComponent(submission)}`);
+  const exportExcel = async () => {
+    if (!gradebook || exporting || gradebook.course.id !== courseId || (gradebook.classInfo?.id ?? '') !== classId) return;
+    setExporting(true); setExportError('');
+    try {
+      const { downloadGradebookExcel } = await import('./gradebookExcel');
+      await downloadGradebookExcel(gradebook);
+    } catch {
+      setExportError('Không xuất được bảng điểm Excel. Vui lòng thử lại.');
+    } finally { setExporting(false); }
+  };
   const download = async (row: ReportStatusRow) => {
     if (!row.submissionId) return;
     setFileBusy(row.submissionId); setActionError('');
@@ -149,7 +161,7 @@ export default function Gradebook() {
       <div className="card pad reports-toolbar"><label>Bài tập<select aria-label="Chọn bài tập" value={status?.assignment.id || assignmentId || overview.assignments[0]?.id || ''} onChange={(event) => update({ assignmentId: event.target.value })}>
         {overview.assignments.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.type}</option>)}
       </select></label>
-        <label>Tìm sinh viên<div className="search-box"><Icon name="search" size={16} /><input aria-label="Tìm sinh viên" placeholder="Tên hoặc MSSV" value={query} onChange={(event) => setQuery(event.target.value)} /></div></label>
+        <label>Tìm sinh viên<div className="reports-search"><Icon name="search" size={16} /><input aria-label="Tìm sinh viên" placeholder="Tên hoặc MSSV" value={query} onChange={(event) => setQuery(event.target.value)} /></div></label>
         <label>Trạng thái<select aria-label="Lọc trạng thái" value={filter} onChange={(event) => setFilter(event.target.value as Filter)}>
           <option value="all">Tất cả</option><option value="missing">Chưa nộp</option><option value="submitted">Đã nộp</option><option value="late">Nộp trễ</option><option value="pending">Chưa chấm</option>
         </select></label></div>
@@ -170,8 +182,12 @@ export default function Gradebook() {
         </tbody></table></div> : <div className="card pad">Chưa có bài tập đã công bố.</div>}
     </>}
     {!loading && !error && gradebook && tab === 'gradebook' && <>
-      <div className="card pad reports-toolbar"><div><b>Điểm theo từng bài</b><p>“Chưa nộp” và “Chưa chấm” được phân biệt riêng.</p></div>
-        <div className="search-box"><Icon name="search" size={16} /><input aria-label="Tìm sinh viên trong bảng điểm" placeholder="Tên hoặc MSSV" value={query} onChange={(event) => setQuery(event.target.value)} /></div></div>
+      <div className="card pad reports-toolbar"><div><b>Điểm theo từng bài</b><p>“Chưa nộp” và “Chưa chấm” được phân biệt riêng.</p>
+        <p>Excel gồm toàn bộ sinh viên của môn/lớp đang chọn, không áp dụng ô tìm kiếm.</p></div>
+        <button type="button" className="btn soft sm" disabled={exporting || !gradebook.students.length || gradebook.course.id !== courseId || (gradebook.classInfo?.id ?? '') !== classId}
+          onClick={() => void exportExcel()}>{exporting ? 'Đang xuất Excel…' : 'Xuất Excel'}</button>
+        <div className="reports-search"><Icon name="search" size={16} /><input aria-label="Tìm sinh viên trong bảng điểm" placeholder="Tên hoặc MSSV" value={query} onChange={(event) => setQuery(event.target.value)} /></div></div>
+      {exportError && <div className="note-box" role="alert">{exportError}</div>}
       <div className="card table-wrap"><table><thead><tr><th>Sinh viên</th><th>MSSV</th>{gradebook.assignments.map((item) => <th key={item.id} title={item.title}>{item.title}<small>{item.type} · /{item.maxScore}</small></th>)}</tr></thead><tbody>
         {shownGrades.map((row) => <tr key={row.studentId}><td className="cell-main"><b>{row.studentName}</b></td><td className="mono">{row.studentCode}</td>
           {gradebook.assignments.map((item) => { const cell = row.results[item.id]; return <td key={item.id}>{!cell?.submissionId ? <span className="reports-muted">Chưa nộp</span> : <button className="link-btn" title="Mở bài nộp hoặc kết quả" onClick={() => openSubmission(item.id, cell.submissionId!)}>{cell.gradingStatus === 'GRADED' && cell.score !== null ? `${cell.score}/${item.maxScore}` : 'Chưa chấm'}{cell.isLate ? ' · Trễ' : ''}</button>}</td>; })}
