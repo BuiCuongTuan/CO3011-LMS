@@ -30,12 +30,29 @@ export class GradingService {
     return { items: rows };
   }
 
-  async submissions(assignmentId: number, actor: AuthUser) {
+  async submissions(assignmentId: number, actor: AuthUser, classId?: string) {
+    if (classId !== undefined && !/^\d+$/.test(classId)) throw new ApiError(400, 'VALIDATION_ERROR', 'classId không hợp lệ.');
     const assignment = await this.db.query('SELECT course_id FROM assignments WHERE id = $1', [assignmentId]);
     if (!assignment.rows.length) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy bài tập.');
     await this.requireLecturer(assignment.rows[0].course_id, actor);
+    // Giảng viên chỉ chấm sinh viên thuộc các lớp mình phụ trách; admin xem tất cả.
+    // Môn đã chia lớp mà giảng viên chưa được gán lớp nào thì danh sách trống. Môn chưa có lớp nào thì không có gì để phân.
+    let classIds: string[] | null = classId === undefined ? null : [classId];
+    if (actor.role === 'LECTURER') {
+      const classes = await this.db.query<{ id: string; mine: boolean }>(`SELECT c.id::text AS id,
+        EXISTS (SELECT 1 FROM class_members cm WHERE cm.class_id = c.id AND cm.user_id = $2) AS mine
+        FROM course_classes c WHERE c.course_id = $1`, [assignment.rows[0].course_id, actor.id]);
+      if (classes.rows.length) {
+        const own = classes.rows.filter((r) => r.mine).map((r) => r.id);
+        if (classId !== undefined && !own.includes(classId)) throw new ApiError(403, 'FORBIDDEN', 'Bạn không phụ trách lớp này.');
+        classIds = classId === undefined ? own : [classId];
+      }
+    }
     const { rows } = await this.db.query(`SELECT ${submissionFields} FROM v_latest_submissions s ${submissionJoins}
-      WHERE s.assignment_id = $1 ORDER BY u.full_name, s.student_id`, [assignmentId]);
+      WHERE s.assignment_id = $1
+        AND ($2::bigint[] IS NULL OR EXISTS (SELECT 1 FROM class_members cm
+          WHERE cm.class_id = ANY($2::bigint[]) AND cm.course_id = a.course_id AND cm.user_id = s.student_id))
+      ORDER BY u.full_name, s.student_id`, [assignmentId, classIds]);
     return { items: rows };
   }
 
@@ -53,6 +70,26 @@ export class GradingService {
       if (submission.studentId !== actor.id) throw new ApiError(403, 'FORBIDDEN', 'Bạn chỉ được xem bài nộp của mình.');
     } else { await this.requireLecturer(submission.courseId, actor); }
     return submission;
+  }
+
+  /** Chi tiết bài làm trắc nghiệm của một lần nộp (giảng viên/admin của môn): từng câu, đáp án đã chọn và đáp án đúng. */
+  async quizAnswers(id: number, actor: AuthUser) {
+    const sub = await this.db.query(
+      `SELECT s.id, s.assignment_id, a.course_id, a.type FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.id = $1`, [id]);
+    if (!sub.rows.length) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy bài nộp.');
+    const row = sub.rows[0];
+    await this.requireLecturer(row.course_id, actor);
+    if (row.type !== 'QUIZ') throw new ApiError(400, 'VALIDATION_ERROR', 'Chỉ bài trắc nghiệm mới có chi tiết đáp án.');
+    const { rows } = await this.db.query(`SELECT q.id::int AS "questionId", q.position, q.content, q.points::float8 AS points,
+        so.id::int AS "selectedOptionId", so.content AS "selectedContent",
+        co.id::int AS "correctOptionId", co.content AS "correctContent",
+        COALESCE(so.id = co.id, FALSE) AS "isCorrect"
+      FROM quiz_questions q
+      LEFT JOIN quiz_answers qa ON qa.question_id = q.id AND qa.submission_id = $1
+      LEFT JOIN quiz_options so ON so.id = qa.selected_option_id
+      LEFT JOIN quiz_options co ON co.question_id = q.id AND co.is_correct
+      WHERE q.assignment_id = $2 ORDER BY q.position`, [id, row.assignment_id]);
+    return { submissionId: id, items: rows };
   }
 
   private async requireLecturer(courseId: number, actor: AuthUser) {

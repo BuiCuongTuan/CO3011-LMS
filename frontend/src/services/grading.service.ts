@@ -11,9 +11,15 @@ export interface GradingSubmission {
   courseId: number; courseCode: string; courseName: string; studentName: string; studentCode: string;
   fileId: number | null; fileName: string | null;
 }
+export interface QuizAnswerDetail {
+  questionId: number; position: number; content: string; points: number;
+  selectedOptionId: number | null; selectedContent: string | null;
+  correctOptionId: number | null; correctContent: string | null; isCorrect: boolean;
+}
 export const gradingService = {
+  quizAnswers: (id: number) => apiClient.get<unknown, { submissionId: number; items: QuizAnswerDetail[] }>(`/submissions/${id}/quiz-answers`),
   assignments: () => apiClient.get<unknown, { items: GradingAssignment[] }>('/grading/assignments'),
-  submissions: (id: number) => apiClient.get<unknown, { items: GradingSubmission[] }>(`/grading/assignments/${id}/submissions`),
+  submissions: (id: number, classId?: string) => apiClient.get<unknown, { items: GradingSubmission[] }>(`/grading/assignments/${id}/submissions`, { params: classId ? { classId } : {} }),
   get: (id: number) => apiClient.get<unknown, GradingSubmission>(`/submissions/${id}`),
   mine: () => apiClient.get<unknown, { items: GradingSubmission[] }>('/grades/me'),
   grade: (id: number, score: number, feedback: string) => apiClient.put<unknown, GradingSubmission>(`/submissions/${id}/grade`, { score, feedback }),

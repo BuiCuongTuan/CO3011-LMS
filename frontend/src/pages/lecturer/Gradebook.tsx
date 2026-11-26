@@ -7,6 +7,7 @@ import { gradingService } from '../../services/grading.service';
 import { reportService } from '../../services/report.service';
 import type { ReportAssignmentStatus, ReportGradebook, ReportOverview, ReportStatusRow } from '../../services/report.service';
 import type { CourseClassItem, CourseItem } from '../../services/types';
+import GradebookSummary from './GradebookSummary';
 import './reports.css';
 
 type Tab = 'overview' | 'status' | 'gradebook';
@@ -97,10 +98,11 @@ export default function Gradebook() {
     if (filter === 'pending') return row.gradingStatus === 'SUBMITTED';
     return true;
   }), [status, query, filter]);
-  const shownGrades = useMemo(() => (gradebook?.students || []).filter((row) =>
-    matches(row.studentName, row.studentCode, query)), [gradebook, query]);
-  const openSubmission = (assignment: string, submission: string) =>
-    navigate(`/lecturer/grading?assignId=${encodeURIComponent(assignment)}&submissionId=${encodeURIComponent(submission)}`);
+  // Bài FILE mở trang chấm điểm; bài QUIZ (tự chấm) mở thẳng trang chi tiết bài làm của sinh viên đó
+  const openSubmission = (assignment: string, submission: string, type: string) =>
+    navigate(type === 'QUIZ'
+      ? `/lecturer/grading/quiz/${encodeURIComponent(submission)}?assignId=${encodeURIComponent(assignment)}`
+      : `/lecturer/grading?assignId=${encodeURIComponent(assignment)}&submissionId=${encodeURIComponent(submission)}`);
   const exportExcel = async () => {
     if (!gradebook || exporting || gradebook.course.id !== courseId || (gradebook.classInfo?.id ?? '') !== classId) return;
     setExporting(true); setExportError('');
@@ -175,26 +177,20 @@ export default function Gradebook() {
             <td>{row.gradingStatus === 'GRADED' ? 'Đã chấm' : row.gradingStatus === 'SUBMITTED' ? 'Chưa chấm' : '—'}</td>
             <td>{row.submissionId && <span className="reports-actions">
               {status.assignment.type === 'FILE' && <button className="link-btn" disabled={fileBusy === row.submissionId} onClick={() => void download(row)}>Tải bài nộp</button>}
-              <button className="link-btn" onClick={() => openSubmission(status.assignment.id, row.submissionId!)}>{status.assignment.type === 'FILE' ? 'Chấm điểm' : 'Xem kết quả'}</button>
+              <button className="link-btn" onClick={() => openSubmission(status.assignment.id, row.submissionId!, status.assignment.type)}>{status.assignment.type === 'FILE' ? 'Chấm điểm' : 'Xem kết quả'}</button>
             </span>}</td>
           </tr>)}
           {!shownStatus.length && <tr><td colSpan={8}>Không có sinh viên phù hợp bộ lọc.</td></tr>}
         </tbody></table></div> : <div className="card pad">Chưa có bài tập đã công bố.</div>}
     </>}
     {!loading && !error && gradebook && tab === 'gradebook' && <>
-      <div className="card pad reports-toolbar"><div><b>Điểm theo từng bài</b><p>“Chưa nộp” và “Chưa chấm” được phân biệt riêng.</p>
+      <div className="card pad reports-toolbar"><div><b>Bảng điểm tổng hợp</b><p>Mỗi sinh viên một dòng; điểm từng bài nằm trong phần mở rộng của dòng.</p>
         <p>Excel gồm toàn bộ sinh viên của môn/lớp đang chọn, không áp dụng ô tìm kiếm.</p></div>
         <button type="button" className="btn soft sm" disabled={exporting || !gradebook.students.length || gradebook.course.id !== courseId || (gradebook.classInfo?.id ?? '') !== classId}
           onClick={() => void exportExcel()}>{exporting ? 'Đang xuất Excel…' : 'Xuất Excel'}</button>
         <div className="reports-search"><Icon name="search" size={16} /><input aria-label="Tìm sinh viên trong bảng điểm" placeholder="Tên hoặc MSSV" value={query} onChange={(event) => setQuery(event.target.value)} /></div></div>
       {exportError && <div className="note-box" role="alert">{exportError}</div>}
-      <div className="card table-wrap"><table><thead><tr><th>Sinh viên</th><th>MSSV</th>{gradebook.assignments.map((item) => <th key={item.id} title={item.title}>{item.title}<small>{item.type} · /{item.maxScore}</small></th>)}</tr></thead><tbody>
-        {shownGrades.map((row) => <tr key={row.studentId}><td className="cell-main"><b>{row.studentName}</b></td><td className="mono">{row.studentCode}</td>
-          {gradebook.assignments.map((item) => { const cell = row.results[item.id]; return <td key={item.id}>{!cell?.submissionId ? <span className="reports-muted">Chưa nộp</span> : <button className="link-btn" title="Mở bài nộp hoặc kết quả" onClick={() => openSubmission(item.id, cell.submissionId!)}>{cell.gradingStatus === 'GRADED' && cell.score !== null ? `${cell.score}/${item.maxScore}` : 'Chưa chấm'}{cell.isLate ? ' · Trễ' : ''}</button>}</td>; })}
-        </tr>)}
-        {!shownGrades.length && <tr><td colSpan={gradebook.assignments.length + 2}>Không có sinh viên phù hợp.</td></tr>}
-      </tbody></table></div>
-      {!gradebook.assignments.length && <p>Chưa có bài tập đã công bố trong môn này.</p>}
+      <GradebookSummary gradebook={gradebook} query={query} onOpen={openSubmission} />
     </>}
   </section>;
 }

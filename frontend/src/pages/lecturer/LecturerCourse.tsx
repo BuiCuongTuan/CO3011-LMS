@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { materialService } from "../../services/material.service";
 import { getApiErrorMessage } from "../../services/apiClient";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -75,9 +75,16 @@ export default function LecturerCourse() {
   const renameMaterial = useRenameMaterial();
   const createAssign = useCreateAssign();
   const manageAttachments = useManageAttachments();
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | "file" | "quiz">("all");
   if (!c) return <p style={{ color: "var(--muted)" }}>{courses.length ? "Không tìm thấy môn học." : "Đang tải môn học…"}</p>;
   const mats = materials[c.id] || [];
   const assigns = assignments.filter((a) => a.course === c.id);
+  const shownAssigns = assigns.filter(
+    (a) =>
+      (statusFilter === "all" || (statusFilter === "draft") === (a.published === false)) &&
+      (typeFilter === "all" || a.type === typeFilter),
+  );
   const activeTabCandidate = tabParam || courseTab;
   const tab = ["overview", "materials", "assigns", "roster"].includes(activeTabCandidate) ? activeTabCandidate : "overview";
   const setTab = (t: CourseTab) => go("l-course", { courseId: c.id, tab: t });
@@ -126,7 +133,22 @@ export default function LecturerCourse() {
           </button>
         </div>
         {assigns.length ? (
-          assigns.map((a, i) => (
+          <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+            <select className="input" aria-label="Lọc theo trạng thái" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}>
+              <option value="all">Tất cả trạng thái</option>
+              <option value="published">Đã công bố</option>
+              <option value="draft">Nháp</option>
+            </select>
+            <select className="input" aria-label="Lọc theo loại" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}>
+              <option value="all">Tất cả loại</option>
+              <option value="file">Nộp file</option>
+              <option value="quiz">Quiz</option>
+            </select>
+          </div>
+        ) : null}
+        {assigns.length && !shownAssigns.length ? <p className="chart-note">Không có bài tập nào khớp bộ lọc.</p> : null}
+        {assigns.length ? (
+          shownAssigns.map((a, i) => (
             <LectAssignRow
               key={a.id}
               assign={a}

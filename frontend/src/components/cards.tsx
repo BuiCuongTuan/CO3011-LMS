@@ -16,7 +16,7 @@ export function CourseCard({ course: c, className }: { course: Course; className
     <button
       type="button"
       className={"card course-card" + (className ? " " + className : "")}
-      onClick={() => go(role === "lecturer" ? "l-course" : "s-course", { courseId: c.id, tab: "materials" })}
+      onClick={() => go(role === "lecturer" ? "l-course" : "s-course", { courseId: c.id, tab: role === "lecturer" ? "overview" : "materials" })}
     >
       <div className={"course-banner " + c.banner}>
         <span className="code">{c.code}</span>
@@ -98,7 +98,10 @@ export function LectAssignRow({
         <Icon name={a.type === "quiz" ? "zap" : "fileText"} size={27} />
       </div>
       <div className="assign-main">
-        <h5 title={a.title}>{a.title}</h5>
+        <h5 title={a.title}>
+          {a.title}
+          {a.published === false ? <span className="chip amber" style={{ marginLeft: 8, verticalAlign: "middle" }}><i className="dot" />Nháp</span> : null}
+        </h5>
         <div className="sub">
           Hạn nộp: <b style={{ color: "var(--ink-2)" }}>{a.deadline}</b> · Đã nộp {cnt.done}/{cnt.total}
           {cnt.waiting ? <> · <b style={{ color: "var(--amber)" }}>{cnt.waiting} chờ chấm</b></> : null}
