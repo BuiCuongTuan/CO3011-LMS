@@ -3,9 +3,23 @@ import { useSearchParams } from 'react-router-dom';
 import { gradingService } from '../../services/grading.service';
 import type { GradingAssignment, GradingSubmission } from '../../services/grading.service';
 import { getApiErrorMessage } from '../../services/apiClient';
+import { Icon } from '../../components/Icon';
 import { useApp } from '../../context/AppContext';
 
 const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
+// Ô nhập/chọn kích thước "small" (36px) kiểu MUI outlined; focus đổi viền + viền trong 1px (không bị cắt bởi overflow).
+const controlStyle: React.CSSProperties = {
+  boxSizing: 'border-box', width: '100%', height: 36, margin: 0, padding: '0 12px', fontSize: 14, lineHeight: '20px',
+  border: '1px solid var(--line-strong)', borderRadius: 8, background: 'var(--surface)', outline: 'none', appearance: 'none', WebkitAppearance: 'none',
+};
+const focusProps = {
+  onFocus: (e: React.FocusEvent<HTMLElement>) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = 'inset 0 0 0 1px var(--brand)'; },
+  onBlur: (e: React.FocusEvent<HTMLElement>) => { e.currentTarget.style.borderColor = 'var(--line-strong)'; e.currentTarget.style.boxShadow = 'none'; },
+};
+function FieldShell({ grow, children }: { grow?: boolean; children: React.ReactNode }) {
+  return <div style={{ position: 'relative', display: 'flex', flex: grow ? '1 1 140px' : 'none', minWidth: 0, maxWidth: grow ? 280 : undefined }}>{children}</div>;
+}
 
 export default function Grade() {
   const { toast } = useApp();
@@ -93,22 +107,33 @@ export default function Grade() {
     <div className="page-head"><div><h3>Chấm điểm &amp; phản hồi</h3><p>Bài nộp mới nhất của từng sinh viên trong môn bạn phụ trách.</p></div>
       <select aria-label="Chọn bài tập" disabled={busy} value={assignmentId || ''} onChange={(e) => setParams({ assignId: e.target.value })}><option value="" disabled>Chọn bài tập</option>{assignments.map((a) => <option key={a.id} value={a.id}>{a.courseCode} · {a.title}</option>)}</select></div>
     {error && <div className="note-box" role="alert">{error}</div>}{message && <p role="status">{message}</p>}
-    <button className="btn ghost sm" disabled={busy || loading} onClick={() => setRetry((n) => n + 1)}>Tải lại</button>
     {loading ? <p role="status">Đang tải bài nộp…</p> : !assignment ? <p className="card pad">Không có bài tập phù hợp.</p> : <>
       <p>{assignment.courseName} · Hạn: {new Date(assignment.deadlineAt).toLocaleString('vi-VN')} · {submissions.length} bài nộp · {submissions.filter((s) => s.status === 'GRADED').length} đã chấm</p>
-      <div id="grade-grid"><div className="card table-wrap">
-        <div style={{ display: 'flex', gap: 8, padding: 12, flexWrap: 'wrap' }}>
-          <input className="input" type="search" aria-label="Tìm sinh viên" placeholder="Tìm theo tên hoặc MSSV" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <select className="input" aria-label="Lọc theo trạng thái" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}>
-            <option value="all">Tất cả ({submissions.length})</option>
-            <option value="pending">Chờ chấm ({submissions.filter((s) => s.status !== 'GRADED').length})</option>
-            <option value="graded">Đã chấm ({submissions.filter((s) => s.status === 'GRADED').length})</option>
-            <option value="late">Nộp trễ ({submissions.filter((s) => s.isLate).length})</option>
-          </select>
-        </div><table><thead><tr><th>Sinh viên</th><th>Lần nộp</th><th>Thời gian</th><th>Trạng thái</th><th>Điểm</th></tr></thead><tbody>
+      <div id="grade-grid"><div className="card">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 auto', minWidth: 0 }}>
+            <FieldShell grow>
+              <span style={{ position: 'absolute', left: 10, top: 0, bottom: 0, display: 'flex', alignItems: 'center', color: 'var(--muted)', pointerEvents: 'none' }}><Icon name="search" size={16} /></span>
+              <input type="text" aria-label="Tìm sinh viên" placeholder="Tìm theo tên hoặc MSSV" value={query} onChange={(e) => setQuery(e.target.value)} style={{ ...controlStyle, paddingLeft: 34 }} {...focusProps} />
+            </FieldShell>
+            <FieldShell>
+              <select aria-label="Lọc theo trạng thái" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} style={{ ...controlStyle, paddingRight: 30, cursor: 'pointer' }} {...focusProps}>
+                <option value="all">Tất cả ({submissions.length})</option>
+                <option value="pending">Chờ chấm ({submissions.filter((s) => s.status !== 'GRADED').length})</option>
+                <option value="graded">Đã chấm ({submissions.filter((s) => s.status === 'GRADED').length})</option>
+                <option value="late">Nộp trễ ({submissions.filter((s) => s.isLate).length})</option>
+              </select>
+              <span style={{ position: 'absolute', right: 8, top: 0, bottom: 0, display: 'flex', alignItems: 'center', color: 'var(--muted)', pointerEvents: 'none' }}><Icon name="chevD" size={16} /></span>
+            </FieldShell>
+          </div>
+          <button type="button" aria-label="Tải lại" title="Tải lại" disabled={busy || loading} onClick={() => setRetry((n) => n + 1)}
+            style={{ flex: 'none', width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--line-strong)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-2)', cursor: busy || loading ? 'not-allowed' : 'pointer', opacity: busy || loading ? 0.5 : 1 }}>
+            <Icon name="refresh" size={17} />
+          </button>
+        </div><div className="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Lần nộp</th><th>Thời gian</th><th>Trạng thái</th><th>Điểm</th></tr></thead><tbody>
         {shown.map((s) => <tr key={s.id} className={selected?.id === s.id ? 'row-sel' : ''}><td className="cell-main"><button className="link-btn" disabled={busy} onClick={() => select(s)}>{s.studentName}</button><div>{s.studentCode}</div></td><td>{s.attemptNo}</td><td>{new Date(s.submittedAt).toLocaleString('vi-VN')}</td><td>{s.status === 'GRADED' ? 'Đã chấm' : 'Chờ chấm'}{s.isLate ? ' · Nộp trễ' : ''}</td><td>{s.score ?? '—'}/{s.maxScore}</td></tr>)}
         {!shown.length && <tr><td colSpan={5}>{submissions.length ? 'Không có bài nộp nào khớp bộ lọc.' : 'Chưa có bài nộp cho bài tập này.'}</td></tr>}
-      </tbody></table></div><div className="card pad" id="grade-panel">{!selected ? <p>Chọn sinh viên để xem và chấm bài nộp.</p> : <form onSubmit={save}>
+      </tbody></table></div></div><div className="card pad" id="grade-panel">{!selected ? <p>Chọn sinh viên để xem và chấm bài nộp.</p> : <form onSubmit={save}>
         <h4>{selected.studentName} · {selected.studentCode}</h4><p>{selected.note}</p>
         {selected.fileId && <button type="button" className="btn ghost" disabled={busy} onClick={() => void download()}>Tải bài nộp: {selected.fileName}</button>}
         <div className="field"><label htmlFor="grade-score">Điểm (tối đa {assignment.maxScore})</label><input id="grade-score" required inputMode="decimal" disabled={busy || assignment.type !== 'FILE'} aria-invalid={!!scoreError} aria-describedby={scoreError ? 'grade-score-err' : undefined} style={scoreError ? { borderColor: 'var(--red)' } : undefined} value={score} onChange={(e) => { setScore(e.target.value); setTouched(true); }} />

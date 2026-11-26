@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Icon, IconSolid } from "./Icon";
 import { ErrorBoundary } from "./ErrorBoundary";
-import { ApiNotice } from './ApiNotice';
 import { Avatar } from "./ui";
 import { NotifItem } from "./NotifItem";
 import { SettingsModal } from "./SettingsModal";
@@ -320,14 +319,9 @@ export function Shell({ children }: { children?: ReactNode }) {
             <div className="crumb">{title[1]}</div>
           </div>
           <TopbarSearch />
-          <button className="icon-btn" id="filter-btn" aria-label="Lọc & tìm nâng cao" title="Lọc & tìm nâng cao"
-            onClick={() => app.toast("Bản demo dùng thanh tìm kiếm ở trên để lọc nhanh môn học & bài tập.", "filter")}>
-            <Icon name="filter" size={19} />
-          </button>
           <Bell />
         </header>
         <main className="content anim-in" id="content" key={animKey}>
-          <ApiNotice />
           <DemoRoleSwitcher />
           <ErrorBoundary>
             {children || <Outlet />}
