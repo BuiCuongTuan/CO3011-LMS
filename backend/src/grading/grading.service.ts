@@ -30,12 +30,29 @@ export class GradingService {
     return { items: rows };
   }
 
-  async submissions(assignmentId: number, actor: AuthUser) {
+  async submissions(assignmentId: number, actor: AuthUser, classId?: string) {
+    if (classId !== undefined && !/^\d+$/.test(classId)) throw new ApiError(400, 'VALIDATION_ERROR', 'classId không hợp lệ.');
     const assignment = await this.db.query('SELECT course_id FROM assignments WHERE id = $1', [assignmentId]);
     if (!assignment.rows.length) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy bài tập.');
     await this.requireLecturer(assignment.rows[0].course_id, actor);
+    // Giảng viên chỉ chấm sinh viên thuộc các lớp mình phụ trách; admin xem tất cả.
+    // Môn đã chia lớp mà giảng viên chưa được gán lớp nào thì danh sách trống. Môn chưa có lớp nào thì không có gì để phân.
+    let classIds: string[] | null = classId === undefined ? null : [classId];
+    if (actor.role === 'LECTURER') {
+      const classes = await this.db.query<{ id: string; mine: boolean }>(`SELECT c.id::text AS id,
+        EXISTS (SELECT 1 FROM class_members cm WHERE cm.class_id = c.id AND cm.user_id = $2) AS mine
+        FROM course_classes c WHERE c.course_id = $1`, [assignment.rows[0].course_id, actor.id]);
+      if (classes.rows.length) {
+        const own = classes.rows.filter((r) => r.mine).map((r) => r.id);
+        if (classId !== undefined && !own.includes(classId)) throw new ApiError(403, 'FORBIDDEN', 'Bạn không phụ trách lớp này.');
+        classIds = classId === undefined ? own : [classId];
+      }
+    }
     const { rows } = await this.db.query(`SELECT ${submissionFields} FROM v_latest_submissions s ${submissionJoins}
-      WHERE s.assignment_id = $1 ORDER BY u.full_name, s.student_id`, [assignmentId]);
+      WHERE s.assignment_id = $1
+        AND ($2::bigint[] IS NULL OR EXISTS (SELECT 1 FROM class_members cm
+          WHERE cm.class_id = ANY($2::bigint[]) AND cm.course_id = a.course_id AND cm.user_id = s.student_id))
+      ORDER BY u.full_name, s.student_id`, [assignmentId, classIds]);
     return { items: rows };
   }
 

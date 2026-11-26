@@ -5,14 +5,16 @@ import { MemoryRouter } from 'react-router-dom';
 import { authService } from './services/auth.service';
 import { userService } from './services/user.service';
 import { gradingService } from './services/grading.service';
+import { courseService } from './services/course.service';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
 import AdminUsers from './pages/admin/AdminUsers';
 import Grade from './pages/lecturer/Grade';
 import StudentGrades from './pages/student/StudentGrades';
 
-const { enterApp } = vi.hoisted(() => ({ enterApp: vi.fn() }));
-vi.mock('./context/AppContext', () => ({ useApp: () => ({ enterApp }) }));
+const { enterApp, toast } = vi.hoisted(() => ({ enterApp: vi.fn(), toast: vi.fn() }));
+vi.mock('./context/AppContext', () => ({ useApp: () => ({ enterApp, toast }) }));
+vi.mock('./services/course.service', () => ({ courseService: { getCourseClasses: vi.fn() } }));
 vi.mock('./services/auth.service', () => ({ authService: { getMe: vi.fn(), requestOtp: vi.fn(), verifyOtp: vi.fn(), logout: vi.fn() } }));
 vi.mock('./services/user.service', () => ({ userService: { getUsers: vi.fn(), createUser: vi.fn(), updateUser: vi.fn(), importUsers: vi.fn() } }));
 vi.mock('./services/grading.service', () => ({ gradingService: { assignments: vi.fn(), submissions: vi.fn(), grade: vi.fn(), mine: vi.fn() } }));
@@ -20,7 +22,7 @@ const user = { id: 4, email: 'sv@hcmut.edu.vn', fullName: 'Sinh viên thật', s
 const account = { ...user, createdAt: '2026-10-31T00:00:00Z', lastLoginAt: null };
 const assignment = { id: 1, title: 'Milestone 1', type: 'FILE' as const, maxScore: 10, deadlineAt: '2026-11-07T00:00:00Z', allowLate: true, courseId: 1, courseCode: 'CO3011', courseName: 'Quản lý dự án' };
 const submission = { id: 1, assignmentId: 1, studentId: 4, attemptNo: 1, status: 'SUBMITTED' as const, isLate: true, note: null, score: null, feedback: null, gradedBy: null, gradedAt: null, submittedAt: '2026-10-31T00:00:00Z', assignmentTitle: 'Milestone 1', type: 'FILE' as const, maxScore: 10, courseId: 1, courseCode: 'CO3011', courseName: 'Quản lý dự án', studentName: 'Sinh viên thật', studentCode: '2210001', fileId: null, fileName: null };
-beforeEach(() => { vi.resetAllMocks(); localStorage.clear(); });
+beforeEach(() => { vi.resetAllMocks(); vi.mocked(courseService.getCourseClasses).mockResolvedValue([]); localStorage.clear(); });
 afterEach(() => { cleanup(); });
 
 describe('A5 session and real login UI', () => {
@@ -97,6 +99,7 @@ describe('A10 grading and student result UI', () => {
     await actor.click(screen.getByRole('button', { name: 'Lưu điểm & phản hồi' }));
     expect(await screen.findByText('8.5/10')).toBeTruthy();
     expect(gradingService.grade).toHaveBeenCalledWith(1, 8.5, 'Bài làm tốt.');
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('Đã lưu điểm cho'));
   });
   it('renders real student feedback as text and refreshes from the API', async () => {
     vi.mocked(gradingService.mine).mockResolvedValueOnce({ items: [{ ...submission, status: 'GRADED', score: 8.5, feedback: '<img src=x onerror=alert(1)>' }] })

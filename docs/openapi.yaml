@@ -231,6 +231,13 @@ paths:
       operationId: listGradingSubmissions
       x-activity: A10
       x-roles: [ADMIN, LECTURER]
+      parameters:
+        - name: classId
+          in: query
+          required: false
+          description: Chỉ lấy bài nộp của sinh viên thuộc lớp học phần này
+          schema:
+            type: string
       responses:
         '200':
           description: Bài nộp trong môn giảng viên phụ trách (Admin xem mọi môn)

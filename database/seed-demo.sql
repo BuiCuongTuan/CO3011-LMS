@@ -4,7 +4,7 @@
 --
 -- Bổ sung so với seed.sql:
 --   * 2 tài khoản SV: bị khóa (DISABLED) và mới mời (INVITED); cô Lan Anh đồng giảng viên CO3011
---   * 2 lớp học phần L01/L02 của CO3011 (Demo 2210006 và 2210008 cố ý không thuộc lớp nào)
+--   * 3 lớp học phần L01/L02/L03 của CO3011, mỗi lớp có sinh viên và giảng viên riêng
 --   * Bài tập: quá hạn (FILE), quiz quá hạn không cho nộp trễ, quiz quá hạn CHO nộp trễ, bài NHÁP, bài của CO2003
 --   * Bài nộp: chờ chấm / đã chấm / nộp trễ / nhiều lần nộp / điểm 0 / chưa nộp / có file thật
 --   * Quiz: bài làm chi tiết, có câu đúng, sai và BỎ TRỐNG
@@ -47,14 +47,28 @@ FROM (VALUES
 ) AS v(student_id, question_id, option_id)
 JOIN submissions s ON s.assignment_id = 2 AND s.student_id = v.student_id AND s.attempt_no = 1;
 
--- 9. Lớp học phần của CO3011. Demo (2210006) và 2210008 cố ý KHÔNG thuộc lớp nào
-INSERT INTO course_classes (course_id, code) VALUES (1, 'L01'), (1, 'L02');
+-- 9. Lớp học phần của CO3011: L01, L02, L03, mỗi lớp có sinh viên và giảng viên phụ trách riêng
+--   L01: 2210001-2210003, GV Tâm   |   L02: 2210004-2210005, GV Lan Anh   |   L03: Demo 2210006, cả hai GV
+-- (2210007 bị khóa và 2210008 mới mời không thuộc môn nên không thuộc lớp nào)
+INSERT INTO course_classes (course_id, code) VALUES (1, 'L01'), (1, 'L02'), (1, 'L03');
 INSERT INTO class_members (class_id, course_id, user_id)
-SELECT c.id, 1, u.id FROM course_classes c JOIN users u ON u.student_code IN ('2210001', '2210002', '2210003')
-WHERE c.course_id = 1 AND c.code = 'L01';
+SELECT c.id, 1, u.id
+FROM (VALUES
+  ('L01', '2210001'), ('L01', '2210002'), ('L01', '2210003'),
+  ('L02', '2210004'), ('L02', '2210005'),
+  ('L03', '2210006')
+) AS t(class_code, student_code)
+JOIN course_classes c ON c.course_id = 1 AND c.code = t.class_code
+JOIN users u ON u.student_code = t.student_code;
 INSERT INTO class_members (class_id, course_id, user_id)
-SELECT c.id, 1, u.id FROM course_classes c JOIN users u ON u.student_code IN ('2210004', '2210005')
-WHERE c.course_id = 1 AND c.code = 'L02';
+SELECT c.id, 1, u.id
+FROM (VALUES
+  ('L01', 'gv.tam@hcmut.edu.vn'),
+  ('L02', 'gv.anh@hcmut.edu.vn'),
+  ('L03', 'gv.tam@hcmut.edu.vn'), ('L03', 'gv.anh@hcmut.edu.vn')
+) AS t(class_code, email)
+JOIN course_classes c ON c.course_id = 1 AND c.code = t.class_code
+JOIN users u ON u.email = t.email;
 
 -- 10. Thêm bài tập: quá hạn, nháp, trắc nghiệm cho nộp trễ, và bài của môn CO2003
 INSERT INTO assignments (course_id, title, description, type, deadline_at, allow_late, max_score, published_at) VALUES

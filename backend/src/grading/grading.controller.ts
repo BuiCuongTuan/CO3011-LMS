@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Put, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Put, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { Response } from 'express';
 import { sendStoredFile } from '../storage/file-storage';
 import { AuthGuard } from '../auth/auth.guard';
@@ -15,8 +15,8 @@ export class GradingController {
   @Get('grading/assignments') @Roles('ADMIN', 'LECTURER') assignments(@Req() req: AuthenticatedRequest) {
     return this.grading.assignments(req.user!);
   }
-  @Get('grading/assignments/:assignmentId/submissions') @Roles('ADMIN', 'LECTURER') submissions(@Param('assignmentId', IdPipe) id: number, @Req() req: AuthenticatedRequest) {
-    return this.grading.submissions(id, req.user!);
+  @Get('grading/assignments/:assignmentId/submissions') @Roles('ADMIN', 'LECTURER') submissions(@Param('assignmentId', IdPipe) id: number, @Req() req: AuthenticatedRequest, @Query('classId') classId?: string) {
+    return this.grading.submissions(id, req.user!, classId);
   }
   @Get('grades/me') @Roles('STUDENT') mine(@Req() req: AuthenticatedRequest) { return this.grading.mine(req.user!); }
   @Get('submissions/:submissionId') get(@Param('submissionId', IdPipe) id: number, @Req() req: AuthenticatedRequest) { return this.grading.get(id, req.user!); }

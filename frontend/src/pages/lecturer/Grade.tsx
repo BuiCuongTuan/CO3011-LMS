@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { gradingService } from '../../services/grading.service';
 import type { GradingAssignment, GradingSubmission } from '../../services/grading.service';
 import { getApiErrorMessage } from '../../services/apiClient';
+import { courseService } from '../../services/course.service';
+import type { CourseClassItem } from '../../services/types';
 import { Icon } from '../../components/Icon';
 import { useApp } from '../../context/AppContext';
 
@@ -35,13 +37,23 @@ export default function Grade() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [retry, setRetry] = useState(0);
+  const [classes, setClasses] = useState<CourseClassItem[]>([]);
   const [touched, setTouched] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'graded' | 'late'>('all');
   const [query, setQuery] = useState('');
   const assignmentId = Number(params.get('assignId')) || assignments[0]?.id;
   const submissionId = Number(params.get('submissionId'));
+  const classId = params.get('classId') || '';
   const assignment = assignments.find((a) => a.id === assignmentId);
   const isQuiz = assignment?.type === 'QUIZ';
+  const courseId = assignment?.courseId;
+  useEffect(() => {
+    let active = true;
+    setClasses([]);
+    if (!courseId) return;
+    courseService.getCourseClasses(String(courseId)).then((list) => { if (active) setClasses(list); }).catch(() => { if (active) setClasses([]); });
+    return () => { active = false; };
+  }, [courseId]);
   const openQuiz = (id: number) => navigate(`/lecturer/grading/quiz/${id}?assignId=${assignmentId}`);
   useEffect(() => {
     let active = true;
@@ -56,7 +68,7 @@ export default function Grade() {
     setSelected(null); setSubmissions([]); setMessage('');
     if (!assignmentId) return;
     setLoading(true); setError('');
-    gradingService.submissions(assignmentId).then(({ items }) => {
+    gradingService.submissions(assignmentId, classId || undefined).then(({ items }) => {
       if (!active) return;
       setSubmissions(items);
       const match = items.find((item) => item.id === submissionId);
@@ -68,7 +80,7 @@ export default function Grade() {
     })
       .catch((err) => { if (active) setError(getApiErrorMessage(err)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [assignmentId, submissionId, retry]);
+  }, [assignmentId, submissionId, classId, retry]);
   const scoreError = (() => {
     if (!assignment) return '';
     if (!score.trim()) return touched ? 'Vui lòng nhập điểm.' : '';
@@ -119,6 +131,15 @@ export default function Grade() {
               <span style={{ position: 'absolute', left: 10, top: 0, bottom: 0, display: 'flex', alignItems: 'center', color: 'var(--muted)', pointerEvents: 'none' }}><Icon name="search" size={16} /></span>
               <input type="text" aria-label="Tìm sinh viên" placeholder="Tìm theo tên hoặc MSSV" value={query} onChange={(e) => setQuery(e.target.value)} style={{ ...controlStyle, paddingLeft: 34 }} {...focusProps} />
             </FieldShell>
+            {classes.length > 0 && (
+              <FieldShell>
+                <select aria-label="Lọc theo lớp" value={classId} disabled={busy} onChange={(e) => setParams(e.target.value ? { assignId: String(assignmentId), classId: e.target.value } : { assignId: String(assignmentId) })} style={{ ...controlStyle, paddingRight: 30, cursor: 'pointer' }} {...focusProps}>
+                  <option value="">Tất cả lớp</option>
+                  {classes.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}
+                </select>
+                <span style={{ position: 'absolute', right: 8, top: 0, bottom: 0, display: 'flex', alignItems: 'center', color: 'var(--muted)', pointerEvents: 'none' }}><Icon name="chevD" size={16} /></span>
+              </FieldShell>
+            )}
             <FieldShell>
               <select aria-label="Lọc theo trạng thái" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} style={{ ...controlStyle, paddingRight: 30, cursor: 'pointer' }} {...focusProps}>
                 <option value="all">Tất cả ({submissions.length})</option>
