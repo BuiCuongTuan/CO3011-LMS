@@ -16,6 +16,9 @@ export default function Grade() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [retry, setRetry] = useState(0);
+  const [touched, setTouched] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'graded' | 'late'>('all');
+  const [query, setQuery] = useState('');
   const assignmentId = Number(params.get('assignId')) || assignments[0]?.id;
   const submissionId = Number(params.get('submissionId'));
   const assignment = assignments.find((a) => a.id === assignmentId);
@@ -26,6 +29,7 @@ export default function Grade() {
       .catch((err) => { if (active) setError(getApiErrorMessage(err)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [retry]);
+  useEffect(() => { setStatusFilter('all'); setQuery(''); }, [assignmentId]);
   useEffect(() => {
     let active = true;
     setSelected(null); setSubmissions([]); setMessage('');
@@ -44,12 +48,26 @@ export default function Grade() {
       .catch((err) => { if (active) setError(getApiErrorMessage(err)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [assignmentId, submissionId, retry]);
-  const select = (submission: GradingSubmission) => { if (busy) return; setSelected(submission); setScore(submission.score === null ? '' : String(submission.score)); setFeedback(submission.feedback || ''); setMessage(''); };
+  const scoreError = (() => {
+    if (!assignment) return '';
+    if (!score.trim()) return touched ? 'Vui lòng nhập điểm.' : '';
+    const v = Number(score.replace(',', '.'));
+    if (!Number.isFinite(v)) return 'Điểm phải là một số.';
+    if (v < 0) return 'Điểm không được nhỏ hơn 0.';
+    if (v > assignment.maxScore) return `Điểm không được lớn hơn ${assignment.maxScore}.`;
+    return '';
+  })();
+  const q = query.trim().toLowerCase();
+  const shown = submissions.filter((s) =>
+    (statusFilter === 'all' || (statusFilter === 'graded' ? s.status === 'GRADED' : statusFilter === 'pending' ? s.status !== 'GRADED' : s.isLate)) &&
+    (!q || s.studentName.toLowerCase().includes(q) || (s.studentCode || '').toLowerCase().includes(q)));
+  const select = (submission: GradingSubmission) => { if (busy) return; setSelected(submission); setScore(submission.score === null ? '' : String(submission.score)); setFeedback(submission.feedback || ''); setMessage(''); setTouched(false); };
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!selected || !assignment || busy) return;
     const value = Number(score.replace(',', '.'));
-    if (!score.trim() || !Number.isFinite(value) || value < 0 || value > assignment.maxScore) { setError(`Điểm phải từ 0 đến ${assignment.maxScore}.`); return; }
+    setTouched(true);
+    if (!score.trim() || scoreError) return;
     setBusy(true); setError(''); setMessage('');
     try {
       const updated = await gradingService.grade(selected.id, value, feedback);
@@ -74,13 +92,23 @@ export default function Grade() {
     <button className="btn ghost sm" disabled={busy || loading} onClick={() => setRetry((n) => n + 1)}>Tải lại</button>
     {loading ? <p role="status">Đang tải bài nộp…</p> : !assignment ? <p className="card pad">Không có bài tập phù hợp.</p> : <>
       <p>{assignment.courseName} · Hạn: {new Date(assignment.deadlineAt).toLocaleString('vi-VN')} · {submissions.length} bài nộp · {submissions.filter((s) => s.status === 'GRADED').length} đã chấm</p>
-      <div id="grade-grid"><div className="card table-wrap"><table><thead><tr><th>Sinh viên</th><th>Lần nộp</th><th>Thời gian</th><th>Trạng thái</th><th>Điểm</th></tr></thead><tbody>
-        {submissions.map((s) => <tr key={s.id} className={selected?.id === s.id ? 'row-sel' : ''}><td className="cell-main"><button className="link-btn" disabled={busy} onClick={() => select(s)}>{s.studentName}</button><div>{s.studentCode}</div></td><td>{s.attemptNo}</td><td>{new Date(s.submittedAt).toLocaleString('vi-VN')}</td><td>{s.status === 'GRADED' ? 'Đã chấm' : 'Chờ chấm'}{s.isLate ? ' · Nộp trễ' : ''}</td><td>{s.score ?? '—'}/{s.maxScore}</td></tr>)}
-        {!submissions.length && <tr><td colSpan={5}>Chưa có bài nộp cho bài tập này.</td></tr>}
+      <div id="grade-grid"><div className="card table-wrap">
+        <div style={{ display: 'flex', gap: 8, padding: 12, flexWrap: 'wrap' }}>
+          <input className="input" type="search" aria-label="Tìm sinh viên" placeholder="Tìm theo tên hoặc MSSV" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <select className="input" aria-label="Lọc theo trạng thái" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}>
+            <option value="all">Tất cả ({submissions.length})</option>
+            <option value="pending">Chờ chấm ({submissions.filter((s) => s.status !== 'GRADED').length})</option>
+            <option value="graded">Đã chấm ({submissions.filter((s) => s.status === 'GRADED').length})</option>
+            <option value="late">Nộp trễ ({submissions.filter((s) => s.isLate).length})</option>
+          </select>
+        </div><table><thead><tr><th>Sinh viên</th><th>Lần nộp</th><th>Thời gian</th><th>Trạng thái</th><th>Điểm</th></tr></thead><tbody>
+        {shown.map((s) => <tr key={s.id} className={selected?.id === s.id ? 'row-sel' : ''}><td className="cell-main"><button className="link-btn" disabled={busy} onClick={() => select(s)}>{s.studentName}</button><div>{s.studentCode}</div></td><td>{s.attemptNo}</td><td>{new Date(s.submittedAt).toLocaleString('vi-VN')}</td><td>{s.status === 'GRADED' ? 'Đã chấm' : 'Chờ chấm'}{s.isLate ? ' · Nộp trễ' : ''}</td><td>{s.score ?? '—'}/{s.maxScore}</td></tr>)}
+        {!shown.length && <tr><td colSpan={5}>{submissions.length ? 'Không có bài nộp nào khớp bộ lọc.' : 'Chưa có bài nộp cho bài tập này.'}</td></tr>}
       </tbody></table></div><div className="card pad" id="grade-panel">{!selected ? <p>Chọn sinh viên để xem và chấm bài nộp.</p> : <form onSubmit={save}>
         <h4>{selected.studentName} · {selected.studentCode}</h4><p>{selected.note}</p>
         {selected.fileId && <button type="button" className="btn ghost" disabled={busy} onClick={() => void download()}>Tải bài nộp: {selected.fileName}</button>}
-        <div className="field"><label htmlFor="grade-score">Điểm (tối đa {assignment.maxScore})</label><input id="grade-score" required inputMode="decimal" disabled={busy || assignment.type !== 'FILE'} value={score} onChange={(e) => setScore(e.target.value)} /></div>
+        <div className="field"><label htmlFor="grade-score">Điểm (tối đa {assignment.maxScore})</label><input id="grade-score" required inputMode="decimal" disabled={busy || assignment.type !== 'FILE'} aria-invalid={!!scoreError} aria-describedby={scoreError ? 'grade-score-err' : undefined} style={scoreError ? { borderColor: 'var(--red)' } : undefined} value={score} onChange={(e) => { setScore(e.target.value); setTouched(true); }} />
+          {scoreError && <p id="grade-score-err" role="alert" style={{ color: 'var(--red)', fontSize: 13, margin: '4px 0 0' }}>{scoreError}</p>}</div>
         <div className="field"><label htmlFor="grade-feedback">Phản hồi</label><textarea id="grade-feedback" rows={5} maxLength={10000} disabled={busy || assignment.type !== 'FILE'} value={feedback} onChange={(e) => setFeedback(e.target.value)} /></div>
         {assignment.type === 'FILE' ? <button className="btn" disabled={busy} type="submit">{busy ? 'Đang xử lý…' : 'Lưu điểm & phản hồi'}</button> : <p>Bài trắc nghiệm được chấm tự động, không chỉnh điểm ở A10.</p>}
       </form>}</div></div>
