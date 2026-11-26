@@ -14,7 +14,7 @@ export function Journey() {
   let nodes: { d: string; t: string; s: string; st: string; ic: string; go: View; aid?: string }[];
 
   if (role === "lecturer") {
-    const myAssigns = assignments.filter((a) => myCourses.includes(a.course));
+    const myAssigns = assignments.filter((a) => myCourses.includes(a.course) && a.published !== false);
     const waiting = myAssigns.reduce((n, a) => n + subCounts(a).waiting, 0);
     const codes = courses.filter((c) => myCourses.includes(c.id)).map((c) => c.code).join(", ");
     pill = "HÀNH TRÌNH HỌC KỲ" + (codes ? " · " + codes : "");

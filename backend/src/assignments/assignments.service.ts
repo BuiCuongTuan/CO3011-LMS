@@ -107,7 +107,8 @@ async list(user: AuthUser, courseId: string) {
     LEFT JOIN LATERAL (
       SELECT s.status
       FROM submissions s
-      WHERE s.assignment_id = a.id
+      WHERE $2::text = 'STUDENT'
+        AND s.assignment_id = a.id
         AND s.student_id = $3
       ORDER BY s.attempt_no DESC
       LIMIT 1

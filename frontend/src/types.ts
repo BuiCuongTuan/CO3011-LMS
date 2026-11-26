@@ -56,6 +56,7 @@ export interface Course {
   banner: string;
   icon: string;
   desc: string;
+  semester?: string;
 }
 
 export type MaterialKind = "slide" | "pdf" | "video" | "link" | "doc";
@@ -120,6 +121,8 @@ export interface Assignment {
   mine: MySubmission;
   subs: Submission[];
   submissionCounts?: SubCounts;
+  /** false = bài nháp (chưa công bố cho sinh viên). */
+  published?: boolean;
   /** Attached by list pages so rows can show the course without another lookup. */
   courseRef?: Course;
 }

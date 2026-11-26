@@ -91,86 +91,48 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setMaterials((m) => ({ ...m, [id]: items.map(toMaterial) }));
   }, []);
 
-  // A8a: Tải danh sách bài tập thật từ Backend
+  // A8a: Tải danh sách bài tập thật từ Backend (một môn lỗi không làm mất bài tập của các môn khác)
   const reloadAssignments = useCallback(
     async (courseIds: string[]) => {
-      try {
-        const results = await Promise.all(
-          courseIds.map((id) =>
-            assignmentService.getAssignments(id)
-          )
-        );
+      const results = await Promise.allSettled(courseIds.map((id) => assignmentService.getAssignments(id)));
+      const failed = results.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
+      failed.forEach((r) => console.error("[A8a] Không tải được bài tập của một môn:", r.reason));
+      if (failed.length === results.length && results.length > 0) throw failed[0].reason;
+      const items = results.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+      const mapped = items.map(toAssignment);
 
-
-const items = results.flat();
-const mapped = items.map(toAssignment);
-
-// Giảng viên giữ nguyên danh sách bài tập
-if (auth.role !== "student") {
-  setAssignments(mapped);
-  return;
-}
-
-// Sinh viên: đồng bộ lịch sử nộp FILE thật
-const synced = await Promise.all(
-  mapped.map(async (a) => {
-    // Không đụng vào QUIZ của nhóm A9b
-    if (a.type !== "file") return a;
-
-    try {
-      const history =
-        await submissionService.getMySubmissionHistory(a.id);
-
-      const latest = [...history].sort(
-        (x, y) => y.attemptNo - x.attemptNo
-      )[0];
-
-      if (!latest) {
-        return {
-          ...a,
-          mine: { state: "todo" as const },
-        };
+      // Giảng viên giữ nguyên danh sách bài tập
+      if (auth.role !== "student") {
+        setAssignments(mapped);
+        return;
       }
 
-      return {
-        ...a,
-        mine: {
-          state: latest.gradedAt
-            ? ("graded" as const)
-            : ("submitted" as const),
-          late: latest.isLate,
-          when: new Date(latest.submittedAt)
-            .toLocaleString("vi-VN"),
-          file: latest.file?.originalName,
-          score: latest.score ?? undefined,
-          feedback: latest.feedback ?? undefined,
-        },
-      };
-    } catch (error) {
-      console.error(
-        "[A9a] Không tải được lịch sử bài:",
-        a.id,
-        error
+      // Sinh viên: đồng bộ lịch sử nộp FILE thật (không đụng vào QUIZ của nhóm A9b)
+      const synced = await Promise.all(
+        mapped.map(async (a) => {
+          if (a.type !== "file") return a;
+          try {
+            const history = await submissionService.getMySubmissionHistory(a.id);
+            const latest = [...history].sort((x, y) => y.attemptNo - x.attemptNo)[0];
+            if (!latest) return { ...a, mine: { state: "todo" as const } };
+            return {
+              ...a,
+              mine: {
+                state: latest.gradedAt ? ("graded" as const) : ("submitted" as const),
+                late: latest.isLate,
+                when: new Date(latest.submittedAt).toLocaleString("vi-VN"),
+                file: latest.file?.originalName,
+                score: latest.score ?? undefined,
+                feedback: latest.feedback ?? undefined,
+              },
+            };
+          } catch (error) {
+            console.error("[A9a] Không tải được lịch sử bài:", a.id, error);
+            return a;
+          }
+        })
       );
-      return a;
-    }
-  })
-);
-
-setAssignments(synced);
-
-
-        console.log(
-          "[A8a] Đã tải bài tập từ Backend:",
-          items.length
-        );
-      } catch (error) {
-        console.error(
-          "[A8a] Không tải được bài tập:",
-          error
-        );
-        throw error;
-      }
+      setAssignments(synced);
     },
     [auth.role]
   );
@@ -273,7 +235,7 @@ setAssignments(synced);
     };
   }, [auth.isAuthenticated, auth.role, reloadNotifications]);
 
-  // Bài tập vẫn là dữ liệu mẫu (chưa có API A8): chỉ hiện bài thuộc môn học có thật
+  // Chỉ hiện bài tập thuộc các môn học đã tải được từ backend
   const assignments = useMemo(
     () => allAssignments.filter((a) => courses.some((c) => c.id === a.course)),
     [allAssignments, courses]

@@ -90,11 +90,23 @@ export function WeekSubsChart({ weeks }: { weeks: WeekColumn[] }) {
 export default function LecturerHome() {
   const { assignments, courses, go, people, myCourses } = useApp();
   const createAssign = useCreateAssign();
-  const myAssigns = assignments.filter((a) => myCourses.includes(a.course));
+  const myAssigns = assignments.filter((a) => myCourses.includes(a.course) && a.published !== false);
   const waiting = myAssigns.reduce((n, a) => n + subCounts(a).waiting, 0);
   const totalSubs = myAssigns.reduce((n, a) => n + subCounts(a).done, 0);
   const expected = myAssigns.reduce((n, a) => n + subCounts(a).total, 0);
-  const c1 = courses.find((c) => c.id === "c1");
+  const myCourseList = courses.filter((c) => myCourses.includes(c.id));
+  const totalStudents = myCourseList.reduce((n, c) => n + c.students, 0);
+  const codes = myCourseList.map((c) => c.code).join(", ");
+  const semesters = [...new Set(myCourseList.map((c) => c.semester).filter(Boolean))].join(", ");
+  const [createCourseId, setCreateCourseId] = useState("");
+  const targetCourseId = myCourseList.some((c) => c.id === createCourseId) ? createCourseId : myCourseList[0]?.id;
+  const today = new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+  const busiest = [...myAssigns].sort((a, b) => subCounts(b).waiting - subCounts(a).waiting)[0];
+  const waitingNote = !myAssigns.length
+    ? "Chưa có bài tập nào được công bố."
+    : waiting
+      ? "Sinh viên đang chờ phản hồi của bạn."
+      : "Đã chấm hết các bài đã nộp.";
   const [weekCols, setWeekCols] = useState<WeekColumn[] | null>(null);
   const [weekError, setWeekError] = useState(false);
   const [activity, setActivity] = useState<ReportActivityItem[] | null>(null);
@@ -124,12 +136,19 @@ export default function LecturerHome() {
       <Journey />
       <div className="page-head">
         <div>
-          <h3>Xin chào, thầy {people.name}</h3>
-          <p>Thứ Hai, 19/10/2026 · Có <b>{waiting} bài nộp</b> đang chờ thầy chấm.</p>
+          <h3>Xin chào, {people.name}</h3>
+          <p>{today} · Có <b>{waiting} bài nộp</b> đang chờ chấm.</p>
         </div>
-        <button className="btn" onClick={() => createAssign("c1")}>
-          <Icon name="plus" size={16} /> Tạo bài tập mới
-        </button>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          {myCourseList.length > 1 ? (
+            <select className="input" aria-label="Môn học" value={targetCourseId} onChange={(e) => setCreateCourseId(e.target.value)}>
+              {myCourseList.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}
+            </select>
+          ) : null}
+          <button className="btn" disabled={!targetCourseId} onClick={() => targetCourseId && createAssign(targetCourseId)}>
+            <Icon name="plus" size={16} /> Tạo bài tập mới
+          </button>
+        </div>
       </div>
       <div className="bento">
         <div className="card pad b-span2 bento-tile">
@@ -139,11 +158,14 @@ export default function LecturerHome() {
             <span style={{ fontSize: ".45em", color: "var(--muted)" }}> bài</span>
           </span>
           <span style={{ fontSize: 13.5, color: "var(--muted)" }}>
-            {waiting ? "Ưu tiên bài nộp file trước — sinh viên đang chờ phản hồi của thầy." : "Đã chấm hết, tuyệt vời!"} Tổng {totalSubs}/{expected} lượt nộp đã ghi nhận trên các bài tập của môn.
+            {waitingNote} Tổng {totalSubs}/{expected} lượt nộp đã ghi nhận trên các bài tập đã công bố.
           </span>
           <span style={{ marginTop: 10 }}>
-            <button className="btn sm" onClick={() => go("l-grade")}>
+            <button className="btn sm" onClick={() => go("l-grade", busiest && subCounts(busiest).waiting ? { gradeSel: busiest.id } : {})}>
               <Icon name="edit" size={14} /> Vào chấm bài
+            </button>{" "}
+            <button className="btn ghost sm" onClick={() => go("l-book")}>
+              <Icon name="chart" size={14} /> Thống kê báo cáo
             </button>
           </span>
         </div>
@@ -158,10 +180,11 @@ export default function LecturerHome() {
             <p className="chart-note">Đang tải thống kê…</p>
           )}
         </div>
-        <StatCard icon="book" tone="" num={myCourses.length} label="Môn học phụ trách" delta="Học kỳ 2026.1" />
-        <StatCard icon="users" tone="blue" num={c1 ? c1.students : 0} label="Sinh viên trong lớp" delta="CO3011 · Nhóm lớp L01" />
+        <StatCard icon="book" tone="" num={myCourses.length} label="Môn học phụ trách" delta={semesters ? "Học kỳ " + semesters : "—"} />
+        <StatCard icon="users" tone="blue" num={totalStudents} label="Sinh viên trong các môn" delta={codes || "—"} />
         <div className="b-span2 b-row2">
-          <div className="tag" style={{ marginBottom: 10 }}>Bài tập của môn CO3011</div>
+          <div className="tag" style={{ marginBottom: 10 }}>Bài tập của môn{codes ? " " + codes : ""}</div>
+          {!myAssigns.length ? <p className="chart-note">Chưa có bài tập nào được công bố.</p> : null}
           {myAssigns.map((a, i) => (
             <LectAssignRow key={a.id} assign={a} idx={i} />
           ))}
@@ -174,10 +197,12 @@ export default function LecturerHome() {
             return (
               <div key={a.id} style={{ marginTop: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 6 }}>
-                  <span style={{ fontWeight: 600 }} title={a.title}>
-                    {a.title.length > 46 ? a.title.slice(0, 46) + "…" : a.title}
+                  <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }} title={a.title}>
+                    {a.title}
                   </span>
-                  <span style={{ color: "var(--muted)" }}>{cnt.done}/{cnt.total}</span>
+                  <span style={{ color: "var(--muted)", flexShrink: 0, marginLeft: 8 }}>
+                    {cnt.done}/{cnt.total}{cnt.late ? " · " + cnt.late + " trễ" : ""}
+                  </span>
                 </div>
                 <div className={"progress" + (pct < 50 ? " amber" : "")}>
                   <i style={{ width: pct + "%" }} />
@@ -185,9 +210,7 @@ export default function LecturerHome() {
               </div>
             );
           })}
-          <p style={{ fontSize: 12.5, color: "var(--muted)", margin: "14px 0 0" }}>
-            Số liệu mẫu của lớp (8 sinh viên hiển thị trong bản demo; lớp thật có 48 sinh viên).
-          </p>
+          {!myAssigns.length ? <p className="chart-note">Chưa có bài tập nào để thống kê.</p> : null}
         </div>
         <div className="card pad b-span2">
           <b style={{ fontSize: 16 }}>Hoạt động gần đây</b>
