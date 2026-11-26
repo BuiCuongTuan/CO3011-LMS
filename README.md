@@ -20,7 +20,7 @@ trong bảng `users` và có email thuộc `ALLOWED_EMAIL_DOMAINS` mới nhận 
 ### Chạy cục bộ
 
 1. Tạo PostgreSQL database và tài khoản đúng với `DATABASE_URL`. Chạy
-   `database/schema.sql`, sau đó chạy `database/seed.sql` để có tài khoản demo.
+   `database/schema.sql`, sau đó chạy `database/seed.sql` để có tài khoản demo và (tùy chọn) `database/seed-demo.sql` để có thêm đủ các trường hợp bài nộp/quiz/lớp học phần để thử giao diện.
    Với database đã có từ trước, chạy thêm
    `database/migrations/002_auth_otp_index.sql`.
 2. Sao chép `.env.example` thành `backend/.env`. Thay `OTP_SECRET` và

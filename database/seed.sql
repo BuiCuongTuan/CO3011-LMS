@@ -57,27 +57,3 @@ INSERT INTO quiz_options (question_id, content, is_correct, position) VALUES
 (1, 'Step 2: Activity network', FALSE, 3),
 (2, 'Phân đoạn có rủi ro cao và luồng giá trị cốt lõi (MVP)', TRUE, 1),
 (2, 'Phân đoạn có giao diện đẹp nhất', FALSE, 2);
-
--- 8. Seed Submissions
--- Milestone 1 (FILE, assignment 1): chờ chấm / đã chấm / nộp trễ (không đính kèm file thật vì seed không có file trên đĩa)
-INSERT INTO submissions (assignment_id, student_id, attempt_no, status, is_late, note, score, feedback, graded_by, graded_at, submitted_at) VALUES
-(1, 4, 1, 'SUBMITTED', FALSE, 'Em nộp báo cáo Milestone 1.', NULL, NULL, NULL, NULL, CURRENT_TIMESTAMP - INTERVAL '2 hours'),
-(1, 5, 1, 'GRADED', FALSE, 'Báo cáo nhóm 2.', 8.50, 'Kế hoạch baseline rõ ràng, cần bổ sung phần rủi ro.', 2, CURRENT_TIMESTAMP - INTERVAL '1 hour', CURRENT_TIMESTAMP - INTERVAL '1 day'),
-(1, 6, 1, 'SUBMITTED', TRUE, 'Nộp trễ do trùng lịch thi.', NULL, NULL, NULL, NULL, CURRENT_TIMESTAMP - INTERVAL '30 minutes');
-
--- Quiz 1 (QUIZ, assignment 2): tự chấm khi nộp. Câu 1 = 5đ (đúng: option 1), câu 2 = 5đ (đúng: option 4)
-INSERT INTO submissions (assignment_id, student_id, attempt_no, status, is_late, score, graded_at, submitted_at) VALUES
-(2, 4, 1, 'GRADED', FALSE, 10.00, CURRENT_TIMESTAMP - INTERVAL '3 hours', CURRENT_TIMESTAMP - INTERVAL '3 hours'),
-(2, 5, 1, 'GRADED', FALSE, 5.00, CURRENT_TIMESTAMP - INTERVAL '5 hours', CURRENT_TIMESTAMP - INTERVAL '5 hours'),
-(2, 6, 1, 'GRADED', FALSE, 0.00, CURRENT_TIMESTAMP - INTERVAL '4 hours', CURRENT_TIMESTAMP - INTERVAL '4 hours'),
-(2, 7, 1, 'GRADED', FALSE, 10.00, CURRENT_TIMESTAMP - INTERVAL '1 hour', CURRENT_TIMESTAMP - INTERVAL '1 hour');
-
-INSERT INTO quiz_answers (submission_id, assignment_id, question_id, selected_option_id)
-SELECT s.id, 2, v.question_id, v.option_id
-FROM (VALUES
-  (4, 1, 1), (4, 2, 4),
-  (5, 1, 1), (5, 2, 5),
-  (6, 1, 2), (6, 2, 5),
-  (7, 1, 1), (7, 2, 4)
-) AS v(student_id, question_id, option_id)
-JOIN submissions s ON s.assignment_id = 2 AND s.student_id = v.student_id AND s.attempt_no = 1;
