@@ -37,14 +37,4 @@ export class ReportsController {
   gradebookSummary(@Param('courseId', IdPipe) id: number, @Req() req: AuthenticatedRequest) {
     return this.reports.gradebookSummary(id, req.user!);
   }
-
-  @Get('reports/courses/:courseId/weekly-submissions')
-  weeklySubmissions(@Param('courseId', IdPipe) courseId: number, @Query('weeks') weeks: string | undefined, @Req() req: AuthenticatedRequest) {
-    return this.reports.weeklySubmissions(req.user!, courseId, weeks);
-  }
-
-  @Get('reports/courses/:courseId/recent-activity')
-  recentActivity(@Param('courseId', IdPipe) courseId: number, @Query('limit') limit: string | undefined, @Req() req: AuthenticatedRequest) {
-    return this.reports.recentActivity(req.user!, courseId, limit);
-  }
 }

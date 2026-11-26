@@ -1,12 +1,12 @@
 import type { View } from "../types";
 import { Icon } from "./Icon";
 import { useApp } from "../context/AppContext";
-import { parseDeadline, subCounts } from "../data/helpers";
+import { subCounts } from "../data/helpers";
 
 // "Hành trình học kỳ" — the signature semester-timeline banner that replaces
 // a generic hero on all three role dashboards. Nodes are clickable.
 export function Journey() {
-  const { role, go, assignments, users, myCourses, courses } = useApp();
+  const { role, go, assignments, users, myCourses } = useApp();
   let pill: string;
   let title: string;
   let sub: string;
@@ -14,36 +14,19 @@ export function Journey() {
   let nodes: { d: string; t: string; s: string; st: string; ic: string; go: View; aid?: string }[];
 
   if (role === "lecturer") {
-    const myAssigns = assignments.filter((a) => myCourses.includes(a.course) && a.published !== false);
+    const myAssigns = assignments.filter((a) => myCourses.includes(a.course));
     const waiting = myAssigns.reduce((n, a) => n + subCounts(a).waiting, 0);
-    const codes = courses.filter((c) => myCourses.includes(c.id)).map((c) => c.code).join(", ");
-    pill = "HÀNH TRÌNH HỌC KỲ" + (codes ? " · " + codes : "");
+    pill = "HÀNH TRÌNH HỌC KỲ · CO3011";
     title = "Từ buổi học đầu tiên tới bảng điểm cuối kỳ";
-    sub = "Các mốc hạn nộp thật của các môn bạn phụ trách — bấm vào từng mốc để tới thẳng trang chấm bài.";
+    sub = "Các mốc của môn Quản lý dự án phần mềm — bấm vào từng mốc để tới thẳng trang chấm bài.";
     cta = ["Vào trang chấm bài", "l-grade"];
-    const now = new Date();
-    const dated = myAssigns
-      .map((a) => ({ a, dl: parseDeadline(a.deadline) }))
-      .filter((x): x is { a: typeof x.a; dl: Date } => x.dl !== null)
-      .sort((x, y) => x.dl.getTime() - y.dl.getTime());
-    const past = dated.filter((x) => x.dl <= now).slice(-2);
-    const next = dated.filter((x) => x.dl > now).slice(0, 3);
-    const fmtDm = (d: Date) => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
-    const toNode = ({ a, dl }: { a: (typeof myAssigns)[number]; dl: Date }, isPast: boolean) => {
-      const c = subCounts(a);
-      const base = c.done + "/" + c.total + " sinh viên đã nộp";
-      const st = isPast ? (c.late > 0 ? "late" : "done") : "next";
-      return {
-        d: fmtDm(dl),
-        t: (isPast ? "Hạn nộp: " : "Sắp tới: ") + a.title,
-        s: c.late > 0 ? base + " · " + c.late + " nộp trễ" : base,
-        st, ic: st === "late" ? "alert" : isPast ? "check" : "clock", go: "l-grade" as View, aid: a.id,
-      };
-    };
     nodes = [
-      ...past.map((x) => toNode(x, true)),
-      { d: "Hôm nay", t: "Chấm bài & phản hồi", s: waiting + " bài đang chờ chấm", st: "now", ic: "zap", go: "l-grade" as View },
-      ...next.map((x) => toNode(x, false)),
+      { d: "08/10", t: "Đăng tài liệu Chương 1–3", s: "5 tài liệu · đủ cho cả lớp", st: "done", ic: "check", go: "l-courses" },
+      { d: "17/10", t: "Hạn nộp Milestone 1", s: "6/8 sinh viên đã nộp", st: "done", ic: "check", go: "l-grade", aid: "a1" },
+      { d: "18/10", t: "1 bài nộp trễ", s: "Phạm Thu Hiền · vẫn chờ chấm", st: "late", ic: "alert", go: "l-grade", aid: "a1" },
+      { d: "Hôm nay", t: "Chấm bài & phản hồi", s: waiting + " bài đang chờ thầy chấm", st: "now", ic: "zap", go: "l-grade" },
+      { d: "22/10", t: "Quiz Chương 3 diễn ra", s: "5 câu · chấm tự động", st: "next", ic: "clock", go: "l-grade", aid: "a2" },
+      { d: "26/10", t: "Hạn nộp Milestone 2", s: "Chưa có bài nộp nào", st: "next", ic: "clock", go: "l-grade", aid: "a3" },
     ];
   } else if (role === "admin") {
     const active = users.filter((u) => u.active).length;

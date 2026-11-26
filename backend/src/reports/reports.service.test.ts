@@ -52,30 +52,3 @@ test('rejects an out-of-range class ID before PostgreSQL sees it', async () => {
     (error: unknown) => error instanceof ApiError && error.getStatus() === 400);
   assert.equal(classLookupCalled, false);
 });
-
-test('weekly submissions rejects an out-of-range weeks value', async () => {
-  const db = { query: async () => ({ rowCount: 1, rows: [{ id: '1' }] }) } as unknown as DatabaseService;
-  const courses = { assertCanManage: async () => undefined } as unknown as CoursesService;
-  await assert.rejects(() => new ReportsService(db, courses).weeklySubmissions(lecturer, 1, '0'), (error: unknown) =>
-    error instanceof ApiError && error.getStatus() === 400);
-});
-
-test('weekly submissions returns the weekly counts for a managed course', async () => {
-  const db = { query: async (sql: string, params: unknown[]) => sql.includes('FROM courses WHERE id')
-    ? { rowCount: 1, rows: [{ id: '1', code: 'CO3011' }] }
-    : { rowCount: 2, rows: [{ weekStart: '2026-11-16', count: 3 }, { weekStart: '2026-11-23', count: 0 }], params } } as unknown as DatabaseService;
-  const courses = { assertCanManage: async () => undefined } as unknown as CoursesService;
-  const result = await new ReportsService(db, courses).weeklySubmissions(lecturer, 1, '2');
-  assert.deepEqual(result.weeks, [{ weekStart: '2026-11-16', count: 3 }, { weekStart: '2026-11-23', count: 0 }]);
-});
-
-test('recent activity rejects an invalid limit and returns events for a managed course', async () => {
-  const courses = { assertCanManage: async () => undefined } as unknown as CoursesService;
-  const db = { query: async (sql: string) => sql.includes('FROM courses WHERE id')
-    ? { rowCount: 1, rows: [{ id: '1' }] }
-    : { rowCount: 1, rows: [{ kind: 'SUBMITTED', studentName: 'An' }] } } as unknown as DatabaseService;
-  const service = new ReportsService(db, courses);
-  await assert.rejects(() => service.recentActivity(lecturer, 1, '99'), (error: unknown) =>
-    error instanceof ApiError && error.getStatus() === 400);
-  assert.equal((await service.recentActivity(lecturer, 1, '3')).items.length, 1);
-});
