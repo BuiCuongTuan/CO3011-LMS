@@ -19,6 +19,6 @@ See [A6/A10 setup and demo guide](../docs/A6-A10-huong-dan.md) for database migr
 A6 screens: `/admin`, `/admin/users`, `/admin/permissions`.
 A10 screens: `/lecturer/grading`, `/student/grades`.
 
-Other course, submission, notification and aggregate gradebook screens remain mockups for modules not yet implemented. Their data is kept in React state and does not write to the database. The app displays a notice distinguishing these screens from the connected modules.
+The lecturer report screen (`/lecturer/gradebook`) uses the reports API. In **Bảng điểm tổng hợp**, select a course and class, then click **Xuất Excel** to download an `.xlsx` workbook. Export includes the complete roster returned for that course/class, regardless of the student search text. It records course, semester, class, export time in Vietnam, assignment maximum scores and latest submission states. Scores remain numeric (including zero); missing and ungraded submissions remain separate text values. Student codes remain text to preserve leading zeros. The Excel library is loaded only when exporting.
 
 Frontend tests use React Testing Library/jsdom with mocked services. Backend integration tests run against real PostgreSQL in an isolated schema.

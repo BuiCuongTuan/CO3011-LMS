@@ -68,7 +68,7 @@ function isActive(itemView: View, view: View): boolean {
 }
 
 function SidebarPeople() {
-  const { role, courses, assignments, users, go } = useApp();
+  const { role, courses, assignments, go } = useApp();
   let label = "";
   let rows: { name: string; sub: string; av: string; onClick: () => void }[] = [];
   if (role === "student") {
@@ -89,8 +89,7 @@ function SidebarPeople() {
       onClick: () => go("l-grade"),
     }));
   } else {
-    label = "Quản trị viên";
-    rows = users.filter((u) => u.role === "Admin").map((u) => ({ name: u.name, sub: u.email, av: u.av, onClick: () => go("a-users") }));
+    return null;
   }
   return (
     <div>
