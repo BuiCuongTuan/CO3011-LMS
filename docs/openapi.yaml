@@ -1328,6 +1328,46 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /submissions/{submissionId}/quiz-answers:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionIdParam'
+    get:
+      tags: [Submissions]
+      summary: Chi tiết bài làm trắc nghiệm của một lần nộp (từng câu, đáp án đã chọn và đáp án đúng)
+      operationId: getQuizSubmissionAnswers
+      x-activity: A10
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '200':
+          description: Danh sách câu hỏi kèm đáp án đã chọn
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [submissionId, items]
+                properties:
+                  submissionId: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        questionId: { type: integer }
+                        position: { type: integer }
+                        content: { type: string }
+                        points: { type: number }
+                        selectedOptionId: { type: integer, nullable: true }
+                        selectedContent: { type: string, nullable: true }
+                        correctOptionId: { type: integer, nullable: true }
+                        correctContent: { type: string, nullable: true }
+                        isCorrect: { type: boolean }
+        '400':
+          description: Bài nộp không phải trắc nghiệm
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /submissions/{submissionId}/grade:
     parameters:
       - $ref: '#/components/parameters/SubmissionIdParam'

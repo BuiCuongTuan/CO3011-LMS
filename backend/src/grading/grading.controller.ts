@@ -20,6 +20,9 @@ export class GradingController {
   }
   @Get('grades/me') @Roles('STUDENT') mine(@Req() req: AuthenticatedRequest) { return this.grading.mine(req.user!); }
   @Get('submissions/:submissionId') get(@Param('submissionId', IdPipe) id: number, @Req() req: AuthenticatedRequest) { return this.grading.get(id, req.user!); }
+  @Get('submissions/:submissionId/quiz-answers') @Roles('ADMIN', 'LECTURER') quizAnswers(@Param('submissionId', IdPipe) id: number, @Req() req: AuthenticatedRequest) {
+    return this.grading.quizAnswers(id, req.user!);
+  }
   @Put('submissions/:submissionId/grade') @Roles('ADMIN', 'LECTURER') grade(@Param('submissionId', IdPipe) id: number, @Body() body: GradeSubmissionDto, @Req() req: AuthenticatedRequest) {
     return this.grading.grade(id, body, req.user!);
   }

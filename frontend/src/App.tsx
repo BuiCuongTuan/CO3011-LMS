@@ -24,6 +24,7 @@ import LecturerHome from "./pages/lecturer/LecturerHome";
 import LecturerCourses from "./pages/lecturer/LecturerCourses";
 import LecturerCourse from "./pages/lecturer/LecturerCourse";
 import Grade from "./pages/lecturer/Grade";
+import QuizSubmissionDetail from "./pages/lecturer/QuizSubmissionDetail";
 import Gradebook from "./pages/lecturer/Gradebook";
 import AdminCourseImport from "./pages/admin/AdminCourseImport";
 import AdminHome from "./pages/admin/AdminHome";
@@ -98,6 +99,7 @@ function Main() {
               <Route path="/lecturer/courses" element={<LecturerCourses />} />
               <Route path="/lecturer/courses/:courseId" element={<LecturerCourse />} />
               <Route path="/lecturer/grading" element={<Grade />} />
+              <Route path="/lecturer/grading/quiz/:submissionId" element={<QuizSubmissionDetail />} />
               <Route path="/lecturer/gradebook" element={<Gradebook />} />
             </Route>
 

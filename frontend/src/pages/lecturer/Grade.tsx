@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { gradingService } from '../../services/grading.service';
 import type { GradingAssignment, GradingSubmission } from '../../services/grading.service';
 import { getApiErrorMessage } from '../../services/apiClient';
@@ -24,6 +24,7 @@ function FieldShell({ grow, children }: { grow?: boolean; children: React.ReactN
 export default function Grade() {
   const { toast } = useApp();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const [assignments, setAssignments] = useState<GradingAssignment[]>([]);
   const [submissions, setSubmissions] = useState<GradingSubmission[]>([]);
   const [selected, setSelected] = useState<GradingSubmission | null>(null);
@@ -40,6 +41,8 @@ export default function Grade() {
   const assignmentId = Number(params.get('assignId')) || assignments[0]?.id;
   const submissionId = Number(params.get('submissionId'));
   const assignment = assignments.find((a) => a.id === assignmentId);
+  const isQuiz = assignment?.type === 'QUIZ';
+  const openQuiz = (id: number) => navigate(`/lecturer/grading/quiz/${id}?assignId=${assignmentId}`);
   useEffect(() => {
     let active = true;
     setLoading(true); setError('');
@@ -109,7 +112,7 @@ export default function Grade() {
     {error && <div className="note-box" role="alert">{error}</div>}{message && <p role="status">{message}</p>}
     {loading ? <p role="status">Đang tải bài nộp…</p> : !assignment ? <p className="card pad">Không có bài tập phù hợp.</p> : <>
       <p>{assignment.courseName} · Hạn: {new Date(assignment.deadlineAt).toLocaleString('vi-VN')} · {submissions.length} bài nộp · {submissions.filter((s) => s.status === 'GRADED').length} đã chấm</p>
-      <div id="grade-grid"><div className="card">
+      <div id="grade-grid" style={isQuiz ? { gridTemplateColumns: '1fr' } : undefined}><div className="card">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 auto', minWidth: 0 }}>
             <FieldShell grow>
@@ -130,17 +133,17 @@ export default function Grade() {
             style={{ flex: 'none', width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--line-strong)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink-2)', cursor: busy || loading ? 'not-allowed' : 'pointer', opacity: busy || loading ? 0.5 : 1 }}>
             <Icon name="refresh" size={17} />
           </button>
-        </div><div className="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Lần nộp</th><th>Thời gian</th><th>Trạng thái</th><th>Điểm</th></tr></thead><tbody>
-        {shown.map((s) => <tr key={s.id} className={selected?.id === s.id ? 'row-sel' : ''}><td className="cell-main"><button className="link-btn" disabled={busy} onClick={() => select(s)}>{s.studentName}</button><div>{s.studentCode}</div></td><td>{s.attemptNo}</td><td>{new Date(s.submittedAt).toLocaleString('vi-VN')}</td><td>{s.status === 'GRADED' ? 'Đã chấm' : 'Chờ chấm'}{s.isLate ? ' · Nộp trễ' : ''}</td><td>{s.score ?? '—'}/{s.maxScore}</td></tr>)}
-        {!shown.length && <tr><td colSpan={5}>{submissions.length ? 'Không có bài nộp nào khớp bộ lọc.' : 'Chưa có bài nộp cho bài tập này.'}</td></tr>}
-      </tbody></table></div></div><div className="card pad" id="grade-panel">{!selected ? <p>Chọn sinh viên để xem và chấm bài nộp.</p> : <form onSubmit={save}>
+        </div><div className="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Lần nộp</th><th>Thời gian</th><th>Trạng thái</th><th>Điểm</th>{isQuiz && <th>Bài làm</th>}</tr></thead><tbody>
+        {shown.map((s) => <tr key={s.id} className={selected?.id === s.id ? 'row-sel' : ''}><td className="cell-main"><button className="link-btn" disabled={busy} onClick={() => (isQuiz ? openQuiz(s.id) : select(s))}>{s.studentName}</button><div>{s.studentCode}</div></td><td>{s.attemptNo}</td><td>{new Date(s.submittedAt).toLocaleString('vi-VN')}</td><td>{s.status === 'GRADED' ? 'Đã chấm' : 'Chờ chấm'}{s.isLate ? ' · Nộp trễ' : ''}</td><td>{s.score ?? '—'}/{s.maxScore}</td>{isQuiz && <td><button className="btn ghost sm" onClick={() => openQuiz(s.id)}>Xem bài làm</button></td>}</tr>)}
+        {!shown.length && <tr><td colSpan={isQuiz ? 6 : 5}>{submissions.length ? 'Không có bài nộp nào khớp bộ lọc.' : 'Chưa có bài nộp cho bài tập này.'}</td></tr>}
+      </tbody></table></div></div>{!isQuiz && <div className="card pad" id="grade-panel">{!selected ? <p>Chọn sinh viên để xem và chấm bài nộp.</p> : <form onSubmit={save}>
         <h4>{selected.studentName} · {selected.studentCode}</h4><p>{selected.note}</p>
         {selected.fileId && <button type="button" className="btn ghost" disabled={busy} onClick={() => void download()}>Tải bài nộp: {selected.fileName}</button>}
         <div className="field"><label htmlFor="grade-score">Điểm (tối đa {assignment.maxScore})</label><input id="grade-score" required inputMode="decimal" disabled={busy || assignment.type !== 'FILE'} aria-invalid={!!scoreError} aria-describedby={scoreError ? 'grade-score-err' : undefined} style={scoreError ? { borderColor: 'var(--red)' } : undefined} value={score} onChange={(e) => { setScore(e.target.value); setTouched(true); }} />
           {scoreError && <p id="grade-score-err" role="alert" style={{ color: 'var(--red)', fontSize: 13, margin: '4px 0 0' }}>{scoreError}</p>}</div>
         <div className="field"><label htmlFor="grade-feedback">Phản hồi</label><textarea id="grade-feedback" rows={5} maxLength={10000} disabled={busy || assignment.type !== 'FILE'} value={feedback} onChange={(e) => setFeedback(e.target.value)} /></div>
         {assignment.type === 'FILE' ? <button className="btn" disabled={busy} type="submit">{busy ? 'Đang xử lý…' : 'Lưu điểm & phản hồi'}</button> : <p>Bài trắc nghiệm được chấm tự động, không chỉnh điểm ở A10.</p>}
-      </form>}</div></div>
+      </form>}</div>}</div>
     </>}
   </>;
 }

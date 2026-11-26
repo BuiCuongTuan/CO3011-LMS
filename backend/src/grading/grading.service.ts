@@ -55,6 +55,26 @@ export class GradingService {
     return submission;
   }
 
+  /** Chi tiết bài làm trắc nghiệm của một lần nộp (giảng viên/admin của môn): từng câu, đáp án đã chọn và đáp án đúng. */
+  async quizAnswers(id: number, actor: AuthUser) {
+    const sub = await this.db.query(
+      `SELECT s.id, s.assignment_id, a.course_id, a.type FROM submissions s JOIN assignments a ON a.id = s.assignment_id WHERE s.id = $1`, [id]);
+    if (!sub.rows.length) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy bài nộp.');
+    const row = sub.rows[0];
+    await this.requireLecturer(row.course_id, actor);
+    if (row.type !== 'QUIZ') throw new ApiError(400, 'VALIDATION_ERROR', 'Chỉ bài trắc nghiệm mới có chi tiết đáp án.');
+    const { rows } = await this.db.query(`SELECT q.id::int AS "questionId", q.position, q.content, q.points::float8 AS points,
+        so.id::int AS "selectedOptionId", so.content AS "selectedContent",
+        co.id::int AS "correctOptionId", co.content AS "correctContent",
+        COALESCE(so.id = co.id, FALSE) AS "isCorrect"
+      FROM quiz_questions q
+      LEFT JOIN quiz_answers qa ON qa.question_id = q.id AND qa.submission_id = $1
+      LEFT JOIN quiz_options so ON so.id = qa.selected_option_id
+      LEFT JOIN quiz_options co ON co.question_id = q.id AND co.is_correct
+      WHERE q.assignment_id = $2 ORDER BY q.position`, [id, row.assignment_id]);
+    return { submissionId: id, items: rows };
+  }
+
   private async requireLecturer(courseId: number, actor: AuthUser) {
     if (actor.role === 'ADMIN') return;
     const { rows } = await this.db.query("SELECT 1 FROM course_members WHERE course_id = $1 AND user_id = $2 AND member_role = 'LECTURER'", [courseId, actor.id]);
