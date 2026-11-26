@@ -16,7 +16,7 @@ export function CourseCard({ course: c, className }: { course: Course; className
     <button
       type="button"
       className={"card course-card" + (className ? " " + className : "")}
-      onClick={() => go(role === "lecturer" ? "l-course" : "s-course", { courseId: c.id, tab: "materials" })}
+      onClick={() => go(role === "lecturer" ? "l-course" : "s-course", { courseId: c.id, tab: role === "lecturer" ? "overview" : "materials" })}
     >
       <div className={"course-banner " + c.banner}>
         <span className="code">{c.code}</span>

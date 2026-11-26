@@ -21,7 +21,7 @@ function LecturerCourseCard({ course: c }: { course: Course }) {
     .filter((x): x is { a: (typeof published)[number]; d: Date } => !!x.d && x.d.getTime() >= now)
     .sort((x, y) => x.d.getTime() - y.d.getTime())[0];
 
-  const open = () => go("l-course", { courseId: c.id, tab: "materials" });
+  const open = () => go("l-course", { courseId: c.id, tab: "overview" });
   const onKey = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
