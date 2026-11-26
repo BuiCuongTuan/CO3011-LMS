@@ -8,20 +8,13 @@ function LecturerCourseCard({ course: c }: { course: Course }) {
   const { assignments, go } = useApp();
   // Chỉ tính bài đã công bố; bài nháp chưa có lượt nộp nào.
   const published = assignments.filter((a) => a.course === c.id && a.published !== false);
-  let expected = 0;
-  let done = 0;
   let waiting = 0;
-  let late = 0;
   let busiest: { id: string; waiting: number } | null = null;
   for (const a of published) {
     const k = subCounts(a);
-    expected += k.total;
-    done += k.done;
     waiting += k.waiting;
-    late += k.late;
     if (k.waiting > 0 && (!busiest || k.waiting > busiest.waiting)) busiest = { id: a.id, waiting: k.waiting };
   }
-  const pct = expected ? Math.round((done / expected) * 100) : 0;
   const now = Date.now();
   const upcoming = published
     .map((a) => ({ a, d: parseDeadline(a.deadline) }))
@@ -46,18 +39,11 @@ function LecturerCourseCard({ course: c }: { course: Course }) {
       <div className="course-body">
         {c.semester ? <span className="chip" style={{ alignSelf: "flex-start" }}>Học kỳ {c.semester}</span> : null}
         <h4>{c.name}</h4>
-        <div className="course-foot">
-          <div className="row">
-            <span>{published.length} bài đã công bố</span>
-            <span><b>{done}/{expected}</b> lượt nộp</span>
-          </div>
-          <div className="progress"><i style={{ width: pct + "%" }} /></div>
-        </div>
+        <div className="sub" style={{ fontSize: 12.5 }}>{published.length} bài đã công bố</div>
         <div className="course-meta" style={{ borderTop: "1px solid var(--line)", paddingTop: 11, marginTop: 2, flexWrap: "wrap", gap: 8 }}>
           <span style={{ fontSize: 12.5, flex: 1, minWidth: 0, textAlign: "left" }}>
             <b style={{ color: waiting ? "var(--ink)" : undefined }}>{waiting} chờ chấm</b>
-            {late ? <> · {late} nộp trễ</> : null}
-            <span style={{ display: "block" }}>
+                        <span style={{ display: "block" }}>
               {c.students} sinh viên
               {upcoming ? <> · Hạn gần nhất: {upcoming.a.deadline}</> : null}
             </span>
