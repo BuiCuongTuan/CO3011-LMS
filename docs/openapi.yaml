@@ -1400,6 +1400,90 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /reports/courses/{courseId}/weekly-submissions:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+      - name: weeks
+        in: query
+        required: false
+        description: Số tuần gần nhất cần thống kê (1–26, mặc định 6)
+        schema: { type: integer, minimum: 1, maximum: 26, default: 6 }
+    get:
+      tags: [Reports]
+      summary: Lượt nộp bài của môn theo từng tuần (tuần bắt đầu thứ Hai, giờ VN)
+      operationId: getCourseWeeklySubmissions
+      x-activity: A12
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '200':
+          description: Danh sách tuần cũ → mới, tuần hiện tại ở cuối
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  course: { type: object }
+                  weeks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        weekStart: { type: string, format: date }
+                        count: { type: integer }
+        '400':
+          description: weeks không hợp lệ
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /reports/courses/{courseId}/recent-activity:
+    parameters:
+      - $ref: '#/components/parameters/CourseIdParam'
+      - name: limit
+        in: query
+        required: false
+        description: Số sự kiện tối đa (1–20, mặc định 5)
+        schema: { type: integer, minimum: 1, maximum: 20, default: 5 }
+    get:
+      tags: [Reports]
+      summary: Hoạt động gần đây của môn (sinh viên nộp bài, giảng viên chấm bài)
+      operationId: getCourseRecentActivity
+      x-activity: A12
+      x-roles: [ADMIN, LECTURER]
+      responses:
+        '200':
+          description: Sự kiện mới nhất trước
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  course: { type: object }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: { type: string, enum: [SUBMITTED, GRADED] }
+                        submissionId: { type: string }
+                        studentName: { type: string }
+                        assignmentId: { type: string }
+                        assignmentTitle: { type: string }
+                        assignmentType: { type: string, enum: [FILE, QUIZ] }
+                        isLate: { type: boolean }
+                        occurredAt: { type: string, format: date-time }
+        '400':
+          description: limit không hợp lệ
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /reports/courses/{courseId}/assignments/{assignmentId}/status:
     parameters:
       - $ref: '#/components/parameters/CourseIdParam'

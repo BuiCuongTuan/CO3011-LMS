@@ -28,6 +28,13 @@ export interface ReportGradebook {
   course: ReportCourse; classInfo: ReportClass | null; assignments: ReportAssignment[]; students: ReportGradeRow[];
 }
 
+export interface ReportWeeklySubmissions { course: ReportCourse; weeks: { weekStart: string; count: number }[] }
+export interface ReportActivityItem {
+  kind: 'SUBMITTED' | 'GRADED'; submissionId: string; studentName: string; assignmentId: string;
+  assignmentTitle: string; assignmentType: 'FILE' | 'QUIZ'; isLate: boolean; occurredAt: string;
+}
+export interface ReportRecentActivity { course: ReportCourse; items: ReportActivityItem[] }
+
 const params = (classId?: string) => ({ params: classId ? { classId } : {} });
 export const reportService = {
   /**
@@ -50,6 +57,10 @@ export const reportService = {
     apiClient.get<unknown, ReportOverview>(`/reports/courses/${courseId}/overview`, params(classId)),
   assignmentStatus: (courseId: string, assignmentId: string, classId?: string) =>
     apiClient.get<unknown, ReportAssignmentStatus>(`/reports/courses/${courseId}/assignments/${assignmentId}/status`, params(classId)),
+  weeklySubmissions: (courseId: string, weeks = 6) =>
+    apiClient.get<unknown, ReportWeeklySubmissions>(`/reports/courses/${courseId}/weekly-submissions`, { params: { weeks } }),
+  recentActivity: (courseId: string, limit = 5) =>
+    apiClient.get<unknown, ReportRecentActivity>(`/reports/courses/${courseId}/recent-activity`, { params: { limit } }),
   gradebook: (courseId: string, classId?: string) =>
     apiClient.get<unknown, ReportGradebook>(`/reports/courses/${courseId}/gradebook`, params(classId)),
 };

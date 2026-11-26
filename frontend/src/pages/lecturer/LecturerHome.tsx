@@ -1,34 +1,199 @@
 import { useEffect, useState } from "react";
+import type { WeekColumn } from "../../types";
+import { Icon } from "../../components/Icon";
+import { Journey } from "../../components/Journey";
+import { LectAssignRow } from "../../components/cards";
+import { StatCard, WeekChart } from "../../components/ui";
 import { useApp } from "../../context/AppContext";
 import { useCreateAssign } from "./modals";
-import { LectAssignRow } from "../../components/cards";
-import { SubmissionWeeks } from "../../components/SubmissionWeeks";
 import { reportService } from "../../services/report.service";
-import { getApiErrorMessage } from "../../services/apiClient";
-import type { GradebookResponse } from "../../services/types";
+import type { ReportActivityItem, ReportWeeklySubmissions } from "../../services/report.service";
+import { subCounts } from "../../data/helpers";
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+function isoWeekNumber(d: Date): number {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t.getTime() - yearStart.getTime()) / 864e5 + 1) / 7);
+}
+
+/** Gộp lượt nộp theo tuần của nhiều môn thành các cột của biểu đồ. */
+function toWeekColumns(results: ReportWeeklySubmissions[]): WeekColumn[] {
+  const totals = new Map<string, number>();
+  for (const r of results) for (const w of r.weeks) totals.set(w.weekStart, (totals.get(w.weekStart) ?? 0) + w.count);
+  const cols = [...totals.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([start, v]) => {
+    const [y, m, d] = start.split("-").map(Number);
+    return { l: "Tuần " + isoWeekNumber(new Date(y, m - 1, d)), s: pad2(d) + "/" + pad2(m), v, low: false };
+  });
+  const max = Math.max(0, ...cols.map((c) => c.v));
+  const min = Math.min(...cols.map((c) => c.v));
+  if (max > min) cols.forEach((c) => { c.low = c.v === min; });
+  return cols;
+}
+
+function fmtActivityTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() + ", " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+
+function ActivityFeed({ items, error }: { items: ReportActivityItem[] | null; error: boolean }) {
+  if (error) return <p className="chart-note">Không tải được hoạt động gần đây.</p>;
+  if (!items) return <p className="chart-note">Đang tải hoạt động…</p>;
+  if (!items.length) return <p className="chart-note">Chưa có hoạt động nào.</p>;
+  return (
+    <>
+      {items.map((it, i) => (
+        <div className="notif-item" key={it.kind + it.submissionId} style={{ padding: "11px 4px", cursor: "default", borderBottom: i === items.length - 1 ? "none" : undefined }}>
+          <div className="ic"><Icon name={it.kind === "GRADED" ? "checkCircle" : it.assignmentType === "QUIZ" ? "zap" : "fileUp"} size={17} /></div>
+          <div>
+            {it.kind === "GRADED" ? (
+              <p>Đã chấm <b>{it.assignmentTitle}</b> cho <b>{it.studentName}</b>.</p>
+            ) : (
+              <p>
+                <b>{it.studentName}</b> vừa nộp {it.assignmentTitle}
+                {it.isLate ? <> — <b style={{ color: "var(--amber)" }}>nộp trễ</b></> : null}.
+              </p>
+            )}
+            <time>{fmtActivityTime(it.occurredAt)}</time>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+export function WeekSubsChart({ weeks }: { weeks: WeekColumn[] }) {
+  const total = weeks.reduce((n, w) => n + w.v, 0);
+  if (!total) {
+    return <p className="chart-note">Chưa có lượt nộp nào trong {weeks.length} tuần gần nhất.</p>;
+  }
+  const max = Math.max(...weeks.map((w) => w.v));
+  const peak = weeks.find((w) => w.v === max)!;
+  const low = weeks.find((w) => w.low);
+  return (
+    <WeekChart
+      weeks={weeks}
+      tipText={(w) => w.l + " (từ " + w.s + "): " + w.v + " lượt nộp" + (w.low ? " — tuần thấp nhất" : "")}
+      note={
+        <>
+          Tổng <b>{total} lượt nộp</b> trong {weeks.length} tuần gần nhất. Cao nhất: <b>{peak.l}</b> ({peak.v} lượt)
+          {low ? <> · thấp nhất: <b>{low.l}</b> ({low.v} lượt)</> : null}.
+        </>
+      }
+    />
+  );
+}
+
 export default function LecturerHome() {
-  const { courses, assignments, people, go } = useApp();
-  const create = useCreateAssign(); const [selected, setSelected] = useState("");
-  const id = courses.some((c) => c.id === selected) ? selected : courses[0]?.id ?? "";
-  const course = courses.find((c) => c.id === id);
-  const [data, setData] = useState<GradebookResponse | null>(null); const [error, setError] = useState(""); const [retry, setRetry] = useState(0);
+  const { assignments, courses, go, people, myCourses } = useApp();
+  const createAssign = useCreateAssign();
+  const myAssigns = assignments.filter((a) => myCourses.includes(a.course));
+  const waiting = myAssigns.reduce((n, a) => n + subCounts(a).waiting, 0);
+  const totalSubs = myAssigns.reduce((n, a) => n + subCounts(a).done, 0);
+  const expected = myAssigns.reduce((n, a) => n + subCounts(a).total, 0);
+  const c1 = courses.find((c) => c.id === "c1");
+  const [weekCols, setWeekCols] = useState<WeekColumn[] | null>(null);
+  const [weekError, setWeekError] = useState(false);
+  const [activity, setActivity] = useState<ReportActivityItem[] | null>(null);
+  const [activityError, setActivityError] = useState(false);
+  const myCoursesKey = myCourses.join(",");
   useEffect(() => {
-    let active = true; setData(null); setError(""); if (!id) return;
-    const refresh = () => reportService.getGradebook(id).then((value) => { if (active) { setData(value); setError(""); } }).catch((err) => { if (active) setError(getApiErrorMessage(err)); });
-    void refresh(); const timer = window.setInterval(refresh, 15000);
-    return () => { active = false; clearInterval(timer); };
-  }, [id, retry]);
-  const report = data && String(data.courseId) === id ? data : null;
-  const grades = report?.rows.flatMap((r) => r.grades) ?? [];
-  return <>
-    <div className="page-head"><div><h3>Xin chào, {people.name}</h3><p>{new Date().toLocaleDateString("vi-VN", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</p></div><button className="btn" disabled={!id} onClick={() => create(id)}>Tạo bài tập mới</button></div>
-    <div className="field"><label htmlFor="home-course">Môn học</label><select id="home-course" value={id} onChange={(e) => setSelected(e.target.value)}>{courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</select></div>
-    {!id && <p>Chưa có môn học phụ trách.</p>}
-    {error && <p role="alert">{error} <button className="btn ghost sm" onClick={() => setRetry((n) => n + 1)}>Thử lại</button></p>}
-    {id && !report && !error && <p role="status">Đang tải thống kê...</p>}
-    {report && <><div className="grid c2"><div className="card pad"><h4>{report.rows.length} sinh viên</h4><p>{course?.code} · {course?.name}</p></div><div className="card pad"><h4>{grades.filter((g) => g.status === "SUBMITTED").length} bài chờ chấm</h4><p>Đã nộp {grades.filter((g) => g.status !== "NOT_SUBMITTED").length}/{grades.length} · Đã chấm {grades.filter((g) => g.status === "GRADED").length}</p><button className="btn" onClick={() => go("l-book")}>Bảng điểm và tình trạng nộp</button></div></div><div className="card pad" style={{ marginTop: 18 }}><h4>Lượt nộp theo tuần · {course?.code}</h4><SubmissionWeeks weeks={report.weeks} /></div></>}
-    <h4 style={{ marginTop: 20 }}>Bài tập của môn {course?.code}</h4>
-    {assignments.filter((a) => a.course === id).map((a) => <LectAssignRow key={a.id} assign={a} />)}
-    {id && !assignments.some((a) => a.course === id) && <p>Chưa có bài tập.</p>}
-  </>;
+    if (!myCourses.length) { setWeekCols(null); setActivity([]); return; }
+    let active = true;
+    setActivityError(false);
+    Promise.all(myCourses.map((id) => reportService.recentActivity(id, 5)))
+      .then((results) => {
+        if (!active) return;
+        const merged = results.flatMap((r) => r.items).sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+        setActivity(merged.slice(0, 5));
+      })
+      .catch(() => { if (active) { setActivity(null); setActivityError(true); } });
+    setWeekError(false);
+    Promise.all(myCourses.map((id) => reportService.weeklySubmissions(id, 6)))
+      .then((results) => { if (active) setWeekCols(toWeekColumns(results)); })
+      .catch(() => { if (active) { setWeekCols(null); setWeekError(true); } });
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [myCoursesKey]);
+
+  return (
+    <>
+      <Journey />
+      <div className="page-head">
+        <div>
+          <h3>Xin chào, thầy {people.name}</h3>
+          <p>Thứ Hai, 19/10/2026 · Có <b>{waiting} bài nộp</b> đang chờ thầy chấm.</p>
+        </div>
+        <button className="btn" onClick={() => createAssign("c1")}>
+          <Icon name="plus" size={16} /> Tạo bài tập mới
+        </button>
+      </div>
+      <div className="bento">
+        <div className="card pad b-span2 bento-tile">
+          <span className="caption">Bài đang chờ chấm</span>
+          <span className="big-num">
+            {waiting}
+            <span style={{ fontSize: ".45em", color: "var(--muted)" }}> bài</span>
+          </span>
+          <span style={{ fontSize: 13.5, color: "var(--muted)" }}>
+            {waiting ? "Ưu tiên bài nộp file trước — sinh viên đang chờ phản hồi của thầy." : "Đã chấm hết, tuyệt vời!"} Tổng {totalSubs}/{expected} lượt nộp đã ghi nhận trên các bài tập của môn.
+          </span>
+          <span style={{ marginTop: 10 }}>
+            <button className="btn sm" onClick={() => go("l-grade")}>
+              <Icon name="edit" size={14} /> Vào chấm bài
+            </button>
+          </span>
+        </div>
+        <div className="card pad b-span4 chart-card">
+          <b className="chart-title">Lượt nộp bài theo tuần</b>
+          <span style={{ fontSize: 12.5, color: "var(--muted)" }}>Tổng lượt nộp của các môn phụ trách trong 6 tuần gần nhất</span>
+          {weekError ? (
+            <p className="chart-note">Không tải được thống kê theo tuần. Vui lòng thử lại sau.</p>
+          ) : weekCols ? (
+            <WeekSubsChart weeks={weekCols} />
+          ) : (
+            <p className="chart-note">Đang tải thống kê…</p>
+          )}
+        </div>
+        <StatCard icon="book" tone="" num={myCourses.length} label="Môn học phụ trách" delta="Học kỳ 2026.1" />
+        <StatCard icon="users" tone="blue" num={c1 ? c1.students : 0} label="Sinh viên trong lớp" delta="CO3011 · Nhóm lớp L01" />
+        <div className="b-span2 b-row2">
+          <div className="tag" style={{ marginBottom: 10 }}>Bài tập của môn CO3011</div>
+          {myAssigns.map((a, i) => (
+            <LectAssignRow key={a.id} assign={a} idx={i} />
+          ))}
+        </div>
+        <div className="card pad b-span2">
+          <b style={{ fontSize: 16 }}>Tình hình nộp bài theo bài tập</b>
+          {myAssigns.map((a) => {
+            const cnt = subCounts(a);
+            const pct = cnt.total ? Math.round((cnt.done / cnt.total) * 100) : 0;
+            return (
+              <div key={a.id} style={{ marginTop: 14 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 6 }}>
+                  <span style={{ fontWeight: 600 }} title={a.title}>
+                    {a.title.length > 46 ? a.title.slice(0, 46) + "…" : a.title}
+                  </span>
+                  <span style={{ color: "var(--muted)" }}>{cnt.done}/{cnt.total}</span>
+                </div>
+                <div className={"progress" + (pct < 50 ? " amber" : "")}>
+                  <i style={{ width: pct + "%" }} />
+                </div>
+              </div>
+            );
+          })}
+          <p style={{ fontSize: 12.5, color: "var(--muted)", margin: "14px 0 0" }}>
+            Số liệu mẫu của lớp (8 sinh viên hiển thị trong bản demo; lớp thật có 48 sinh viên).
+          </p>
+        </div>
+        <div className="card pad b-span2">
+          <b style={{ fontSize: 16 }}>Hoạt động gần đây</b>
+          <ActivityFeed items={activity} error={activityError} />
+        </div>
+      </div>
+    </>
+  );
 }
