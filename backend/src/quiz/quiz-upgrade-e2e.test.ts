@@ -177,8 +177,12 @@ test('quiz HTTP E2E after upgrading a full legacy database', { skip: !testUrl, t
       assert.equal(prior.items[0].id, Number(legacyId));
       assert.equal(prior.items[0].score, 5);
       assert.equal(prior.items[0].feedback, 'Legacy quiz feedback');
-      assert.deepEqual((await pool!.query('SELECT * FROM submissions WHERE assignment_id=1 ORDER BY id')).rows,
-        oldSubmissions.filter((row) => row.assignment_id === '1'));
+      assert.deepEqual(
+        (await pool!.query('SELECT * FROM submissions WHERE assignment_id=1 ORDER BY id')).rows,
+        oldSubmissions
+          .filter((row) => row.assignment_id === '1')
+          .map((row) => ({ ...row, request_id: null }))
+      );
     });
   } finally {
     try {
