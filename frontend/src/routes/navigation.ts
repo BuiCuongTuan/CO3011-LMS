@@ -83,7 +83,7 @@ export function pathnameToView(pathname: string): View {
 
   if (pathname.startsWith("/lecturer/courses/")) return "l-course";
   if (pathname === "/lecturer/courses") return "l-courses";
-  if (pathname === "/lecturer/grading") return "l-grade";
+  if (pathname === "/lecturer/grading" || pathname.startsWith("/lecturer/grading/")) return "l-grade";
   if (pathname === "/lecturer/gradebook") return "l-book";
   if (pathname === "/lecturer" || pathname === "/lecturer/") return "l-home";
 

@@ -148,15 +148,32 @@ const save = async (shouldPublish: boolean) => {
         </div>
         <div className="field">
           <label>Hình thức</label>
-          <div className="seg-radio">
-            <label>
-              <input type="radio" name="ca-type" value="file" checked={type === "file"} onChange={() => setType("file")} />
-              <span><b>Nộp file</b><span>Sinh viên tải file đính kèm, giảng viên chấm tay + phản hồi.</span></span>
-            </label>
-            <label>
-              <input type="radio" name="ca-type" value="quiz" checked={type === "quiz"} onChange={() => setType("quiz")} />
-              <span><b>Trắc nghiệm</b><span>Hệ thống chấm tự động ngay khi sinh viên nộp bài.</span></span>
-            </label>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            {([
+              ["file", "Nộp file", "Sinh viên tải file đính kèm, giảng viên chấm tay + phản hồi."],
+              ["quiz", "Trắc nghiệm", "Hệ thống chấm tự động ngay khi sinh viên nộp bài."],
+            ] as const).map(([value, name, desc]) => {
+              const on = type === value;
+              return (
+                <label
+                  key={value}
+                  style={{
+                    display: "flex", alignItems: "flex-start", gap: 12, margin: 0, padding: "14px 16px", cursor: "pointer",
+                    border: `1.5px solid ${on ? "var(--brand)" : "var(--line-strong)"}`, borderRadius: 12,
+                    background: on ? "var(--brand-soft)" : "var(--surface)", fontWeight: "normal", transition: "border-color .15s, background .15s",
+                  }}
+                >
+                  <input
+                    type="radio" name="ca-type" value={value} checked={on} onChange={() => setType(value)}
+                    style={{ flex: "none", width: 16, height: 16, margin: "2px 0 0", padding: 0, accentColor: "var(--brand)" }}
+                  />
+                  <span style={{ display: "block", minWidth: 0 }}>
+                    <b style={{ display: "block", fontSize: 14, color: on ? "var(--brand-ink)" : "var(--ink)" }}>{name}</b>
+                    <span style={{ display: "block", marginTop: 2, fontSize: 12.5, lineHeight: 1.45, color: "var(--muted)" }}>{desc}</span>
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </div>
         {type === "quiz" && (
@@ -303,10 +320,76 @@ export function useCreateCourse() {
 }
 
 /* ---------------- Add material ---------------- */
+function ChapterCombobox({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const q = value.trim().toLowerCase();
+  const list = options.filter((o) => !q || o.toLowerCase().includes(q));
+  const exact = options.some((o) => o.toLowerCase() === q);
+  const isNew = !!q && !exact;
+  const pick = (v: string) => { onChange(v); setOpen(false); setActive(-1); };
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((i) => Math.min(i + 1, list.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
+    else if (e.key === "Enter" && open && active >= 0 && list[active]) { e.preventDefault(); pick(list[active]); }
+    else if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); }
+  };
+  const showMenu = open && (list.length > 0 || isNew);
+  return (
+    <div style={{ position: "relative" }}>
+      <input
+        placeholder="VD: Chương 1" value={value} role="combobox" aria-expanded={showMenu} aria-autocomplete="list" autoComplete="off"
+        onChange={(e) => { onChange(e.target.value); setOpen(true); setActive(-1); }}
+        onFocus={() => setOpen(true)} onBlur={() => setOpen(false)} onKeyDown={onKey}
+      />
+      {showMenu && (
+        <ul
+          role="listbox"
+          style={{
+            position: "absolute", zIndex: 20, left: 0, right: 0, top: "calc(100% + 6px)", margin: 0, padding: 6, listStyle: "none",
+            maxHeight: 220, overflowY: "auto", background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 12,
+            boxShadow: "0 12px 32px -8px rgba(15,40,80,.22)",
+          }}
+        >
+          {list.length > 0 && (
+            <li style={{ padding: "4px 10px 6px", fontSize: 11.5, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: "var(--muted)" }}>
+              Nhóm đã có
+            </li>
+          )}
+          {list.map((o, i) => (
+            <li
+              key={o} role="option" aria-selected={i === active}
+              onMouseDown={(e) => { e.preventDefault(); pick(o); }}
+              onMouseEnter={() => setActive(i)}
+              style={{
+                display: "flex", alignItems: "center", gap: 8, padding: "9px 10px", borderRadius: 8, cursor: "pointer", fontSize: 14,
+                background: i === active ? "var(--brand-soft)" : "transparent", color: i === active ? "var(--brand-ink)" : "var(--ink)",
+              }}
+            >
+              <Icon name="folder" size={16} />
+              <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{o}</span>
+              {o.toLowerCase() === q ? <Icon name="check" size={15} /> : null}
+            </li>
+          ))}
+          {isNew && (
+            <li
+              role="option" aria-selected={false}
+              onMouseDown={(e) => { e.preventDefault(); pick(value.trim()); }}
+              style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 10px", borderRadius: 8, cursor: "pointer", fontSize: 14, color: "var(--brand-ink)", borderTop: list.length ? "1px solid var(--line)" : undefined, marginTop: list.length ? 4 : 0 }}
+            >
+              <Icon name="plus" size={16} />
+              <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Tạo nhóm mới “{value.trim()}”</span>
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function AddMaterialBody({ course: c }: { course: Course }) {
   const app = useApp();
   const [chapter, setChapter] = useState("");
-  const [title, setTitle] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -322,8 +405,8 @@ function AddMaterialBody({ course: c }: { course: Course }) {
     let done = 0;
     try {
       for (const file of files) {
-        // Tên tài liệu chỉ áp dụng khi đăng 1 file; nhiều file thì lấy theo tên file
-        const t = (files.length === 1 && title.trim()) || file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ");
+        // Tên tài liệu lấy theo tên file; muốn đổi thì đổi tên sau ở danh sách tài liệu
+        const t = file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ");
         await materialService.uploadMaterial(c.id, { title: t, chapter: chapter.trim() || undefined, kind: "doc", file });
         done++;
       }
@@ -340,24 +423,22 @@ function AddMaterialBody({ course: c }: { course: Course }) {
     <>
       <div className="field">
         <label>Chương / nhóm tài liệu</label>
-        <input list="chapter-options" placeholder="VD: Chương 1" value={chapter} onChange={(e) => setChapter(e.target.value)} />
-        <datalist id="chapter-options">
-          {chapters.map((ch) => <option key={ch} value={ch} />)}
-        </datalist>
+        <ChapterCombobox value={chapter} onChange={setChapter} options={chapters} />
         <div className="hint">Các tài liệu cùng chương sẽ được gom thành một nhóm. Bỏ trống nếu không thuộc chương nào.</div>
       </div>
-      {files.length <= 1 ? (
-        <div className="field">
-          <label>Tên tài liệu</label>
-          <input placeholder="Bỏ trống để dùng tên file" value={title} onChange={(e) => setTitle(e.target.value)} />
-        </div>
-      ) : null}
       <div className="dropzone" role="button" tabIndex={0} onClick={() => fileRef.current?.click()}>
         <Icon name="upload" size={32} />
         <b>Bấm để chọn một hoặc nhiều file</b>
         <span>PDF, PPTX, DOCX · quản lý riêng theo môn học này</span>
       </div>
-      <input type="file" multiple ref={fileRef} className="hidden" onChange={(e) => e.target.files?.length && setFiles(Array.from(e.target.files))} />
+      <input type="file" multiple ref={fileRef} className="hidden" onChange={(e) => {
+        const picked = Array.from(e.target.files ?? []);
+        e.target.value = ""; // cho phép chọn lại đúng file vừa bỏ
+        if (!picked.length) return;
+        const key = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
+        // Thêm vào danh sách hiện có (bỏ file trùng) thay vì thay thế
+        setFiles((prev) => [...prev, ...picked.filter((f) => !prev.some((p) => key(p) === key(f)))]);
+      }} />
       {files.map((f, i) => (
         <div className="list-row" key={i} style={{ marginTop: 10, boxShadow: "none" }}>
           <div className="file-ic"><Icon name="fileText" size={20} /></div>
@@ -366,6 +447,13 @@ function AddMaterialBody({ course: c }: { course: Course }) {
             <div className="sub">{(f.size / (1024 * 1024)).toFixed(1).replace(".", ",")} MB</div>
           </div>
           <StatusChip tone="green">Sẵn sàng</StatusChip>
+          <button
+            type="button" aria-label={"Bỏ " + f.name} title="Bỏ file này" disabled={busy}
+            onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
+            style={{ flex: "none", width: 30, height: 30, display: "flex", alignItems: "center", justifyContent: "center", border: "none", borderRadius: 8, background: "transparent", color: "var(--muted)", cursor: "pointer" }}
+          >
+            <Icon name="x" size={16} />
+          </button>
         </div>
       ))}
       <div className="modal-foot">

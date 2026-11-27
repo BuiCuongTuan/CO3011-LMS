@@ -93,7 +93,10 @@ export class CourseImportService {
       COALESCE((SELECT json_agg(json_build_object('id', u.id::text, 'name', u.full_name, 'email', u.email) ORDER BY u.id)
         FROM class_members cm JOIN users u ON u.id = cm.user_id
         WHERE cm.class_id = c.id AND u.role = 'LECTURER'), '[]'::json) AS lecturers
-      FROM course_classes c WHERE c.course_id = $1 ORDER BY c.code`, [courseId]);
+      FROM course_classes c WHERE c.course_id = $1
+        -- Giảng viên chỉ thấy các lớp mình thuộc về; admin và sinh viên thấy tất cả lớp của môn
+        AND ($2 <> 'LECTURER' OR EXISTS (SELECT 1 FROM class_members me WHERE me.class_id = c.id AND me.user_id = $3))
+      ORDER BY c.code`, [courseId, user.role, user.id]);
     return rows;
   }
 }

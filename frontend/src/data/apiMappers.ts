@@ -22,6 +22,7 @@ export function toCourse(c: CourseItem): Course {
     banner: "cb-" + ((pick(c.id, 13) % 4) + 1),
     icon: "layers",
     desc: c.description || "Chưa có mô tả cho môn học này.",
+    semester: c.semester,
   };
 }
 
@@ -83,6 +84,7 @@ function formatNotificationTime(iso: string, nowMs = Date.now()): string {
 export function toAssignment(item: AssignmentItem): Assignment {
   const data = item as AssignmentItem & {
     mySubmissionStatus?: string | null;
+    publishedAt?: string | null;
   };
 
   const submissionStatus = data.mySubmissionStatus;
@@ -105,6 +107,7 @@ export function toAssignment(item: AssignmentItem): Assignment {
     publishedAt: item.publishedAt ?? null,
     isPublished: item.isPublished ?? !!item.publishedAt,
     attachments: item.attachments ?? [],
+    published: data.publishedAt !== undefined ? !!data.publishedAt : item.isPublished,
     max: item.maxScore,
     allowLate: item.allowLate,
     duration: item.durationMinutes ?? 15,

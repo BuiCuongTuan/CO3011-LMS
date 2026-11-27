@@ -23,10 +23,10 @@ const rows = [
   { studentId: '6', studentName: 'Chi', studentCode: '2210006', submissionId: '61', attemptNo: 1, submittedAt: '2026-11-21T00:00:00Z', isLate: false, gradingStatus: 'GRADED', score: 0, submissionStatus: 'ON_TIME' },
 ] as const;
 
-function GradeTarget() { const location = useLocation(); return <p>Đích chấm bài: {location.search}</p>; }
+function GradeTarget() { const location = useLocation(); return <p>Đích chấm bài: {location.pathname}{location.search}</p>; }
 function setup(tab: string) {
   return render(<MemoryRouter initialEntries={[`/lecturer/gradebook?courseId=1&classId=2&tab=${tab}&assignmentId=10`]}>
-    <Routes><Route path="/lecturer/gradebook" element={<Gradebook />} /><Route path="/lecturer/grading" element={<GradeTarget />} /></Routes>
+    <Routes><Route path="/lecturer/gradebook" element={<Gradebook />} /><Route path="/lecturer/grading" element={<GradeTarget />} /><Route path="/lecturer/grading/quiz/:submissionId" element={<GradeTarget />} /></Routes>
   </MemoryRouter>);
 }
 
@@ -44,6 +44,20 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it.each(['status', 'gradebook'])('opens the exact quiz submission from the %s tab', async (tab) => {
+  const user = userEvent.setup();
+  const quiz = { ...assignment, title: 'Bài QUIZ', type: 'QUIZ' as const };
+  vi.mocked(reportService.overview).mockResolvedValue({ ...overview, assignments: [quiz] });
+  vi.mocked(reportService.assignmentStatus).mockResolvedValue({ ...overview, assignment: quiz, items: [...rows] } as Awaited<ReturnType<typeof reportService.assignmentStatus>>);
+  const book = await reportService.gradebook('1', '2');
+  vi.mocked(reportService.gradebook).mockResolvedValue({ ...book, assignments: [quiz] });
+  setup(tab);
+  await screen.findByText('Bình');
+  if (tab === 'gradebook') await user.click(screen.getByRole('button', { name: /Xem điểm từng bài của Bình/ }));
+  await user.click(screen.getAllByRole('button', { name: 'Xem kết quả' })[0]);
+  expect(screen.getByText(/\/lecturer\/grading\/quiz\/51\?assignId=10/)).toBeTruthy();
+});
+
 it('shows every student in the selected class, filters pending work, and opens the exact submission', async () => {
   const user = userEvent.setup();
   setup('status');
@@ -58,13 +72,26 @@ it('shows every student in the selected class, filters pending work, and opens t
   expect(screen.getByText(/assignId=10&submissionId=51/)).toBeTruthy();
 });
 
-it('keeps missing, ungraded, and a zero grade distinct in the gradebook', async () => {
+it('summarises one row per student and keeps missing, ungraded, and a zero grade distinct when expanded', async () => {
+  const user = userEvent.setup();
   setup('gradebook');
   expect(await screen.findByText('Chi')).toBeTruthy();
   expect(vi.mocked(reportService.gradebook)).toHaveBeenCalledWith('1', '2');
-  expect(within(screen.getByText('An').closest('tr')!).getByText('Chưa nộp')).toBeTruthy();
-  expect(within(screen.getByText('Bình').closest('tr')!).getByText(/Chưa chấm/)).toBeTruthy();
-  expect(within(screen.getByText('Chi').closest('tr')!).getByText('0/10')).toBeTruthy();
+  // Tóm tắt: An chưa nộp bài nào; Bình có 1 bài nộp trễ chờ chấm; Chi được 0 điểm (không phải "chưa chấm")
+  const an = within(screen.getByText('An').closest('tr')!);
+  expect(an.getByText('0', { selector: 'b' })).toBeTruthy(); // đã nộp 0
+  expect(an.getByText('1', { selector: 'b' })).toBeTruthy(); // chưa nộp 1
+  // Mở rộng từng dòng để xem điểm từng bài
+  await user.click(screen.getByRole('button', { name: /Xem điểm từng bài của An/ }));
+  expect(screen.getAllByText('Chưa nộp').length).toBeGreaterThan(0);
+  await user.click(screen.getByRole('button', { name: /Xem điểm từng bài của Bình/ }));
+  expect(screen.getByText('Chờ chấm', { selector: 'span' })).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: /Xem điểm từng bài của Chi/ }));
+  expect(screen.getByText('0/10')).toBeTruthy();
+  // Lọc: chỉ sinh viên còn bài chưa nộp
+  await user.selectOptions(screen.getByLabelText('Lọc sinh viên'), 'missing');
+  expect(screen.queryByText('Chi')).toBeNull();
+  expect(screen.getByText('An')).toBeTruthy();
 });
 
 it('keeps the status table visible if downloading a submission fails', async () => {

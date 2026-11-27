@@ -21,7 +21,8 @@ export class CoursesService {
   async list(user: AuthUser, semester?: string) {
     const { rows } = await this.db.query(
       `${COURSE_SELECT}
-       WHERE ($1 = 'ADMIN' OR EXISTS (SELECT 1 FROM course_members m WHERE m.course_id = c.id AND m.user_id = $2))
+       WHERE ($1 = 'ADMIN' OR EXISTS (SELECT 1 FROM course_members m WHERE m.course_id = c.id AND m.user_id = $2
+           AND ($1 <> 'LECTURER' OR m.member_role = 'LECTURER')))
          AND ($3::text IS NULL OR c.semester = $3)
        ORDER BY c.semester DESC, c.code`,
       [user.role, user.id, semester ?? null],
