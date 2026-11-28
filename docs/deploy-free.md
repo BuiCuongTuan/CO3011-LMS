@@ -137,6 +137,7 @@ ignore, chỉ giữ lại `.env.example`/`.env.production.example`.
 | `DATABASE_SSL` | `true` |
 | `MAIL_DRIVER` | `brevo` |
 | `ALLOWED_EMAIL_DOMAINS` | `hcmut.edu.vn`; thêm `,gmail.com` chỉ khi cần người dùng Gmail |
+| `DEMO_ACCOUNT_EMAILS` | `cuong.bui789tuan@hcmut.edu.vn,tam.nguyen272@hcmut.edu.vn` để bật chuyển ba vai trò demo; để trống để tắt |
 
 Render tự cấp `PORT`, `RENDER` và `RENDER_EXTERNAL_URL`. Backend tự dùng hostname
 Render cho CORS nếu không đặt `FRONTEND_URL`. Với custom domain, đặt
@@ -175,3 +176,13 @@ trước khi nhận người dùng. Không cần mua tên miền, dùng subdomai
 - [Supabase Storage](https://supabase.com/docs/guides/storage)
 - [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
 - [Brevo transactional email API](https://developers.brevo.com/reference/send-transac-email)
+
+
+## Cập nhật assignment/submission trên database đã có dữ liệu
+
+Trước khi triển khai phiên bản hỗ trợ gửi lại bài FILE an toàn khi mất mạng,
+chạy `database/migrations/006_file_submission_request_id.sql` trong SQL Editor
+của database đang dùng. Script thêm `submissions.request_id` (UUID nullable) và
+unique index theo assignment/sinh viên/request; không thay đổi các lần nộp cũ.
+Có thể chạy lại. Không chạy lại `schema.sql` hoặc seed trên database đang có dữ liệu.
+Database mới tạo từ `schema.sql` hiện hành đã có cột và ràng buộc này.
