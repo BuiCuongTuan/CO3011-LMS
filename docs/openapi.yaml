@@ -74,7 +74,7 @@ paths:
           $ref: '#/components/responses/ServiceUnavailable'
 
   # ===================================================================
-  # A5 — AUTH (4)
+  # A5 — AUTH (5)
   # ===================================================================
   /auth/request-otp:
     post:
@@ -148,17 +148,47 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: [user]
-                properties:
-                  user:
-                    $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/AuthSession'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+
+  /auth/demo-role:
+    post:
+      tags: [Auth]
+      summary: Chuyển hồ sơ demo hoặc quay lại tài khoản đăng nhập
+      description: Chỉ dùng cho tài khoản trong DEMO_ACCOUNT_EMAILS. Server cấp lại cookie lms_token với thời gian còn lại của phiên hiện tại.
+      operationId: switchDemoRole
+      x-activity: A5
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [ADMIN, LECTURER, STUDENT, ACCOUNT]
+      responses:
+        '200':
+          description: Hồ sơ đang hoạt động và cookie phiên đã cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /auth/logout:
     post:
@@ -186,16 +216,12 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required: [user]
-                properties:
-                  user:
-                    $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/AuthSession'
         '401':
           $ref: '#/components/responses/Unauthorized'
 
   # ===================================================================
-  # A6 — USERS (5)
+  # A6 — USERS và các route chấm điểm
   # ===================================================================
   /grading/assignments:
     get:
@@ -845,6 +871,13 @@ paths:
       operationId: downloadFile
       x-activity: A7
       x-roles: [ADMIN, LECTURER, STUDENT]
+      parameters:
+        - name: inline
+          in: query
+          description: Giá trị 1 yêu cầu xem trực tiếp tệp PDF.
+          schema:
+            type: string
+            enum: ['1']
       responses:
         '200':
           description: Luồng dữ liệu nhị phân của tệp
@@ -859,13 +892,19 @@ paths:
               schema:
                 type: string
                 format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
 
   # ===================================================================
-  # A8a & A8b — ASSIGNMENTS & QUESTIONS (10)
+  # A8a & A8b — ASSIGNMENTS & QUESTIONS (11)
   # ===================================================================
   /courses/{courseId}/assignments:
     parameters:
@@ -1090,6 +1129,32 @@ paths:
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
 
+  /assignments/{assignmentId}/attachments/{fileId}/download:
+    parameters:
+      - $ref: '#/components/parameters/AssignmentIdParam'
+      - $ref: '#/components/parameters/FileIdParam'
+    get:
+      tags: [Assignments]
+      summary: Tải tệp đề bài
+      description: Kiểm tra quyền truy cập bài và tệp đính kèm. Sinh viên chỉ tải được đề thuộc môn mình tham gia và đã công bố.
+      operationId: downloadAssignmentAttachment
+      x-activity: A8a
+      x-roles: [ADMIN, LECTURER, STUDENT]
+      responses:
+        '200':
+          description: Nội dung tệp dưới dạng attachment
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          description: Kho lưu trữ từ xa không trả được tệp
+
   /assignments/{assignmentId}/attachments/{fileId}:
     parameters:
       - $ref: '#/components/parameters/AssignmentIdParam'
@@ -1199,7 +1264,7 @@ paths:
           $ref: '#/components/responses/Conflict'
 
   # ===================================================================
-  # A9a, A9b & A10 — SUBMISSIONS & GRADING (4)
+  # A9a, A9b & A10 — NỘP BÀI VÀ CHẤM ĐIỂM
   # ===================================================================
   /assignments/{assignmentId}/submissions:
     parameters:
@@ -1241,6 +1306,11 @@ paths:
                   format: binary
                 note:
                   type: string
+                  maxLength: 2000
+                requestId:
+                  type: string
+                  format: uuid
+                  description: Gửi lại cùng mã và tệp cho lần thử lại của cùng một yêu cầu FILE để nhận lại attempt đã lưu.
           application/json:
             schema:
               $ref: '#/components/schemas/QuizSubmissionInput'
@@ -1252,7 +1322,7 @@ paths:
                   selectedOptionIds: []
       responses:
         '201':
-          description: Đã ghi nhận lần nộp bài mới (kèm điểm nếu là bài QUIZ)
+          description: Lần nộp đã lưu, gồm cả trường hợp FILE được gửi lại với cùng requestId. Với QUIZ, phản hồi kèm điểm tự động.
           content:
             application/json:
               schema:
@@ -1649,7 +1719,7 @@ paths:
       - $ref: '#/components/parameters/CourseIdParam'
     get:
       tags: [Reports]
-      summary: Bảng điểm tổng hợp theo lớp (sinh viên chỉ nhận dòng của chính mình)
+      summary: Bảng điểm tổng hợp theo môn (sinh viên chỉ nhận dòng của chính mình)
       description: Chỉ gồm bài đã công bố và sinh viên hiện thuộc môn. Dùng attempt mới nhất; lần mới chưa chấm không lấy điểm lần cũ. average10 là trung bình điểm đã chấm chuẩn hóa về thang 10, giữ điểm 0 và bỏ null; không thay điểm học phần có trọng số. weeks đếm mọi lần nộp trong 6 tuần gần nhất theo giờ Việt Nam, không trả thống kê lớp cho STUDENT.
       operationId: getCourseGradebookSummary
       x-activity: A12
@@ -2074,6 +2144,44 @@ components:
       type: string
       enum: [ASSIGNMENT_PUBLISHED, SUBMISSION_GRADED]
 
+    AuthSession:
+      type: object
+      required: [user]
+      properties:
+        user:
+          type: object
+          required: [id, email, fullName, studentCode, role, status]
+          properties:
+            id:
+              type: integer
+            email:
+              type: string
+              format: email
+            fullName:
+              type: string
+            studentCode:
+              type: string
+              nullable: true
+            role:
+              $ref: '#/components/schemas/Role'
+            status:
+              type: string
+              enum: [ACTIVE]
+            demo:
+              type: object
+              required: [accountEmail, activeRole, roles]
+              properties:
+                accountEmail:
+                  type: string
+                  format: email
+                activeRole:
+                  type: string
+                  enum: [ACCOUNT, ADMIN, LECTURER, STUDENT]
+                roles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Role'
+
     User:
       type: object
       required: [id, email, fullName, role, status, createdAt]
@@ -2421,11 +2529,20 @@ components:
       required: [id, assignmentId, studentId, attemptNo, status, isLate, submittedAt]
       properties:
         id:
-          type: integer
+          oneOf:
+            - type: integer
+            - type: string
+              pattern: '^[0-9]+$'
         assignmentId:
-          type: integer
+          oneOf:
+            - type: integer
+            - type: string
+              pattern: '^[0-9]+$'
         studentId:
-          type: integer
+          oneOf:
+            - type: integer
+            - type: string
+              pattern: '^[0-9]+$'
         attemptNo:
           type: integer
           example: 1
@@ -2439,8 +2556,25 @@ components:
         file:
           type: object
           nullable: true
-          allOf:
-            - $ref: '#/components/schemas/FileMeta'
+          required: [id, originalName, mimeType, sizeBytes]
+          properties:
+            id:
+              type: string
+              pattern: '^[0-9]+$'
+            originalName:
+              type: string
+            mimeType:
+              type: string
+            sizeBytes:
+              oneOf:
+                - type: integer
+                - type: string
+                  pattern: '^[0-9]+$'
+        requestId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Mã chống tạo attempt trùng cho lần nộp FILE, có thể vắng mặt với QUIZ.
         note:
           type: string
           nullable: true
@@ -2452,8 +2586,11 @@ components:
           type: string
           nullable: true
         gradedBy:
-          type: integer
-          nullable: true
+          oneOf:
+            - type: integer
+              nullable: true
+            - type: string
+              pattern: '^[0-9]+$'
         gradedAt:
           type: string
           format: date-time

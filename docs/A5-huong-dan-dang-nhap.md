@@ -6,9 +6,9 @@ Backend được viết bằng **TypeScript**, chạy trên **NestJS** với Exp
 
 1. Tạo PostgreSQL database và cấu hình `DATABASE_URL`. Với database mới, chạy `database/schema.sql` rồi `database/seed.sql`. Với database đã có từ trước, chạy thêm `database/migrations/002_auth_otp_index.sql`.
 2. Sao chép `.env.example` thành `backend/.env`. Đặt `OTP_SECRET` và `JWT_SECRET` thành **hai chuỗi ngẫu nhiên khác nhau**, mỗi chuỗi ít nhất 32 ký tự. `ALLOWED_EMAIL_DOMAINS` mặc định là `hcmut.edu.vn`.
-3. Trong `backend/`, chạy `npm.cmd install` rồi `npm.cmd run dev`. API mở tại `http://localhost:3000`.
+3. Trong `backend/`, chạy `npm.cmd ci` rồi `npm.cmd run dev`. API mở tại `http://localhost:3000`.
 
-Trong lúc phát triển, đặt `MAIL_DRIVER=console`: mã OTP sẽ hiện ở terminal backend. Tài khoản phải tồn tại trong bảng `users` và không có trạng thái `DISABLED`. Có thể dùng email seed `sv.test@hcmut.edu.vn`.
+Trên Render dùng cấu hình [Brevo](deploy-free.md). Trong lúc phát triển, có thể đặt `MAIL_DRIVER=console`: mã OTP sẽ hiện ở terminal backend. Tài khoản phải tồn tại trong bảng `users` và không có trạng thái `DISABLED`. Có thể dùng email seed `sv.test@hcmut.edu.vn`.
 
 ## 2. Luồng đăng nhập
 
@@ -125,6 +125,6 @@ Invoke-RestMethod -Method Post -Uri "$api/logout" -WebSession $lmsSession
 | Thiếu, sai hoặc hết hạn phiên; tài khoản bị vô hiệu hóa | `401 UNAUTHORIZED` |
 | Quá giới hạn theo IP | `429 TOO_MANY_REQUESTS` |
 
-OTP có 6 chữ số, hết hạn sau **5 phút**, chỉ dùng **một lần**, tối đa **5 lần nhập sai**. Mã mới hủy mã cũ. Mỗi email tối đa **5 yêu cầu OTP/giờ** theo mặc định; giới hạn này có thể đổi bằng `OTP_MAX_REQUESTS_PER_HOUR`. Giới hạn theo IP hiện được lưu trong bộ nhớ của từng tiến trình backend.
+OTP có 6 chữ số, hết hạn sau **5 phút**, chỉ dùng **một lần**, mặc định tối đa **5 lần nhập sai** qua `OTP_MAX_ATTEMPTS`. Mã mới hủy mã cũ. Mỗi email tối đa **5 yêu cầu OTP/giờ** theo mặc định; giới hạn này có thể đổi bằng `OTP_MAX_REQUESTS_PER_HOUR`. Giới hạn theo IP hiện được lưu trong bộ nhớ của từng tiến trình backend.
 
-Đặc tả đầy đủ của 4 endpoint nằm trong `docs/openapi.yaml`. Chạy `npm.cmd test` và `npm.cmd run build` trong `backend/` để kiểm tra mã. Bộ test khởi tạo ứng dụng NestJS thật nhưng thay provider PostgreSQL bằng DB giả lập; cần kiểm tra thêm với PostgreSQL thật khi có môi trường chạy.
+[OpenAPI](openapi.yaml) mô tả 5 route Auth, gồm [chuyển hồ sơ demo](demo-roles.md) cho email được cấu hình. Test A5 dùng PostgreSQL giả lập; suite backend còn có các bài tích hợp cần `TEST_DATABASE_URL`. Xem [bằng chứng kiểm thử](../tests/test-evidence.md) theo phiên bản.

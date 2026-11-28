@@ -6,7 +6,7 @@ Ngày 24/11/2026. Phân biệt phần đã triển khai ở mức kỹ thuật v
 |---|---|---|---|
 | SCOPE-01 | Tài khoản/3 role | Modules/UI auth tests | PARTIAL — có implementation, chờ UAT/acceptance thật |
 | SCOPE-02 | Import môn/lớp/danh sách | Course import HTTP/PostgreSQL/UI | PARTIAL — có implementation, chờ UAT/acceptance thật |
-| SCOPE-03 | Môn phụ trách | Course/roster flows; UAT chi tiết sẵn sàng | PARTIAL — có implementation, chờ UAT/acceptance thật |
+| SCOPE-03 | GV xem môn/lớp và danh sách được giao, thao tác nghiệp vụ trong môn. Admin cập nhật thông tin môn. | Course/Roster và kiểm quyền tại controller. UAT-03 kiểm cả giới hạn quyền sửa metadata của GV. | PARTIAL — có implementation, chờ UAT/acceptance thật |
 | SCOPE-04 | Tài liệu môn | Upload/download tests và API | PARTIAL — có implementation, chờ UAT/acceptance thật |
 | SCOPE-05 | FILE/QUIZ | FILE integration và quiz unit/HTTP | PARTIAL — có implementation, chờ UAT/acceptance thật |
 | SCOPE-06 | Deadline/allowLate | FILE boundary/service/UI và quiz HTTP | PARTIAL — có implementation, chờ UAT/acceptance thật |

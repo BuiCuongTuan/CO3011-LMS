@@ -1,5 +1,7 @@
 # A8b và A9b: backend và kết nối frontend
 
+> **Phiên bản hiện hành (29/11/2026).** Phần mô tả ban đầu và kết quả test bên dưới được ghi theo mốc triển khai A8b/A9b. Schema SQL hiện đã có ràng buộc quiz và kiểu role/membership đồng nhất. QUIZ cùng chạy với FILE, thông báo khi công bố/chấm tự động, báo cáo/bảng điểm và màn hình giảng viên xem đáp án từng lần nộp. DB mới dùng `database/schema.sql`; DB cũ áp dụng migrations phù hợp. Xem [kiến trúc](architecture.md) và [OpenAPI](openapi.yaml) cho triển khai hiện hành.
+
 Cập nhật: 02/11/2026. Tài liệu chung cho yêu cầu, thiết kế, trạng thái triển khai, kiểm thử backend và kết nối frontend A8b/A9b. Đã triển khai và đăng ký API A8b đọc/thay bộ câu hỏi và API A9b nộp quiz, chấm tự động và lịch sử cá nhân; A9a và A9b dùng chung API nộp bài và lịch sử cá nhân. Đã có kiểm thử HTTP với fixture và PostgreSQL 16 trong Docker. Đã bổ sung schema và migration riêng cho tính toàn vẹn quiz. Schema hiện tại dùng cùng kiểu enum cho khóa ngoại membership. Bộ fixture nâng cấp vẫn giữ snapshot cũ để kiểm tra migration.
 
 Tài liệu xác định hợp đồng API và quy tắc backend cho A8b (bài tập trắc nghiệm và chấm tự động) và A9b (sinh viên làm bài trắc nghiệm). Kết quả cần đạt là giảng viên lưu được đề, sinh viên nộp được đáp án và backend chấm, lưu, trả điểm cùng lịch sử. Có thể nghiệm thu bằng HTTP API và PostgreSQL, không phụ thuộc giao diện.

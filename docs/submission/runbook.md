@@ -2,7 +2,7 @@
 
 ## Chuẩn bị môi trường
 
-Node 22–24, npm, PostgreSQL (thiết kế 16; log local hiện dùng 18.3), hai terminal và trình duyệt. Không dùng database production cho test. Clone repo, cài `npm.cmd --prefix backend ci` và `npm.cmd --prefix frontend ci`. Tạo DB trống riêng rồi chạy `database/schema.sql`; dùng seed hoặc JSON import demo trong docs/examples. DB cũ chạy migrations phù hợp, đặc biệt `database/migrations/006_file_submission_request_id.sql` trước backend mới; không chạy lại schema/seed để reset dữ liệu thật.
+Node 22–24, npm, PostgreSQL (thiết kế 16; log local hiện dùng 18.3), hai terminal và trình duyệt. Không dùng database production cho test. Clone repo, cài `npm.cmd --prefix backend ci` và `npm.cmd --prefix frontend ci`. Tạo DB trống riêng rồi chạy `database/schema.sql`; dùng seed hoặc JSON import demo trong docs/examples. `database/seed.sql` là seed reset cho DB thử nghiệm; `database/seed-demo.sql` bổ sung dữ liệu demo theo README. DB cũ chạy migrations phù hợp, đặc biệt `database/migrations/006_file_submission_request_id.sql` trước backend mới; không chạy lại schema/seed để reset dữ liệu thật.
 
 Tạo backend/.env theo .env.example, đặt DATABASE_URL, hai secret JWT/OTP khác nhau và email domains. Local có thể dùng MAIL_DRIVER=console để kiểm API; demo OTP email thật dùng SMTP/Brevo theo README. Kho local dùng STORAGE_DRIVER=local; cloud dùng bucket private và docs/deploy-free.md. Không đưa .env hoặc key vào bộ nộp.
 
@@ -18,7 +18,7 @@ Terminal 1: `npm.cmd --prefix backend run dev`. Terminal 2: `npm.cmd --prefix fr
 3. Sinh viên tải đề, nộp FILE kèm note, nộp lại; kiểm lịch sử/tải file. Minh họa chặn/cho nộp trễ bằng thay deadline trong tài khoản giảng viên.
 4. Giảng viên chấm/feedback; sinh viên thấy điểm và notification. Thử tài khoản không thuộc môn để chứng minh quyền.
 5. Tạo/công bố QUIZ từ menu Trắc nghiệm, sinh viên làm và xem điểm tự động/lịch sử.
-6. Mở bảng điểm: đủ hai sinh viên kể cả người chưa nộp, điểm mới nhất, chờ chấm/null/0, tuần nộp từ DB. Chuyển môn rỗng để kiểm empty state.
+6. Mở Bảng điểm, chọn môn/lớp, kiểm cả sinh viên chưa nộp và phân biệt điểm 0 với chờ chấm. Mở chi tiết một lần nộp QUIZ từ tab trạng thái; thử xuất Excel khi có sinh viên trong bảng điểm. Xem biểu đồ số lượt nộp theo tuần ở trang tổng quan giảng viên.
 7. Trình bày V1, lịch/critical path, một deviation có evidence; tách rõ ví dụ change/UAT/actual mô phỏng khỏi dữ liệu thật. Mở test log và khai báo AI.
 
 ## Kiểm chứng có thể tái tạo

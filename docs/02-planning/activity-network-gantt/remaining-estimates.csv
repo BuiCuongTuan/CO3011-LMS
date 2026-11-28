@@ -1,0 +1,29 @@
+﻿id,remaining_owner_h,peer_review_h,rationale,status
+A24,3,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+AR07,1,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A18.1,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A18.2,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A18.3,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A19.1,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A20,6,1,Implement missing backend / integrate frontend; source stubs empty,DRAFT_NOT_OWNER_CONFIRMED
+A19.2,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A21.1,6,1,Implement missing backend / integrate frontend; source stubs empty,DRAFT_NOT_OWNER_CONFIRMED
+AR08,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+AR09,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+AR10,1,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A21.2,6,1,Implement missing backend / integrate frontend; source stubs empty,DRAFT_NOT_OWNER_CONFIRMED
+A22.1,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A22.2,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A22.3,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A23.1,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A23.2,4,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A23.3,1,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A25.1,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A25.2,4,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A25.3,3,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A26,1,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A27,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+AR11,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A28,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A29,2,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
+A30,3,1,Review/fix existing source; UAT and approval still required,DRAFT_NOT_OWNER_CONFIRMED
