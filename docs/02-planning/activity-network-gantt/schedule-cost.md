@@ -118,6 +118,6 @@ Theo quy mô: 214 ĐCN gốc + 23 ĐCN AR = 237 ĐCN; quỹ 9; hạn mức 246 �
 
 - Report/in-app nằm trong thiết kế M1/backend/DB dù một số file hiện còn rỗng. A20/A21.1/A21.2 giữ 6h chủ trì/ID cho triển khai/tích hợp, không loại khỏi scope hoặc giả định chỉ review nhỏ.
 - Các nhóm khác có code/test source nên remaining là estimate rà soát/sửa, chưa phải PASS. `activity-estimates.csv` có `source_refs` và `estimation_basis`; owners cần review giờ theo đầu ra, không viện M1 làm nguồn cho con số giờ do người soạn đề xuất.
-- Khác biệt 13 bảng lõi/15 bảng hiện hành, 41/46 operations và Prisma/pg được ghi ở [source alignment](../source-alignment.md), không tự sửa cam kết M1 theo số file.
+- Khác biệt 13 bảng lõi/15 bảng hiện hành, 41 thao tác trong thiết kế gốc, 46 ở bản rà 09/11 và 52 ở bản hiện hành và Prisma/pg được ghi ở [source alignment](../source-alignment.md), không tự sửa cam kết M1 theo số file.
 - Sensitivity trong `model-summary.json` so sánh M/P của S2/S3/S4, giữ công suất 14h ròng mỗi tuần; không mô phỏng kỳ giảm công suất cố định. Đây không phải xác suất trễ được đo.
 - Trước khi khóa: review inputs/remaining, giờ hẹn UAT/Sponsor, lịch giữ demo 07/12 và hoàn tất/nộp 09/12, cost theo CON-03 và team/client agreement. Giữ deadline và lịch sử; không lấy ngày forecast làm mốc mới.

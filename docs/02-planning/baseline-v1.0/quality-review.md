@@ -10,7 +10,7 @@ Ngày **09/11/2026**, theo Assignment trang 4–7. Đây là review hồ sơ, ch
 | Q-04 | Vai trò | Đã đồng bộ kiến trúc và kế hoạch sang Khoa FE; M1 giữ lịch sử. BE1 Minh Quân/BE2 Gia Khánh cần owners review | PM/BE owners, 10/11 |
 | Q-05 | Cost | Theo CON-03/M1 mục 3.3: 134h công việc còn lại gồm G02; dự phòng 18h riêng; mua dịch vụ dự kiến 0 VND theo phương án local/free-tier. Không áp đơn giá giờ hoặc ngân sách thương mại; actual trước 09/11 chưa có | PM/Sponsor, trước phát hành baseline |
 | Q-06 | Agreement | Có mẫu ghi quyết định, chưa có đồng ý thật của team/client. Không được đổi sang approved | PM/Sponsor, sau Q-01/02/05 |
-| Q-07 | Implementation/test | Backend report/notification còn stub rỗng, tests/unit và tests/integration cũ rỗng. Đã phản ánh vào remaining và ma trận, không tính PASS | BE1/BE2/QA, trước CP-07/08 |
+| Q-07 | Implementation/test | Ở mốc 09/11, report/notification còn stub. Source hiện có ReportsModule, NotificationsModule và kiểm thử cạnh mã nguồn. CP-07/08 cần log của phiên bản bàn giao | BE1/BE2/QA, trước CP-07/08 |
 | Q-08 | Lịch sử | Snapshot tài liệu trước sửa kèm SHA-256 đã lưu; estimate 09/11 không coi là plan từ tháng 10 | PM, trước nộp |
 
 ## Quality arrangements
@@ -37,6 +37,11 @@ UAT dự kiến 10 SV/2 GV, chờ Sponsor thống nhất tại CP-09. Bộ ca ki
 
 **Kết luận:** đã bổ sung cấu phần để review Task 2; chưa đủ điều kiện tuyên bố đã hoàn tất thực tế khi chưa có evidence nghiệm thu, estimate/điều kiện đầu vào và agreement còn mở. Thực thi phần mềm/UAT thuộc Task 3; khoảng trống implementation phải phản ánh vào kế hoạch.
 
-Căn cứ kỹ thuật đã được đối chiếu theo [source alignment](../source-alignment.md): 13 bảng lõi và 2 bảng lớp hiện hành, 2 views; backend REST/pipeline và cơ chế file/OTP; phạm vi 15 SCOPE và hai increment giữ nguyên. Không lấy việc stub còn rỗng để thay phạm vi M1.
+Căn cứ kỹ thuật đã được đối chiếu theo [source alignment](../source-alignment.md): 13 bảng lõi và 2 bảng lớp hiện hành, 2 views; backend REST/pipeline và cơ chế file/OTP; phạm vi 15 SCOPE và hai increment giữ nguyên. Phạm vi M1 là căn cứ đánh giá code và kết quả kiểm thử.
 
 Review lịch nộp 09/12: S4 giữ đủ effort/reviewer độc lập, không xếp UAT trước hồi quy và A26 vẫn sau kết quả UAT. A30 phải bao gồm checklist PDF báo cáo cuối, logs/evidence, repo/run instructions, contribution/reflection và khai báo AI; xem [checklist bộ nộp](../activity-network-gantt/gantt-alignment.md). Chỉ ghi CP-12 PASS khi có bộ hồ sơ thật.
+
+
+## Cập nhật để review ngày 24/11
+
+Q-07 được cập nhật qua [ma trận hiện hành](../../traceability-matrix.md): notification/report đã có implementation; FILE có thêm test và giao diện đầy đủ. CSV bị thiếu đã được tái tạo, validator Task 2 đạt. Giữ nguyên các nhận xét 09/11 ở trên như lịch sử; không chuyển Q-06 thành approved. Xem [checklist nộp](../../submission/README.md), log kiểm thử thật và dữ liệu simulation được tách riêng.

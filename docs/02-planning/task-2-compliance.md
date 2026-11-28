@@ -34,3 +34,8 @@ Các ước lượng giờ và scenario mới được lập **09/11/2026** đ�
 AI hỗ trợ phiên rà soát này: **OpenAI Codex**, dùng để đối chiếu đề, phát hiện mâu thuẫn, lập ma trận, soạn tài liệu và tính scenario/CPM. Nhóm chịu trách nhiệm review các giả định và bảo vệ quyết định khi viva; chưa có tuyên bố tất cả thành viên đã review.
 
 Cơ sở lập kế hoạch nghiệp vụ: [Milestone 1 v5 và tài liệu kiến trúc/backend/CSDL](source-alignment.md). Lịch hiện hành dùng 15h/người/tuần, không giảm công suất cố định; S0/S1 chỉ là đối chứng xây mới, không thay kế hoạch Incremental Delivery của M1.
+
+
+## Cập nhật bộ hồ sơ ngày 24/11/2026
+
+CSV liên kết đã được tái tạo đầy đủ; validator kế hoạch đạt 62 ID/5 lịch/CPM/công suất/links. Notification và report có implementation, nên các ghi chú thiếu code của phiên 09/11 ở trên là lịch sử. Agreement baseline vẫn chờ thật. PM yêu cầu tạo số liệu giả để minh họa; [bộ simulation](../03-monitoring/simulation/README.md) giữ nhãn rõ, không dùng làm actual/UAT/sign-off. Xem [checklist nộp](../submission/ready-checklist.md).

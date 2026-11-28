@@ -34,13 +34,13 @@ psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/003_member_ro
 
 Migration 003 đồng bộ kiểu enum của `course_members.member_role` với `users.role` để khóa ngoại ghép hoạt động; tạo lại view `v_assignment_student_status` trong transaction. Nếu database có view tùy chỉnh phụ thuộc view này, cần xử lý các phụ thuộc trước khi áp dụng migration.
 
-A9 chưa có API nộp bài. Có thể thêm bài nộp mẫu để thử A10 mà không xóa dữ liệu:
+Có thể nộp bài FILE bằng tài khoản sinh viên hoặc nạp fixture A10 trên DB demo đã seed:
 
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/fixtures/a10-demo.sql
 ```
 
-Fixture dùng user, môn và bài tập được tạo bởi `seed.sql`; tệp mẫu nằm ở `backend/uploads/demo-submission.txt`. Chạy lặp fixture không tạo lại bài nộp đã có. API tải file chỉ đọc tệp thật nằm trong `UPLOAD_ROOT` (mặc định `backend/uploads` khi chạy backend đúng cwd).
+Fixture dùng user, môn và bài tập được tạo bởi `seed.sql`; tệp mẫu nằm ở `backend/uploads/demo-submission.txt`. Chạy lặp fixture không tạo lại bài nộp đã có. Tệp demo cục bộ đọc theo `UPLOAD_ROOT`, mặc định theo `UPLOAD_DIR` rồi `uploads`. Triển khai Supabase dùng kho private.
 
 ## Chạy ứng dụng
 
@@ -87,8 +87,9 @@ Mọi endpoint có tiền tố `/api/v1` và yêu cầu phiên A5.
 | `POST /users/import` | Admin | Import `{users:[...]}` (`200`) |
 | `GET /users/:id`, `PATCH /users/:id` | Admin | Chi tiết/cập nhật user |
 | `GET /grading/assignments` | Giảng viên/Admin | `{items}` bài tập theo phạm vi |
-| `GET /grading/assignments/:id/submissions` | Giảng viên môn/Admin | `{items}` bài nộp mới nhất |
+| `GET /grading/assignments/:id/submissions?classId=...` | Giảng viên môn/Admin | `{items}` bài nộp mới nhất, tùy chọn lọc lớp |
 | `GET /submissions/:id` | Chủ bài nộp/Giảng viên môn/Admin | Chi tiết bài nộp |
+| `GET /submissions/:id/quiz-answers` | Giảng viên môn/Admin | Chi tiết câu trả lời của một lần nộp QUIZ |
 | `GET /submissions/:id/file` | Chủ bài nộp/Giảng viên môn/Admin | Tệp tải xuống |
 | `PUT /submissions/:id/grade` | Giảng viên môn/Admin | `{score,feedback}` → bài nộp đã chấm |
 | `GET /grades/me` | Sinh viên | `{items}` bài nộp mới nhất kèm điểm/phản hồi |
@@ -110,11 +111,11 @@ Test PostgreSQL thật cần URL đến một database **dành cho test**, tài 
 ```powershell
 cd backend
 $env:TEST_DATABASE_URL = 'postgresql://test_user:password@localhost:5432/lms_test'
-npm.cmd run test:integration
+npm.cmd run test:integration:modules
 ```
 
 Nếu không cấu hình `TEST_DATABASE_URL`, `npm test` vẫn chạy test A5 và thông báo bỏ qua test tích hợp. Test frontend dùng React Testing Library/jsdom và mock service; test backend tích hợp dùng PostgreSQL thật và mock phần gửi mail.
 
-## Phần còn ngoài phạm vi
+## Tích hợp hiện hành
 
-A7/A8/A9/A11/A12 vẫn chưa được triển khai đầy đủ. Các màn hình môn học, nộp bài, bảng điểm tổng hợp và chuông thông báo còn là mockup; thông báo A10 đã lưu DB nhưng chưa nối chuông A11. Bài QUIZ không sửa điểm thủ công ở A10. Luồng A6 và các màn hình chấm bài/điểm cá nhân A10 dùng dữ liệu thật.
+Các luồng môn học, nộp bài, bảng điểm và thông báo trong phạm vi hiện có đã nối API. Điểm QUIZ do hệ thống chấm; giảng viên xem chi tiết đáp án qua màn hình chấm hoặc bảng trạng thái nộp. Xem [ma trận truy vết](traceability-matrix.md) để tra các kiểm thử và phần chờ xác minh.

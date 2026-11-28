@@ -1,5 +1,7 @@
 # Planned vs Actual — Progress Check 09/11/2026
 
+> **Mốc số liệu Git 09/11/2026.** Nhận xét về module chưa triển khai ở phần progress check phản ánh mốc đó. Tại lần rà source 29/11/2026, QUIZ, báo cáo/bảng điểm và thông báo đã có implementation; xem [ma trận truy vết](../traceability-matrix.md). Mốc Git vẫn được giữ để đối chiếu kế hoạch.
+
 **Dự án:** CO3011-LMS · **Ngày lập:** 09/11/2026 · **Trạng thái:** báo cáo theo bằng chứng Git cục bộ, chờ nhóm bổ sung actual giờ và kết quả nghiệm thu.
 
 **Repository:** [BuiCuongTuan/CO3011-LMS](https://github.com/BuiCuongTuan/CO3011-LMS). Mốc code được kiểm tra là [`9b3e884`](https://github.com/BuiCuongTuan/CO3011-LMS/commit/9b3e88464359f50cbf84ad2d1d27c879310dede0), commit trên `main` lúc **22:24:32 ngày 08/11/2026, UTC+07**. Những thay đổi tài liệu trong working tree ngày 09/11 được ghi riêng, chưa thuộc commit này.

@@ -28,3 +28,8 @@ PM đã xác nhận trong chat: **Khoa làm FE, mỗi người khoảng 15h/tu�
 PM ghi đúng ý kiến, điều kiện còn mở và evidence. Nếu từ chối, giữ hồ sơ đã trình và mở Change Request; không điền thay sự đồng ý. Khi duyệt lưu commit/hash, ngày hiệu lực và bản đã trình để so sánh Task 3/4.
 
 PM đã xác nhận hạn nộp toàn bộ dự án **09/12/2026** trong chat. S4 là phương án tổ chức công việc đáp ứng hạn này; xác nhận deadline không thay team/client agreement hoặc evidence nghiệm thu.
+
+
+## Bộ hồ sơ cụ thể trình xác nhận ngày 24/11
+
+Đã có CSV/lịch kiểm tra được, [report tổng hợp](../../submission/README.md), [traceability](../../traceability-matrix.md), test log và checklist. PM đã yêu cầu tạo dữ liệu giả để minh họa; việc này không phải phê duyệt baseline hoặc xác nhận actual/UAT. Từng người có thể ghi quyết định vào bảng trên sau khi đọc bộ hồ sơ, kèm ngày và evidence. Trạng thái V1 vẫn DRAFT; [V2 mô phỏng đề xuất](../../03-monitoring/baseline-v2.0-proposed.md) vẫn PROPOSED.

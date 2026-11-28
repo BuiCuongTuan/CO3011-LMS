@@ -16,7 +16,7 @@ Mỗi hàng là một nhóm ca; QA tách thành các ca con với dữ liệu c�
 |---|---|---|
 | UAT-01 / 01 | Admin tạo/import tài khoản, đổi trạng thái; SV thử thao tác admin | Dữ liệu hợp lệ được lưu; tài khoản khóa không tiếp tục truy cập; quyền trái phép bị chặn |
 | UAT-02 / 02 | Import môn/lớp/GV/SV bằng dữ liệu hợp lệ và sai | Danh sách đúng, lỗi có thông tin, không tạo quan hệ sai |
-| UAT-03 / 03 | GV mở/sửa môn được giao và môn người khác | Chỉ được quản lý phạm vi phụ trách |
+| UAT-03 / 03 | GV xem danh sách môn, lớp và sinh viên thuộc phạm vi được giao. Thử mở môn ngoài phân công. Kiểm giao diện và thử cập nhật tên, học kỳ hoặc mô tả của môn được giao bằng API. | GV xem được dữ liệu trong phạm vi được giao. Môn ngoài phân công bị từ chối. Giao diện GV không có thao tác sửa thông tin môn. `PATCH /courses/{courseId}` bằng phiên GV trả 403 và metadata môn giữ nguyên. |
 | UAT-04 / 04 | GV upload/sửa/xóa tài liệu; tải lại và thử sai quyền | Metadata và file khớp, danh sách cập nhật, tải trái quyền bị chặn |
 | UAT-05 / 05 | Tạo/công bố FILE và QUIZ; sửa câu hỏi một đáp án | Hai luồng dùng được; SV không thấy đáp án đúng trước khi nộp |
 | UAT-06 / 06 | Cấu hình deadline và allowLate; thử trước/đúng/sau hạn | Quy tắc theo timestamp máy chủ, không lệ thuộc giờ máy SV |
@@ -41,3 +41,8 @@ CP-10 cần 100% ca trong bộ nghiệm thu đã thống nhất PASS, không cò
 ## Lưu kết quả và xử lý lỗi
 
 Mỗi ca lưu: ID, ngày/người chạy/vai trò, commit, dataset, bước thực hiện, expected, actual, PASS/FAIL/Pending, thời gian đo, ảnh/log và issue. QA phân severity, giao owner, lưu retest trên version sửa và kiểm hồi quy liên quan; không xóa kết quả lỗi cũ. Nếu tăng số phiên hoặc cần sửa lớn, owner tăng remaining estimate và PM tính lại schedule/cost trước khi xin nghiệm thu.
+
+
+## Chi tiết hóa chuẩn bị UAT ngày 24/11
+
+[Dataset/hướng dẫn chạy](../../03-monitoring/simulation/uat-execution-guide.md) và [30 ca dương/âm](../../03-monitoring/simulation/uat-detailed-simulated.csv) cụ thể hóa 15 nhóm phía trên. Kết quả điền sẵn là MÔ PHỎNG theo yêu cầu PM, chưa phải thực thi UAT. Giữ cả FAIL/defect/retest và các trường real_result=NOT_RUN, real_signoff=PENDING.
