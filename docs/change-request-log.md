@@ -15,3 +15,7 @@ Cập nhật 09/11/2026 theo yêu cầu PM. Snapshot trước chỉnh sửa đư
 Thay đổi dữ liệu hiện hành theo xác nhận PM không thay cho quyết định đổi deadline/phạm vi. Hạn nộp toàn bộ dự án là 09/12 theo PM; demo vẫn 07/12. Khi có quyết định team/Sponsor, ghi người có thẩm quyền, ngày, evidence, ngày hiệu lực/version. Lưu bản approved cũ nếu nhóm có để đối chiếu thực thi.
 
 | CR-T2-08 | PM yêu cầu toàn bộ dự án/hồ sơ xong để nộp 09/12 | Chọn S4; đủ 71h chủ trì + 28h review + 10h hỗ trợ; review độc lập song song trong pha V, A26 vẫn sau UAT. Release/rehearsal 02/12; buffer 03–04/12; demo 07/12; A29/A30 xong 09/12. G02 còn 25h, baseline remaining 134h, quỹ 18h riêng | Đã cập nhật kế hoạch theo yêu cầu PM; chưa tự ghi team/Sponsor sign-off hoặc actual PASS |
+
+
+| DOC-24-11 | PM yêu cầu hoàn thiện các phần còn thiếu và dùng dữ liệu giả minh họa | Hoàn thiện report/gradebook, khôi phục CSV, thêm evidence/closure/report; bộ mô phỏng có nhãn rõ | Code/docs chờ review; không coi là approval baseline |
+| SIM-CR-01 | Tình huống giả định cho Task 3.6–3.8 | Roster/latest-grade defect, rework giả 1,8h và V2 proposed; scope/mốc giữ nguyên | SIMULATED, không phải sự kiện thầy giao |

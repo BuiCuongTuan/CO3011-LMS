@@ -48,3 +48,8 @@ Mốc **07/12/2026** của M1 tiếp tục là deadline, không thay bằng ngà
 So với 41 endpoint liệt kê trong tài liệu backend, OpenAPI thêm `GET /grading/assignments`, `GET /grading/assignments/{assignmentId}/submissions`, `GET /grades/me`, `GET /submissions/{submissionId}/file`, `POST /courses/import`, `GET /courses/{courseId}/classes`; chưa có `POST /courses/{courseId}/members` được liệt kê trong bản Word. Chênh lệch ròng là +5 operations, tổng 46. CP-03 phải kiểm cách import dữ liệu hiện hành có bao phủ SCOPE-02 hay còn thiếu thao tác; không tự coi hai phiên bản tương đương chỉ vì tổng số API gần nhau.
 
 **Cập nhật hạn nộp theo PM:** toàn bộ dự án/hồ sơ phải sẵn sàng nộp **09/12/2026**; giữ demo **07/12** của M1. S4 dùng review chéo trong pha V, đủ effort của owner/reviewer và đủ cổng; A26 vẫn là quyết định sau UAT. Xem [đối chiếu đường Gantt](activity-network-gantt/gantt-alignment.md).
+
+
+### Đối chiếu hiện trạng 24/11/2026
+
+Nhận xét stub ở bản 09/11 là snapshot lịch sử. Notification đã có module/API/UI; ReportsModule hiện thực hai operation report trong OpenAPI, có roster, latest submission, gradebook và tuần nộp thật. [Traceability hiện hành](../traceability-matrix.md) nối implementation/test. API vẫn 46 operations, không tăng scope theo số endpoint. CSV S4 đã được tái tạo bằng script và kiểm tra. [Dữ liệu mô phỏng](../03-monitoring/simulation/README.md) là ví dụ theo yêu cầu PM, không phải actual hoặc approval.
