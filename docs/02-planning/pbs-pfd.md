@@ -73,7 +73,7 @@ Theo phương pháp lập kế hoạch dựa trên sản phẩm (*Product-Based 
 | **P4.1** | Hệ thống Tích hợp & Báo cáo Test Tự động | Intermediate | Bản build tích hợp Monorepo kèm báo cáo unit & integration test. |
 | **P4.1.1** | Bản Tích hợp MVP & Báo cáo Test Increment 1 | Intermediate | Bản chạy được cho Progress Check 09/11/2026: OTP, môn học/tài liệu và luồng bài tập nộp file cốt lõi, không phụ thuộc quiz. |
 | **P4.1.2** | Bản Tích hợp Đầy đủ & Báo cáo Test Increment 2 | Intermediate | Bản hoàn thiện quiz, cấu hình nộp trễ, thông báo và bảng điểm làm đầu vào UAT và demo bản phát hành theo V3.0. |
-| **P4.2** | Kịch bản & Báo cáo Nghiệm thu UAT (UAT Report) | **Deliverable** | Biên bản nghiệm thu chức năng thực tế theo các kịch bản người dùng. |
+| **P4.2** | Kịch bản & Báo cáo Nghiệm thu UAT (UAT Report) | **Deliverable** | Báo cáo của nhóm về kết quả kiểm thử chức năng theo các kịch bản người dùng. |
 | **P4.3** | Bộ Sản phẩm Phát hành, Mã nguồn & Demo | **Deliverable** | Bàn giao trọn gói phần mềm, mã nguồn và thực hiện demo vận hành. |
 
 ---

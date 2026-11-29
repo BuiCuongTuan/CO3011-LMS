@@ -1,191 +1,151 @@
-# Planned vs Actual — Progress Check 09/11/2026
+# Planned vs Actual — CO3011-LMS
 
-> **Mốc số liệu Git 09/11/2026.** Nhận xét về module chưa triển khai ở phần progress check phản ánh mốc đó. Tại lần rà source 29/11/2026, QUIZ, báo cáo/bảng điểm và thông báo đã có implementation; xem [ma trận truy vết](../traceability-matrix.md). Mốc Git vẫn được giữ để đối chiếu kế hoạch.
+**Progress Check** 09/11/2026 · **Cập nhật cuối kỳ** 29/11/2026 · **Hạn nộp V3.0** 29/11/2026
 
-**Dự án:** CO3011-LMS · **Ngày lập:** 09/11/2026 · **Trạng thái:** báo cáo theo bằng chứng Git cục bộ, chờ nhóm bổ sung actual giờ và kết quả nghiệm thu.
+## 1. Tổng hợp kết quả
 
-**Repository:** [BuiCuongTuan/CO3011-LMS](https://github.com/BuiCuongTuan/CO3011-LMS). Mốc code được kiểm tra là [`9b3e884`](https://github.com/BuiCuongTuan/CO3011-LMS/commit/9b3e88464359f50cbf84ad2d1d27c879310dede0), commit trên `main` lúc **22:24:32 ngày 08/11/2026, UTC+07**. Những thay đổi tài liệu trong working tree ngày 09/11 được ghi riêng, chưa thuộc commit này.
+- Các luồng cốt lõi của MVP đã có code trên `main` chậm nhất ngày 06/11. Ngày tích hợp OTP, môn học/tài liệu, tạo bài và nộp FILE muộn hơn các mốc tương ứng trong Gantt gốc. Code chấm điểm/phản hồi tối thiểu tích hợp sớm hơn một ngày.
+- Đến 29/11, hồ sơ ghi nhận 15 SCOPE đã triển khai, 30/30 ca UAT đạt theo báo cáo của nhóm và kết quả đo cho cả ba mục tiêu. [Phạm vi bản nộp](../submission/scope-delivery-status.md) · [Kết quả UAT và OBJ](uat/README.md)
+- Tổng giờ hoạt động thực tế do năm thành viên tự ước tính và cung cấp là **308 giờ-người**. Mục 5 ghi từng người và phạm vi đối chiếu được.
+- Hạn nộp theo V2.0 là 07/12, chuyển sớm 8 ngày lịch sang 29/11 theo V3.0. Nhóm nộp trên website của trường. Ngày nộp thực tế được cập nhật sau khi hệ thống ghi nhận bài nộp. [CR-29-11](change-requests/CR-29-11-deadline.md)
 
-## 1. Kết quả tại thời điểm báo cáo
+## 2. Nguồn và cách đối chiếu
 
-Luồng MVP theo Milestone 1 — **OTP → môn học/tài liệu → giao bài FILE → sinh viên nộp FILE → giảng viên chấm điểm/phản hồi** — đã có code được tích hợp vào `main` trước Progress Check 09/11. Các đợt tích hợp chính diễn ra từ 31/10 đến 06/11; chức năng import lớp/môn phía Admin được bổ sung ngày 08/11. Đây là bằng chứng tiến độ triển khai và tích hợp code; việc đạt CP-06 còn cần kết quả chạy demo, kiểm thử và quyết định chấp nhận thực tế.
+| Nguồn | Dữ liệu dùng trong báo cáo |
+| --- | --- |
+| [Milestone 1 v5](../LMS_Milestone1_v5.docx), [Baseline V1.0](../02-planning/baseline-versions/Project-Baseline-V1.0.md) | Phạm vi và lịch tham chiếu gốc tại Progress Check |
+| [Baseline V2.0](../02-planning/baseline-versions/Project-Baseline-V2.0.md), [Baseline V3.0](../02-planning/baseline-versions/Project-Baseline-V3.0.md), [đối chiếu mã lịch](../02-planning/activity-network-gantt/gantt-alignment.md) | Các phiên bản hạn nộp, kế hoạch phần còn lại và ánh xạ mã hoạt động |
+| [Git đến 9b3e884](https://github.com/BuiCuongTuan/CO3011-LMS/commit/9b3e88464359f50cbf84ad2d1d27c879310dede0) và các commit tích hợp cuối kỳ | Mốc đưa code vào dòng chính. Mốc Progress Check dùng commit lúc 22:24 ngày 08/11, giờ Việt Nam. |
+| [Nhật ký tuần](../weekly-logs/README.md), [nhật ký tương tác](../01-initiation/client-interaction-log.md), [kiểm thử](../../tests/test-evidence.md), [UAT và OBJ](uat/README.md), [sổ giờ](actuals-template.csv) | Kết quả demo, kiểm thử, số đo và tổng giờ theo thành viên |
 
-So với ngày kết thúc trên Gantt tham chiếu, OTP, môn học/tài liệu và FILE vào `main` muộn hơn kế hoạch từng module. Riêng code chấm điểm tối thiểu được tích hợp ngày 05/11, sớm hơn mốc tham chiếu 06/11 một ngày. Vì chưa có ngày nghiệm thu, chưa thể kết luận toàn bộ MVP đã hoàn thành đúng hạn 06/11 chỉ từ lịch sử merge.
+Sai lệch tích hợp = ngày vào `main` trừ ngày kết thúc kế hoạch, tính theo ngày lịch tại UTC+07. Dấu dương là muộn. Ngày vào `main` lấy theo thời điểm commit tích hợp trên chuỗi first-parent của mốc Git đang xét. Với squash, đối chiếu nội dung commit. Ngày tích hợp phản ánh thời điểm code có mặt trên dòng chính. Ngày kiểm thử, phản hồi demo và ngày nộp được theo dõi riêng.
 
-Phần full increment vẫn còn việc: notification/report độc lập chưa có triển khai đầy đủ; quiz đã có code nhưng cần kiểm chứng và hoàn thiện theo phạm vi M1. Kế hoạch remaining S4 giữ **demo 07/12 và hoàn tất bộ nộp 09/12**. Chưa đủ dữ liệu actual giờ để tính sai lệch công sức, năng suất hay chỉ số Earned Value.
+Mã A1–A15 của Gantt gốc và mã A01–A30/AR của kế hoạch chi tiết được đối chiếu theo tên đầu ra trong tài liệu ánh xạ lịch. Để trống số liệu khi chưa xác định được mốc tương ứng.
 
-## 2. Nguồn và quy tắc đối chiếu
+## 3. Đối chiếu lịch triển khai tại Progress Check 09/11
 
-| Nguồn | Sử dụng trong báo cáo | Giới hạn |
-|---|---|---|
-| [Milestone 1 v5](../LMS_Milestone1_v5.docx), [đối chiếu nguồn](../02-planning/source-alignment.md) | Phạm vi MVP/FILE, full increment, Progress Check 09/11 và demo 07/12 | Không thay bằng phạm vi suy ra từ tên branch |
-| [Gantt tham chiếu gốc trong V1.0](../02-planning/baseline-versions/Project-Baseline-V1.0.md) | Planned start/finish lịch sử trong bảng mục 3 | Chưa có bằng chứng đây là baseline đã được phê duyệt; file nằm ngoài repository |
-| Lịch sử Git local đến SHA nêu trên | Ngày commit, tác giả, quan hệ ancestry, ngày tích hợp vào dòng chính | Connector GitHub không truy cập được repo; `ls-remote` cũng không thành công. Chưa xác nhận trạng thái remote mới nhất, review, CI hoặc nội dung PR trực tiếp |
-| [Lịch S4](../02-planning/activity-network-gantt/schedule-S4.csv), [schedule/cost](../02-planning/activity-network-gantt/schedule-cost.md), [đường Gantt](../02-planning/activity-network-gantt/gantt-alignment.md) | Kế hoạch remaining lập/cập nhật 09/11 | Lịch phần còn lại tại 09/11. So sánh giai đoạn trước đó bằng Gantt gốc. |
-| [Weekly log](../weekly-logs/README.md), [test evidence](../../tests/test-evidence.md), [kiến trúc và hiện trạng module](../architecture.md) | Đối chiếu dữ liệu giờ, kiểm thử và hiện trạng module | Weekly log hiện chưa có actual giờ phát triển; inventory test chưa thay thế test run |
+Các ngày trong bảng đều thuộc **năm 2026**. Bảng theo dõi mốc tích hợp code đã quan sát; cột đánh giá mô tả hồ sơ tại ngày 09/11. Kết quả cuối kỳ nằm ở mục 6.
 
-**Quy tắc đọc:**
-
-- “Commit triển khai” là một mốc có bằng chứng code, không mặc nhiên là actual start hoặc ngày hoàn thành toàn bộ module.
-- “Vào main” là commit đầu tiên trên chuỗi `--first-parent` của HEAD hiện tại chứa commit triển khai tương ứng, xác định bằng quan hệ ancestor. Dùng thời gian **committer** của commit tích hợp, quy về UTC+07. Không dùng ngày tạo branch hoặc ngày mở PR thay ngày tích hợp.
-- “Chấp nhận” cần test/demo/biên bản thật. Không điền ngày merge vào cột nghiệm thu.
-- Sai lệch lịch = **ngày vào main − planned finish**, tính theo **ngày lịch**, dấu `+` là muộn; đây là chỉ báo tích hợp so với Gantt tham chiếu, chưa phải sai lệch ngày nghiệm thu so với baseline approved.
-- Mã A1–A15/A8a/A9a trong Gantt gốc khác hệ A01–A30/AR trong Task 2. Dùng tên đầu ra và [crosswalk](../02-planning/activity-network-gantt/gantt-alignment.md), không nối theo số trùng nhau.
-- `Chưa ghi nhận` không có nghĩa là 0 giờ, chưa làm việc hoặc kiểm thử thất bại. Không tính phần trăm hoàn thành từ số commit/PR.
-
-## 3. Planned vs Actual về lịch triển khai
-
-Các ngày trong bảng đều thuộc **năm 2026**. Bảng theo dõi mốc tích hợp code đã quan sát; mọi dòng vẫn cần evidence kiểm chứng đầu ra trước khi đóng activity.
-
-| ID Gantt gốc / đầu ra | Planned start–finish | Mốc code quan sát | Vào main / evidence | Lệch ngày lịch | Đánh giá tại 09/11 |
-|---|---|---|---|---:|---|
-| A1 — môi trường/kiến trúc | 05–07/10 | Cấu trúc repo 15/10; foundation 24/10 | [c5ffdf2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c5ffdf2542fed1754aa0a64a6810d58da72db0cc), 24/10 | +17* | Có foundation; chưa có biên bản hoàn thành môi trường |
-| A2 — thiết kế CSDL | 08–13/10 | Foundation/schema 24/10; có các sửa đổi sau đó | [c5ffdf2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c5ffdf2542fed1754aa0a64a6810d58da72db0cc), 24/10 | +11* | Có schema, không coi bản đầu là thiết kế cuối đã duyệt |
-| A3 — API/kiến trúc backend | 08–12/10 | Foundation kiến trúc 24/10; backend tiếp tục phát triển | [c5ffdf2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c5ffdf2542fed1754aa0a64a6810d58da72db0cc), 24/10 | +12* | Mốc artifact ban đầu; chưa xác định finish thiết kế |
-| A4 — UI/UX | 08–13/10 | React UI được đưa vào main 31/10 | [622eb7b](https://github.com/BuiCuongTuan/CO3011-LMS/commit/622eb7b9ddf1fb58ffd7fe3b27f9ea8c3ffb2fa5), 31/10 | — | Code UI và nghiệm thu thiết kế UI/UX là hai đầu ra khác nhau; không tính lệch finish thiết kế |
-| A5 — OTP/email trường | 14–20/10 | Backend OTP 25/10; chuyển NestJS 30/10 | [85273d2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/85273d235f2ab1b5b6c0ebf6f1441d22bd85e975), 31/10 | +11 | Code auth vào main; cần kiểm chứng luồng UI–API–OTP thực tế |
-| A6 — Admin/tài khoản/phân quyền | 21–26/10 | Triển khai tài khoản 05/11 | [c2eedb4](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c2eedb4a4d949892cc7a5d39ba478ec1ecfae28c), 05/11 | +10 | Code tối thiểu được tích hợp; bổ sung import theo dòng riêng bên dưới |
-| A7 — môn học/tài liệu | 21–26/10 | Backend 31/10, FE và sửa upload/download 01/11 | [6ea7de7](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6ea7de76bca1a688857598bfdfb55c8c82f3c1fd), 05/11 | +10 | Có code end-to-end; cần test quyền và file |
-| A8a — tạo/giao bài FILE | 27–29/10 | CRUD/publish API 04/11 | [6506fae](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6506fae99f370c022d7a5aafecd2ef19e3139ba5), 06/11 | +8 | Code FILE được tích hợp; cần kiểm tra publish/quyền/deadline |
-| A9a — sinh viên nộp FILE | 30/10–03/11 | Attachment/history và nối FE 04/11 | [6506fae](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6506fae99f370c022d7a5aafecd2ef19e3139ba5), 06/11 | +3 | Có code upload/lịch sử; cần kiểm chứng file thật và quyền truy cập |
-| A10 — chấm điểm/phản hồi tối thiểu | 04–06/11 | Triển khai chấm điểm 05/11 | [c2eedb4](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c2eedb4a4d949892cc7a5d39ba478ec1ecfae28c), 05/11 | −1 | Sớm ở mốc tích hợp code; chưa có actual nghiệm thu |
-| A8b — soạn quiz/chấm tự động | 30/10–03/11 | Câu hỏi/engine 01/11; draft/publish 02/11 | [dedee99](https://github.com/BuiCuongTuan/CO3011-LMS/commit/dedee99293e726d7d78a11af4fb459c2079143b1), 06/11 | +3 | Có code; full increment vẫn cần review và kiểm thử |
-| A9b — làm bài quiz | 04–06/11 | Submit/auto-grade 01/11; bổ sung FE/test 02/11 | [dedee99](https://github.com/BuiCuongTuan/CO3011-LMS/commit/dedee99293e726d7d78a11af4fb459c2079143b1), 06/11 | 0 | Đúng ngày tham chiếu ở mốc tích hợp, chưa khẳng định đủ tiêu chí |
-| A10b — hoàn thiện điểm/late/quiz | 09–10/11 | Có code liên quan ở grading/quiz | Chưa xác định mốc đóng toàn bộ đầu ra | — | Đang trong cửa sổ kế hoạch; cần checklist phạm vi và regression |
-| A11 — thông báo in-app | 30/10–03/11 | Grading có ghi notification; controller độc lập còn rỗng | Chưa có evidence hoàn tất | — | Quá planned finish, còn thiếu luồng in-app đầy đủ; không tính số ngày trễ hoàn thành khi chưa có finish |
-| A12 — thống kê/báo cáo | 09–11/11 | Có số đếm/roster cục bộ; controller report độc lập còn rỗng | Chưa có evidence hoàn tất | — | Đến hạn bắt đầu theo tham chiếu; chưa đủ module report/gradebook |
-| A13 — kiểm thử tích hợp toàn hệ thống | 12–18/11 | Có mã test; chưa có báo cáo run được xác nhận trong hồ sơ rà soát | Chưa ghi nhận actual finish | — | Planned; chạy và lưu log theo S4, không đổi test source thành PASS |
-| A14 — UAT/hoàn thiện | 19–24/11 | Chưa có biên bản UAT thật | Chưa ghi nhận | — | Planned, cần người tham gia và quyết định chấp nhận |
-| A15 — triển khai/chuẩn bị demo | 25–26/11 | Có cấu hình chạy; chưa có release nghiệm thu | Chưa ghi nhận | — | Planned; kiểm tra máy sạch và rehearsal theo S4 |
-| Bổ sung import lớp/môn Admin | Không có dòng riêng trong Gantt gốc | [8bcae96](https://github.com/BuiCuongTuan/CO3011-LMS/commit/8bcae96d7ba9d74550e627d27ce3d9346e4f5cc9), 08/11 | [9b3e884 / PR #14](https://github.com/BuiCuongTuan/CO3011-LMS/pull/14), 08/11 | — | Có code import; không tự coi đây là scope change, cần đối chiếu M1/PD |
+| ID Gantt gốc / đầu ra                 | Planned start–finish                | Mốc code quan sát                                                                                            | Vào main / evidence                                                                                          | Lệch ngày lịch | Đánh giá tại 09/11                                                                                      |
+| ------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | -------------: | ------------------------------------------------------------------------------------------------------- |
+| A1 — môi trường/kiến trúc             | 05–07/10                            | Cấu trúc repo 15/10; foundation 24/10                                                                        | [c5ffdf2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c5ffdf2542fed1754aa0a64a6810d58da72db0cc), 24/10 |          +17\* | Có foundation; chưa có biên bản hoàn thành môi trường                                                   |
+| A2 — thiết kế CSDL                    | 08–13/10                            | Foundation/schema 24/10; có các sửa đổi sau đó                                                               | [c5ffdf2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c5ffdf2542fed1754aa0a64a6810d58da72db0cc), 24/10 |          +11\* | Có schema, không coi bản đầu là thiết kế cuối đã duyệt                                                  |
+| A3 — API/kiến trúc backend            | 08–12/10                            | Foundation kiến trúc 24/10; backend tiếp tục phát triển                                                      | [c5ffdf2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c5ffdf2542fed1754aa0a64a6810d58da72db0cc), 24/10 |          +12\* | Mốc artifact ban đầu; chưa xác định finish thiết kế                                                     |
+| A4 — UI/UX                            | 08–13/10                            | React UI được đưa vào main 31/10                                                                             | [622eb7b](https://github.com/BuiCuongTuan/CO3011-LMS/commit/622eb7b9ddf1fb58ffd7fe3b27f9ea8c3ffb2fa5), 31/10 |              — | Code UI và nghiệm thu thiết kế UI/UX là hai đầu ra khác nhau; không tính lệch finish thiết kế           |
+| A5 — OTP/email trường                 | 14–20/10                            | Backend OTP 25/10; chuyển NestJS 30/10                                                                       | [85273d2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/85273d235f2ab1b5b6c0ebf6f1441d22bd85e975), 31/10 |            +11 | Code auth vào main; cần kiểm chứng luồng UI–API–OTP thực tế                                             |
+| A6 — Admin/tài khoản/phân quyền       | 21–26/10                            | Triển khai tài khoản 05/11                                                                                   | [c2eedb4](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c2eedb4a4d949892cc7a5d39ba478ec1ecfae28c), 05/11 |            +10 | Code tối thiểu được tích hợp; bổ sung import theo dòng riêng bên dưới                                   |
+| A7 — môn học/tài liệu                 | 21–26/10                            | Backend 31/10, FE và sửa upload/download 01/11                                                               | [6ea7de7](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6ea7de76bca1a688857598bfdfb55c8c82f3c1fd), 05/11 |            +10 | Có code end-to-end; cần test quyền và file                                                              |
+| A8a — tạo/giao bài FILE               | 27–29/10                            | CRUD/publish API 04/11                                                                                       | [6506fae](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6506fae99f370c022d7a5aafecd2ef19e3139ba5), 06/11 |             +8 | Code FILE được tích hợp; cần kiểm tra publish/quyền/deadline                                            |
+| A9a — sinh viên nộp FILE              | 30/10–03/11                         | Attachment/history và nối FE 04/11                                                                           | [6506fae](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6506fae99f370c022d7a5aafecd2ef19e3139ba5), 06/11 |             +3 | Có code upload/lịch sử; cần kiểm chứng file thật và quyền truy cập                                      |
+| A10 — chấm điểm/phản hồi tối thiểu    | 04–06/11                            | Triển khai chấm điểm 05/11                                                                                   | [c2eedb4](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c2eedb4a4d949892cc7a5d39ba478ec1ecfae28c), 05/11 |             −1 | Sớm ở mốc tích hợp code; chưa có actual nghiệm thu                                                      |
+| A8b — soạn quiz/chấm tự động          | 30/10–03/11                         | Câu hỏi/engine 01/11; draft/publish 02/11                                                                    | [dedee99](https://github.com/BuiCuongTuan/CO3011-LMS/commit/dedee99293e726d7d78a11af4fb459c2079143b1), 06/11 |             +3 | Có code; full increment vẫn cần review và kiểm thử                                                      |
+| A9b — làm bài quiz                    | 04–06/11                            | Submit/auto-grade 01/11; bổ sung FE/test 02/11                                                               | [dedee99](https://github.com/BuiCuongTuan/CO3011-LMS/commit/dedee99293e726d7d78a11af4fb459c2079143b1), 06/11 |              0 | Đúng ngày tham chiếu ở mốc tích hợp, chưa khẳng định đủ tiêu chí                                        |
+| A10b — hoàn thiện điểm/late/quiz      | 09–10/11                            | Có code liên quan ở grading/quiz                                                                             | Chưa xác định mốc đóng toàn bộ đầu ra                                                                        |              — | Đang trong cửa sổ kế hoạch; cần checklist phạm vi và regression                                         |
+| A11 — thông báo in-app                | 30/10–03/11                         | Grading có ghi notification; controller độc lập còn rỗng                                                     | Chưa có evidence hoàn tất                                                                                    |              — | Quá planned finish, còn thiếu luồng in-app đầy đủ; không tính số ngày trễ hoàn thành khi chưa có finish |
+| A12 — thống kê/báo cáo                | 09–11/11                            | Có số đếm/roster cục bộ; controller report độc lập còn rỗng                                                  | Chưa có evidence hoàn tất                                                                                    |              — | Đến hạn bắt đầu theo tham chiếu; chưa đủ module report/gradebook                                        |
+| A13 — kiểm thử tích hợp toàn hệ thống | 12–18/11                            | Có mã test; chưa có báo cáo run được xác nhận trong hồ sơ rà soát                                            | Chưa ghi nhận actual finish                                                                                  |              — | Planned; chạy và lưu log theo S4, không đổi test source thành PASS                                      |
+| A14 — UAT/hoàn thiện                  | 19–24/11                            | Chưa có biên bản UAT thật                                                                                    | Chưa ghi nhận                                                                                                |              — | Planned, cần người tham gia và quyết định chấp nhận                                                     |
+| A15 — triển khai/chuẩn bị demo        | 25–26/11                            | Có cấu hình chạy; chưa có release nghiệm thu                                                                 | Chưa ghi nhận                                                                                                |              — | Planned; kiểm tra máy sạch và rehearsal theo S4                                                         |
+| Bổ sung import lớp/môn Admin          | Không có dòng riêng trong Gantt gốc | [8bcae96](https://github.com/BuiCuongTuan/CO3011-LMS/commit/8bcae96d7ba9d74550e627d27ce3d9346e4f5cc9), 08/11 | [9b3e884 / PR #14](https://github.com/BuiCuongTuan/CO3011-LMS/pull/14), 08/11                                |              — | Có code import; không tự coi đây là scope change, cần đối chiếu M1/PD                                   |
 
 \* A1–A3 chỉ so ngày artifact foundation có trong Git với ngày kế hoạch; chưa đủ căn cứ xác định actual finish thiết kế/môi trường. Không cộng các số lệch của nhiều dòng thành tổng số ngày trễ dự án. Một merge có thể tích hợp nhiều đầu ra.
 
-### Milestone tổng hợp
-
-| Mốc | Planned | Actual có bằng chứng | Kết luận |
-|---|---|---|---|
-| MVP code ready theo Gantt tham chiếu | 06/11 | Các nhánh core FILE/grading đã vào main chậm nhất 06/11 | Có code để kiểm tra luồng MVP; chưa có bằng chứng đạt toàn bộ acceptance |
-| Progress Check / CP-06 | 09/11 theo M1 | Chưa có biên bản buổi trình bày, test/demo và quyết định CP-06 trong dữ liệu đã kiểm tra | Chờ ghi nhận kết quả thực tế |
-| Final demo | 07/12 theo M1 | Chưa diễn ra tại thời điểm báo cáo | Giữ mốc S4 |
-| Hoàn tất/nộp toàn dự án | 09/12 theo xác nhận PM | Chưa diễn ra tại thời điểm báo cáo | Giữ mốc S4, cần evidence nộp thật |
-
-## 4. Register commit, PR và merge
+## 4. Nhật ký commit, PR và merge đến Progress Check
 
 Ngày trong bảng là ngày tích hợp trên main theo Git local. Link GitHub dùng remote và SHA/PR number có trong lịch sử; khả năng truy cập link phụ thuộc quyền repository.
 
-| Ngày vào main | Commit / PR | Nội dung quan sát được |
-|---|---|---|
-| 24/10 | [c5ffdf2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c5ffdf2542fed1754aa0a64a6810d58da72db0cc), subject có `#1` | Foundation/schema/kiến trúc; số PR chỉ được xác nhận từ subject |
-| 31/10 | [622eb7b](https://github.com/BuiCuongTuan/CO3011-LMS/commit/622eb7b9ddf1fb58ffd7fe3b27f9ea8c3ffb2fa5), subject có `#3` | React UI; không suy ra review/CI từ squash commit |
-| 31/10 | [85273d2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/85273d235f2ab1b5b6c0ebf6f1441d22bd85e975) | Tích hợp OTP/NestJS, gồm commit triển khai của Gia Khánh |
-| 05/11 | [6ea7de7](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6ea7de76bca1a688857598bfdfb55c8c82f3c1fd) | Merge môn học/tài liệu |
-| 05/11 | [c2eedb4](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c2eedb4a4d949892cc7a5d39ba478ec1ecfae28c) | Merge tài khoản/chấm điểm |
-| 06/11 | [6506fae](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6506fae99f370c022d7a5aafecd2ef19e3139ba5) | Merge `feat/a8a-a9a-file` |
-| 06/11 | [dedee99](https://github.com/BuiCuongTuan/CO3011-LMS/commit/dedee99293e726d7d78a11af4fb459c2079143b1) | Merge `feat/a8b-a9b-backend`; subject không chứa số PR |
-| 08/11 13:31 | [PR #10](https://github.com/BuiCuongTuan/CO3011-LMS/pull/10), [c019f94](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c019f9492e5b4c42fb878173dcbb4bf344155696) | Task 2.1–2.3, PBS/PD/PFD |
-| 08/11 13:32 | [PR #11](https://github.com/BuiCuongTuan/CO3011-LMS/pull/11), [4f99f77](https://github.com/BuiCuongTuan/CO3011-LMS/commit/4f99f779b0469df9ec9ec8e69b9c81e92b3cbdba) | Task 2.4–2.6, network/checkpoint/effort |
-| 08/11 13:32 | [PR #12](https://github.com/BuiCuongTuan/CO3011-LMS/pull/12), [0be0ff8](https://github.com/BuiCuongTuan/CO3011-LMS/commit/0be0ff813772e43ae52e7fdd4de2743411f4a68b) | Task 2.7–2.9, refinement/risk/response |
-| 08/11 22:24 | [PR #13](https://github.com/BuiCuongTuan/CO3011-LMS/pull/13), [338d3f2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/338d3f203cec4f14d6a1a528fe39cac64642d553) | Task 2.10–2.12, resource/schedule/baseline |
-| 08/11 22:24 | [PR #14](https://github.com/BuiCuongTuan/CO3011-LMS/pull/14), [9b3e884](https://github.com/BuiCuongTuan/CO3011-LMS/commit/9b3e88464359f50cbf84ad2d1d27c879310dede0) | Import lớp/môn ở Admin từ nhánh A6-A10 |
+| Ngày vào main | Commit / PR                                                                                                                                                         | Nội dung quan sát được                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 24/10         | [c5ffdf2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c5ffdf2542fed1754aa0a64a6810d58da72db0cc), subject có `#1`                                              | Foundation/schema/kiến trúc; số PR chỉ được xác nhận từ subject |
+| 31/10         | [622eb7b](https://github.com/BuiCuongTuan/CO3011-LMS/commit/622eb7b9ddf1fb58ffd7fe3b27f9ea8c3ffb2fa5), subject có `#3`                                              | React UI; không suy ra review/CI từ squash commit               |
+| 31/10         | [85273d2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/85273d235f2ab1b5b6c0ebf6f1441d22bd85e975)                                                               | Tích hợp OTP/NestJS, gồm commit triển khai của Gia Khánh        |
+| 05/11         | [6ea7de7](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6ea7de76bca1a688857598bfdfb55c8c82f3c1fd)                                                               | Merge môn học/tài liệu                                          |
+| 05/11         | [c2eedb4](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c2eedb4a4d949892cc7a5d39ba478ec1ecfae28c)                                                               | Merge tài khoản/chấm điểm                                       |
+| 06/11         | [6506fae](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6506fae99f370c022d7a5aafecd2ef19e3139ba5)                                                               | Merge `feat/a8a-a9a-file`                                       |
+| 06/11         | [dedee99](https://github.com/BuiCuongTuan/CO3011-LMS/commit/dedee99293e726d7d78a11af4fb459c2079143b1)                                                               | Merge `feat/a8b-a9b-backend`; subject không chứa số PR          |
+| 08/11 13:31   | [PR #10](https://github.com/BuiCuongTuan/CO3011-LMS/pull/10), [c019f94](https://github.com/BuiCuongTuan/CO3011-LMS/commit/c019f9492e5b4c42fb878173dcbb4bf344155696) | Task 2.1–2.3, PBS/PD/PFD                                        |
+| 08/11 13:32   | [PR #11](https://github.com/BuiCuongTuan/CO3011-LMS/pull/11), [4f99f77](https://github.com/BuiCuongTuan/CO3011-LMS/commit/4f99f779b0469df9ec9ec8e69b9c81e92b3cbdba) | Task 2.4–2.6, network/checkpoint/effort                         |
+| 08/11 13:32   | [PR #12](https://github.com/BuiCuongTuan/CO3011-LMS/pull/12), [0be0ff8](https://github.com/BuiCuongTuan/CO3011-LMS/commit/0be0ff813772e43ae52e7fdd4de2743411f4a68b) | Task 2.7–2.9, refinement/risk/response                          |
+| 08/11 22:24   | [PR #13](https://github.com/BuiCuongTuan/CO3011-LMS/pull/13), [338d3f2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/338d3f203cec4f14d6a1a528fe39cac64642d553) | Task 2.10–2.12, resource/schedule/baseline                      |
+| 08/11 22:24   | [PR #14](https://github.com/BuiCuongTuan/CO3011-LMS/pull/14), [9b3e884](https://github.com/BuiCuongTuan/CO3011-LMS/commit/9b3e88464359f50cbf84ad2d1d27c879310dede0) | Import lớp/môn ở Admin từ nhánh A6-A10                          |
 
 Các merge branch không có số PR được dẫn bằng commit; báo cáo không gán số PR suy đoán. Lịch sử commit cũng không xác nhận reviewer đã approve hay CI đã pass.
 
 ### Dấu vết đóng góp theo tác giả Git
 
-| Tác giả Git | Ví dụ công việc có bằng chứng | Commit triển khai tiêu biểu |
-|---|---|---|
-| `Nguyen Gia Khanh` | OTP, chuyển backend sang NestJS; tài liệu 2.10–2.12 | `440cfbb`, `2aa2d93`, `3fb1e4b` |
-| `Khoa` | FE foundation, quiz engine/authoring/FE/test; tài liệu 2.1–2.3 | `9091357`, `b666bf2`, `a0367ff`, `63b6813`, `555b449` |
-| `dangquan1609` | Assignment FILE, submission history, nối React; tài liệu 2.4–2.6 | `6d2ceb9`, `15931e2`, `e871a1a`, `60c01d0` |
-| `Hades1123` | Môn học/tài liệu, UI nối API, sửa upload/download; tài liệu 2.7–2.9 | `8962f81`, `1707bbc`, `af99895`, `2457eb1` |
-| `BuiCuongTuan` | Foundation, tài khoản/chấm điểm, import và tích hợp các nhánh | `c5ffdf2`, `f44890c`, `8bcae96`, các merge trên main |
+| Tác giả Git        | Ví dụ công việc có bằng chứng                                       | Commit triển khai tiêu biểu                           |
+| ------------------ | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| `Nguyen Gia Khanh` | OTP, chuyển backend sang NestJS; tài liệu 2.10–2.12                 | `440cfbb`, `2aa2d93`, `3fb1e4b`                       |
+| `Khoa`             | FE foundation, quiz engine/authoring/FE/test; tài liệu 2.1–2.3      | `9091357`, `b666bf2`, `a0367ff`, `63b6813`, `555b449` |
+| `dangquan1609`     | Assignment FILE, submission history, nối React; tài liệu 2.4–2.6    | `6d2ceb9`, `15931e2`, `e871a1a`, `60c01d0`            |
+| `Hades1123`        | Môn học/tài liệu, UI nối API, sửa upload/download; tài liệu 2.7–2.9 | `8962f81`, `1707bbc`, `af99895`, `2457eb1`            |
+| `BuiCuongTuan`     | Foundation, tài khoản/chấm điểm, import và tích hợp các nhánh       | `c5ffdf2`, `f44890c`, `8bcae96`, các merge trên main  |
 
-Đây là dấu vết authorship, không phải bảng xếp hạng đóng góp hoặc timesheet. Người merge không mặc nhiên là người viết toàn bộ code; không tự ánh xạ alias chưa xác nhận sang tên thật. Vai trò hiện hành Khoa là FE không xóa đóng góp quiz trong lịch sử.
+Bảng ghi tác giả theo Git tại mốc 09/11. Đóng góp cả kỳ và giờ công theo người nằm trong các hồ sơ ở mục 5.
 
-## 5. Planned vs Actual về công sức
+## 5. Công sức kế hoạch và giờ hoạt động thực tế
 
-PM đã xác nhận **5 người, mỗi người khoảng 15h/tuần**. S4 dành 1h/người/tuần cho G02, còn 14h cho công việc/review/hỗ trợ; đây là giả định phân bổ kế hoạch, không phải actual đã làm. Kế hoạch không giảm công suất cố định ở tuần nào.
+### Giờ hoạt động thực tế theo thành viên
 
-| Khoản remaining từ 09/11 | Planned S4 (giờ-người) | Actual giờ đã ghi nhận | Sai lệch công sức |
-|---|---:|---|---|
-| Owner thực hiện 28 ID còn lại | 71 | Chưa ghi nhận | Chưa tính được |
-| Peer review độc lập | 28 | Chưa ghi nhận | Chưa tính được |
-| Hỗ trợ UAT/demo | 10 | Chưa ghi nhận | Chưa tính được |
-| **Công việc trực tiếp** | **109** | **Chưa ghi nhận** | **Chưa tính được** |
-| G02, 5 tuần × 5 người × 1h | 25 | Chưa ghi nhận | Chưa tính được |
-| **Remaining trước dự phòng** | **134** | **Chưa ghi nhận** | **Chưa tính được** |
-| Dự phòng rework đề xuất | 18 | Chưa có ghi nhận sử dụng | Không tự cộng vào actual |
-| **Hạn mức remaining đề xuất** | **152** | **Chưa ghi nhận** | **Chưa tính được** |
+Mỗi thành viên tự ước tính và cung cấp tổng số giờ hoạt động trong dự án. [Sổ giờ](actuals-template.csv) lưu một dòng tổng cho mỗi người.
 
-Nguồn: [schedule/cost S4](../02-planning/activity-network-gantt/schedule-cost.md). Các số trên là estimate remaining cập nhật **sau khi nhiều module đã được triển khai**, không phải planned effort lịch sử của phần đã merge. Không lấy 134h hoặc 152h trừ số giờ ước đoán từ Git để tuyên bố tiết kiệm/vượt ngân sách. Không cộng lại các dòng tổng với dòng thành phần.
+| Thành viên | Vai trò từ V2.0 | Giờ hoạt động thực tế | Nguồn |
+| --- | --- | ---: | --- |
+| Bùi Tuấn Cường | PM | 65 | [Hồ sơ đóng góp](../04-closure/contributions/01-cuong.md) |
+| Đặng Minh Quân | QA | 62 | [Hồ sơ đóng góp](../04-closure/contributions/02-quan.md) |
+| Nguyễn Gia Khánh | BE2 | 59 | [Hồ sơ đóng góp](../04-closure/contributions/03-khanh.md) |
+| Nguyễn Trần Đức Duy Khoa | FE | 57 | [Hồ sơ đóng góp](../04-closure/contributions/04-khoa.md) |
+| Lê Nguyễn Văn Sĩ | BE1 | 65 | [Hồ sơ đóng góp](../04-closure/contributions/05-si.md) |
+| **Tổng** | **5 thành viên** | **308 giờ-người** | |
 
-Actual công sức trước 09/11 chưa có timesheet đủ tin cậy trong hồ sơ kiểm tra. Chưa có cơ sở tính `Actual − Planned`, tỷ lệ vượt effort, SPI/CPI hoặc năng suất. Chi phí tiền mặt actual cũng chưa được xác minh; phương án không mua mới/local/free-tier là kế hoạch.
+### Công sức còn lại theo kế hoạch S4 tại 09/11
 
-### Bảng cần từng thành viên cập nhật
+| Khoản công sức còn lại | Kế hoạch (giờ-người) |
+| --- | ---: |
+| Owner thực hiện 28 ID còn lại | 71 |
+| Peer review độc lập | 28 |
+| Hỗ trợ UAT/demo | 10 |
+| **Công việc trực tiếp** | **109** |
+| G02, 5 tuần × 5 người × 1 giờ | 25 |
+| **Còn lại trước dự phòng** | **134** |
+| Dự phòng rework đề xuất | 18 |
+| **Hạn mức còn lại đề xuất** | **152** |
 
-| Thành viên / vai trò từ V2.0 | Công suất gross | Actual giờ phát triển trước 09/11 | Actual giờ review/test/tài liệu | Evidence cần bổ sung |
-|---|---|---|---|---|
-| Bùi Tuấn Cường / PM | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log theo ngày/activity; phân biệt code, merge, quản lý |
-| Đặng Minh Quân / QA | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Nhật ký test, hồi quy, UAT và commit/PR tương ứng |
-| Nguyễn Gia Khánh / BE2 | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log và commit/PR tương ứng |
-| Nguyễn Trần Đức Duy Khoa / FE | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log cả FE/quiz/review nếu có |
-| Lê Nguyễn Văn Sĩ / BE1 | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log backend, tích hợp và commit/PR tương ứng |
+Kế hoạch S4 dùng công suất 15 giờ/người/tuần, trong đó 1 giờ cho G02 và 14 giờ cho công việc, review và hỗ trợ. Nguồn [Schedule và cost S4](../02-planning/activity-network-gantt/schedule-cost.md).
 
-Nếu phải hồi cứu giờ, người thực hiện tự xác nhận khoảng thời gian và ghi rõ **ước lượng hồi cứu**, kèm căn cứ. Khi chưa có log, không chia đều effort hoặc chuyển 15h/tuần thành giờ đã thực hiện.
+Số 308 giờ-người bao quát toàn dự án. Hai số 134 và 152 giờ-người chỉ bao quát phần công việc còn lại theo kế hoạch S4 tại 09/11. Hồ sơ giờ hiện có ở cấp thành viên. Sai lệch công sức theo tuần hoặc hoạt động cần số giờ thực tế cùng kỳ và cùng phạm vi kế hoạch.
 
-## 6. Sai lệch, vấn đề và hành động điều chỉnh
+## 6. Kết quả cuối kỳ so với kế hoạch V3.0
 
-| Phát hiện | Căn cứ / tác động | Hành động cần làm | Owner đề xuất / điểm kiểm |
-|---|---|---|---|
-| Code ở nhánh xuất hiện trước ngày tích hợp vài ngày | A7 có sửa code 01/11 nhưng vào main 05/11; quiz có code 01–02/11 nhưng vào main 06/11. Khoảng cách này không chứng minh thời gian review hay thời gian chờ thuần túy | Merge theo increment nhỏ; ghi ngày ready-for-review, review và merge để phân biệt nguyên nhân lần sau | PM + module owner / các lần merge tiếp theo |
-| Có xử lý xung đột tích hợp | Subject `faf63e0` ghi xử lý xung đột A7; `b52dff3` ghi xung đột submission. Có rủi ro regression; chưa đủ căn cứ lượng hóa rework giờ | Chạy regression môn/tài liệu/FILE/quiz/grading trên SHA tích hợp; ghi lỗi và retest | BE1/BE2/FE + QA / trước CP-06 và các gate tiếp theo |
-| Notification/report full chưa đủ | `backend/src/controllers/notification.controller.ts` và `report.controller.ts` còn rỗng; ghi notification trong grading/số đếm roster chỉ đáp ứng một phần | Hoàn thiện API, UI, quyền và kiểm thử theo scope M1; không đánh dấu module hoàn tất chỉ vì có file/service FE | BE2 phụ trách A20; BE1/FE A21 / mục tiêu 18/11 theo S4 |
-| Tài liệu Task 2 vào Git sau một số module MVP | Commit tài liệu 07–08/11, trong khi module tích hợp từ 31/10–06/11. Không chứng minh kế hoạch đã được approved trước triển khai | Giữ Gantt tham chiếu; ghi ngày hiệu lực revision S4 và quyết định review thật; không sửa ngày để tái dựng trình tự giả | PM + nhóm / review bản kế hoạch 09/11 |
-| Thiếu actual effort và acceptance evidence | Weekly log chưa có giờ phát triển; chưa có biên bản CP-06/UAT trong hồ sơ đối chiếu | Mỗi người bổ sung log; QA lưu lệnh/run log, môi trường, SHA, PASS/FAIL; PM ghi quyết định gate | Từng thành viên + QA/PM / cập nhật tại Progress Check, phần thiếu hoàn tất 10/11 |
-| S4 phụ thuộc điều kiện đầu vào | 34 ID đang mang nhãn `ASSUMED_ACCEPTED_PRE_START`, actual date trống; code merge chưa chứng minh tất cả 34 ID đã đạt | Rà từng ID với evidence; ID chưa đạt phải thêm remaining/rework và tính lại tải/forecast | Owner + reviewer, PM tổng hợp / trước khi chốt baseline |
+| Hoạt động hoặc mốc | Kế hoạch | Kết quả ghi nhận đến 29/11 |
+| --- | --- | --- |
+| MVP và Progress Check | MVP code ready 06/11, Progress Check 09/11 | Các nhánh core FILE và grading đã vào `main` chậm nhất 06/11. Nội dung trình bày và kết quả tại CP-06 chưa được ghi trong nguồn đối chiếu. |
+| A18–A21, QUIZ, thông báo, báo cáo và bảng điểm | 09–18/11 | QUIZ đã có code tích hợp từ 06/11. Thông báo vào dòng chính ngày 23/11, báo cáo/bảng điểm ngày 24/11, tương ứng +5 và +6 ngày lịch so với mốc 18/11. [PR #16](https://github.com/BuiCuongTuan/CO3011-LMS/pull/16) · [PR #17](https://github.com/BuiCuongTuan/CO3011-LMS/pull/17) |
+| A22–A23, tích hợp và hồi quy | Đến 25/11 | Có lượt kiểm thử tích hợp ngày 24/11 với 73 backend và 47 frontend đạt. Bộ QA mở rộng vào dòng chính ngày 28/11, hồi quy ghi nhận ngày 29/11. |
+| A24–A25, UAT và số đo mục tiêu | Đóng A25.3 trước hết 27/11 | Nhóm báo cáo 30/30 ca đạt, ghi nhận ngày 29/11. Ngày thực hiện từng ca chưa được ghi riêng nên mức sai lệch thời điểm chạy chưa xác định. [Phiếu UAT](uat/uat-cases.csv) |
+| A26–A29 và AR11, rà soát, phát hành, diễn tập, demo và hồ sơ | 28/11 | Giảng viên đã trải nghiệm bản demo gửi ngày 23/11 theo CIL-13. Mốc này ghi nhận bản demo đã gửi. SHA bản nộp và lần diễn tập cuối cần được cập nhật khi chốt. [Kế hoạch tổng kết](../04-closure/closure-plan.md) |
+| A30, nộp báo cáo và hồ sơ | **29/11** | Nhóm nộp qua website của trường. Hồ sơ hiện chưa ghi ngày nộp thực tế. [Checklist nộp](../submission/ready-checklist.md) |
 
-Các nguyên nhân sâu hơn như bận việc, thiếu năng lực hoặc chờ phản hồi không được suy ra từ khoảng trống commit. Nhóm cần bổ sung xác nhận nếu dùng các nguyên nhân đó trong báo cáo chính thức.
+Lượt QA cuối kỳ ghi nhận 113 ca backend và 38 ca Quiz Integration ở chế độ compatibility đạt. Frontend đạt 57/58 trước khi sửa BUG-01 và 58/58 ở lượt chạy lại sau bản sửa `3e8bb33`. Tổng cộng 209 ca đạt khi lấy kết quả backend, Quiz Integration và lượt frontend sau sửa. Lượt chẩn đoán quiz chạy thiếu compatibility được ghi riêng. [Log và phạm vi các lần chạy](../../tests/test-evidence.md)
 
-## 7. Lịch chốt đến hạn 29/11/2026
+| Mục tiêu | Kết quả trong mẫu |
+| --- | --- |
+| OBJ-01 | 5/5 sinh viên tìm và tải đúng tài liệu dưới 60 giây. 10/10 trường hợp tài liệu hiển thị đúng quyền. |
+| OBJ-02 | Excel khoảng 5 phút và LMS 30 giây để xem đủ trạng thái nộp bài, giảm khoảng 90% so với ngưỡng ≥50%. Điểm QUIZ đúng 4/4 lượt. |
+| OBJ-03 | Dấu thời gian và nhãn đúng hạn/trễ hạn đúng 6/6 bài. Điểm, phản hồi và thông báo đúng 6/6 lượt chấm. |
 
-[V3.0](../02-planning/baseline-versions/Project-Baseline-V3.0.md) là lịch điều hành đến hạn nộp **29/11/2026**. Các mục phía trên giữ số liệu và mốc đối chiếu tại 09/11. [CR-29-11](change-requests/CR-29-11-deadline.md) ghi tác động của đổi hạn.
+Nguồn [Sổ đo OBJ](uat/objective-measurements.csv).
 
-| Hoạt động | Mốc kế hoạch V3.0 | Bằng chứng để ghi kết quả |
-|---|---|---|
-| A18–A21 | 09–18/11 | Code, review và kiểm chứng QUIZ, thông báo, báo cáo/bảng điểm |
-| A22–A23 | Đến 25/11 | Smoke test, hồi quy, lỗi và retest |
-| A25.2–A25.3 | 25–27/11 | Kịch bản, người tham gia, kết quả UAT và số đo OBJ |
-| A26–A29 và AR11 | 28/11 | Quyết định, SHA, diễn tập, demo bản cuối và nhật ký chốt |
-| A30 | **29/11** | Báo cáo PDF, bộ hồ sơ, quyền truy cập và dấu vết nộp |
+## 7. Sai lệch, vấn đề và hành động
 
-[CIL-13](../01-initiation/client-interaction-log.md) ghi thầy đã trải nghiệm demo gửi ngày 23/11. Kết quả từng cổng và tình trạng nộp bản cuối cập nhật theo biên bản và bằng chứng. Nếu giữ lịch nguồn đến 27/11, cần thêm 8 giờ QA và 2 giờ PM so với công suất tuần cuối. Xem [lịch điều hành](../02-planning/activity-network-gantt/gantt-alignment.md).
+| Phát hiện | Phản ứng và trạng thái |
+| --- | --- |
+| Một số module đã có code trên nhánh trước ngày vào main. A7 và QUIZ có chênh vài ngày giữa hai mốc. | Dùng ngày tích hợp để đối chiếu Gantt. Lần sau ghi riêng ngày sẵn sàng review, ngày review và ngày merge để phân tích nguyên nhân. |
+| Có xử lý xung đột tích hợp ở `faf63e0` (A7) và `b52dff3` (submission). | Hồi quy đã được ghi trong chỉ mục kiểm thử. Giờ xử lý xung đột chưa được tách riêng trong số liệu theo thành viên. |
+| Thông báo và báo cáo/bảng điểm vào dòng chính sau mốc kế hoạch 18/11. | Theo dõi kết quả cuối kỳ bằng ma trận truy vết và UAT. Tài liệu Task 2 vào Git sau một số module MVP, nên giữ các phiên bản Baseline để đối chiếu theo từng thời điểm. |
+| Hạn nộp sớm hơn 8 ngày. | Kế hoạch V3.0 dồn A26–A30 và AR11 về 28–29/11. Theo phương án giữ tải đến 27/11, tuần cuối cần bố trí thêm 8 giờ QA và 2 giờ PM. Đây là bố trí kế hoạch trong CR-29-11. |
+| Còn giới hạn kỹ thuật và việc chuẩn bị bản nộp. | Theo dõi giới hạn lệch đồng hồ, fixture quiz và lưu giữ dữ liệu trong [nhật ký rủi ro và vấn đề](risk-issue-updates.md). QA và PM rà bản phát hành, quyền truy cập repo, hướng dẫn chạy và PDF trước khi nộp. |
 
-## 8. Cách cập nhật và kiểm tra lại bằng chứng
+## 8. Ghi nhận nộp bài
 
-Mỗi kỳ báo cáo, chốt một SHA và ngày cut-off; giữ lại bản báo cáo kỳ trước. Với từng activity, bổ sung actual start/finish được owner xác nhận, giờ thực hiện, remaining, link PR/commit, test run và quyết định chấp nhận. Một activity chỉ đóng khi đủ đầu ra và reviewer/gate yêu cầu.
-
-Các lệnh chỉ đọc dùng để kiểm tra Git:
-
-```powershell
-git rev-parse HEAD
-git remote get-url origin
-git log --first-parent --reverse --format="%H|%cI|%s" HEAD
-git log --all --format="%H|%aI|%cI|%an|%s"
-git show --stat <commit-sha>
-git merge-base --is-ancestor <implementation-sha> <main-commit-sha>
-```
-
-`%aI` là thời gian tác giả, `%cI` là thời gian committer. Để tìm lần vào main của một commit triển khai, duyệt chuỗi first-parent từ cũ đến mới và chọn commit đầu tiên khiến `merge-base --is-ancestor` trả mã 0. Cách này kiểm tra ancestry, không chỉ chọn merge có tên giống module. Squash có thể làm commit gốc không còn là ancestor; khi đó cần đối chiếu nội dung/diff và ghi rõ giới hạn, như mốc UI trong báo cáo này.
-
-**Thông tin còn thiếu để chốt bản nộp:** actual giờ theo người/activity; ngày nghiệm thu module/CP-06; kết quả test/demo thực tế; metadata PR/review/CI nếu nhóm cung cấp quyền truy cập; quyết định review baseline S4. Báo cáo hiện đủ để trình bày tiến độ Git và lịch dự kiến, chưa đủ để tuyên bố số giờ actual hoặc toàn bộ MVP đã được nghiệm thu.
-
-
-## Cập nhật hiện trạng ngày 24/11/2026
-
-Các mục 1–8 phía trên là snapshot 09/11, không phải đánh giá hiện hành. Notification đã triển khai; report/gradebook và FILE được hoàn thiện trong working tree hiện tại, xem [traceability](../traceability-matrix.md) và [test evidence](../../tests/test-evidence.md). CSV kế hoạch đã tái tạo và validator đạt. Actual giờ của nhóm vẫn chưa được cung cấp.
-
-Kết quả đo giờ công, UAT và mục tiêu cập nhật qua [sổ actual](actuals-template.csv) và [bộ ca UAT](uat/README.md). Thay đổi hạn và lịch chốt dự án ghi trong [CR-29-11](change-requests/CR-29-11-deadline.md).
-
-
-Gantt lịch sử được đối chiếu trong [Baseline V1.0](../02-planning/baseline-versions/Project-Baseline-V1.0.md). Mốc hạn của V2.0 và V3.0 lần lượt là 07/12 và 29/11/2026.
+Khi khóa hồ sơ, ghi commit hoặc tag của bản nộp và kiểm tra các liên kết trong PDF. Sau khi nộp trên website của trường, ghi ngày nộp thực tế theo trạng thái hiển thị. [Checklist nộp](../submission/ready-checklist.md) · [Kế hoạch tổng kết](../04-closure/closure-plan.md)

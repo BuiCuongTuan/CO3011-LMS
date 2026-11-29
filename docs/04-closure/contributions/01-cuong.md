@@ -21,6 +21,6 @@
 | Nội dung | Ghi nhận |
 |---|---|
 | Trọng tâm viva | Giải thích quyết định đổi hạn, tổ chức tích hợp và cách kiểm chứng luồng Admin/chấm điểm. |
-| Giờ hoạt động ước tính | 65 giờ |
+| Giờ hoạt động thực tế | 65 giờ (do thành viên tự ước tính và cung cấp) |
 | Phản tư cá nhân | Khi điều phối việc đổi hạn nộp sang 29/11, tôi cập nhật lịch và rà các bước nghiệm thu, phát hành, bàn giao. Việc này giúp tôi thấy đổi hạn ảnh hưởng cả những bước cần người khác tham gia. Lần sau, tôi sẽ xác nhận lịch UAT và diễn tập sớm hơn, rồi cập nhật dự báo theo khả dụng của từng người. |
 | Người xác nhận | Bùi Tuấn Cường · 29/11/2026 |

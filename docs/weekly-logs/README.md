@@ -16,6 +16,6 @@ Bộ nhật ký bao phủ **11 tuần liên tục**, từ tuần nhận brief ng
 | 10 | 16/11/2026 – 22/11/2026 | Triển khai | [Thông báo và chuẩn bị tích hợp Increment 2](week-2026-11-16.md) |
 | 11 | 23/11/2026 – 29/11/2026 | Triển khai | [Kiểm thử, thay đổi hạn và hồ sơ bàn giao](week-2026-11-23.md) |
 
-Ngày Git được quy về giờ Việt Nam. Bằng chứng trên dòng tích hợp được đối chiếu tại SHA [4cf9af3](https://github.com/BuiCuongTuan/CO3011-LMS/commit/4cf9af396c161958b50aefe547341842d12ad15b). Commit trên nhánh phát triển được ghi riêng để theo dõi thời điểm công việc có dấu vết. Khi có giờ, ngày hoàn tất hoặc quyết định nghiệm thu, lưu trong [sổ giờ](../03-monitoring/actuals-template.csv) hoặc biên bản tương ứng.
+Ngày Git được quy về giờ Việt Nam. Bằng chứng trên dòng tích hợp được đối chiếu tại SHA [4cf9af3](https://github.com/BuiCuongTuan/CO3011-LMS/commit/4cf9af396c161958b50aefe547341842d12ad15b). Commit trên nhánh phát triển được ghi riêng để theo dõi thời điểm công việc có dấu vết. [Sổ giờ](../03-monitoring/actuals-template.csv) lưu 308 giờ-người toàn dự án do các thành viên tự ước tính và cung cấp. Xem [Planned vs Actual](../03-monitoring/planned-vs-actual.md) để đối chiếu tiến độ và số giờ; hồ sơ hiện ở cấp tổng theo người.
 
 [Ghi nhận phiên rà soát ngày 09/11](week-01.md) là hồ sơ chi tiết bổ sung cho tuần 09/11–15/11.

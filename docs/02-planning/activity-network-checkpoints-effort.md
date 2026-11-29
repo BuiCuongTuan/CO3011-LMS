@@ -295,9 +295,9 @@ flowchart TB
 | **CP-07** | A18–A21 | **P3.7, P3.5.2, P3.8, P3.9** | QUIZ, lịch sử quiz, thông báo, báo cáo/bảng điểm | Owners module + reviewer độc lập + QA | PM (sau review kỹ thuật) |
 | **CP-08** | A23 | **P4.1.2** | Full integration, hồi quy MVP, các lỗi chặn UAT | QA + nhóm tích hợp | PM (sau review kỹ thuật) |
 | **CP-09** | A23 & A24, trước A25 | **P4.2** (kế hoạch/kịch bản UAT) | Bộ ca UAT, dữ liệu, cách đo, người tham gia | QA + PM | PM và Sponsor thống nhất kế hoạch UAT |
-| **CP-10** | A26 | **P4.2** (kết quả UAT) | PASS/FAIL, Defect Log, đo OBJ, xác nhận nghiệm thu | QA + PM | Sponsor/đại diện khách hàng |
-| **CP-11** | A27–A28 | **P4.3** | Gói release, tài liệu chạy/demo, bàn giao thực tế | Nhóm tích hợp + QA + PM | PM (phát hành nội bộ); Sponsor (bàn giao) |
-| **CP-12** | A29–A30 | **P1.5, P1.6** | Nhật ký KH/TT, rủi ro, bài học, báo cáo kết thúc | PM + thành viên nhóm | Sponsor/giảng viên nghiệm thu báo cáo cuối |
+| **CP-10** | A26 | **P4.2** (kết quả UAT) | PASS/FAIL, danh sách lỗi và số đo OBJ | QA + PM | Rà soát nội bộ |
+| **CP-11** | A27–A28 | **P4.3** | Gói release và tài liệu chạy/demo | Nhóm tích hợp + QA + PM | PM kiểm tra bản nộp |
+| **CP-12** | A29–A30 | **P1.5, P1.6** | Nhật ký KH/TT, rủi ro, bài học, báo cáo kết thúc | PM + thành viên nhóm | Nhóm nộp qua website của trường để giảng viên chấm |
 
 > **Căn cứ CP-05 kiểm tra cả A11–A15?** `A16 (Integrate MVP modules)` có predecessor `A11` và `A15`. Do đó cổng trước MVP cần kiểm tra cả tài khoản và luồng FILE, không được chỉ kiểm tra mỗi nộp FILE.
 
@@ -372,26 +372,26 @@ flowchart TB
 - **Reviewer / Approver:** QA chuẩn bị, PM review; Sponsor/đại diện khách hàng thống nhất kế hoạch UAT.
 - **Nếu FAIL:** Chỉnh kịch bản/dữ liệu/cỡ mẫu hoặc môi trường, review lại; không bắt đầu chạy UAT trên kế hoạch thiếu căn cứ.
 
-#### CP-10 - Chấp thuận kết quả UAT (sau A26)
+#### CP-10 - Rà soát kết quả UAT (sau A26)
 
 - **Kiểm tra:** Theo PD-05: **100% ca UAT đã thống nhất PASS**, không còn lỗi Critical/High; các phép đo có dữ liệu thật và đạt cam kết: ≥90% sinh viên UAT tìm/tải tài liệu trong <60 giây; 100% tài liệu test đúng quyền; giảm ≥50% thời gian tổng hợp nộp bài so với thủ công; 100% quiz trong bộ UAT chấm đúng/trả điểm sau nộp; 100% bài nộp UAT đúng timestamp/lịch sử/nhãn hạn; 100% bài được chấm trong bộ UAT có điểm/phản hồi/thông báo như dự kiến.
-- **Bằng chứng:** báo cáo UAT `P4.2`, danh sách participants/data samples, từng kết quả PASS/FAIL, thời gian đo, đối chiếu tính điểm, Defect Log, chữ ký/xác nhận khách hàng.
-- **Reviewer / Approver:** QA + PM kiểm tra; Sponsor/đại diện khách hàng phê duyệt.
+- **Bằng chứng:** báo cáo UAT `P4.2`, kết quả PASS/FAIL, số đo OBJ và danh sách lỗi còn mở.
+- **Reviewer / Approver:** QA và PM rà soát nội bộ.
 - **Nếu FAIL:** Ghi defect, xác định phạm vi phải sửa, sửa phần mềm, kiểm thử hồi quy, tổ chức UAT lại đối với các ca chịu ảnh hưởng; không chuyển sang chấp nhận bản phát hành chính thức.
 
 #### CP-11 - Kiểm tra gói phát hành và demo (sau A27–A28)
 
 - **Kiểm tra:** `P4.3` có source/build chạy được, hướng dẫn thiết lập/dữ liệu demo, danh mục cấu hình và bằng chứng kiểm thử đi kèm; thực hiện demo theo luồng đã thống nhất, ghi nhận vấn đề/bàn giao. Tiêu chí kiểm tra cấu hình không tiết lộ bí mật và khả năng triển khai lại là cách kiểm chứng tính sử dụng được của gói phát hành P4.3.
 - **Bằng chứng:** Git release/tag hoặc commit được bàn giao, README, deployment guide, demo record, danh mục artefact.
-- **Reviewer / Approver:** Nhóm tích hợp + QA + PM; Sponsor/giảng viên xác nhận tại cổng bàn giao.
+- **Reviewer / Approver:** Nhóm tích hợp, QA và PM kiểm tra bản nộp.
 - **Nếu FAIL:** Sửa tài liệu/gói phát hành/môi trường, chạy thử lại, tái demo khi cần; không đánh dấu bàn giao hoàn tất khi bản giao không sử dụng được.
 
-#### CP-12 - Phê duyệt đóng dự án (sau A29–A30)
+#### CP-12 - Rà soát hồ sơ và nộp bài (sau A29–A30)
 
 - **Kiểm tra:** `P1.5` phản ánh nhật ký tuần và so sánh kế hoạch/thực tế; `P1.6` tổng hợp kết quả bàn giao, biến động, rủi ro và bài học kinh nghiệm; kết luận phù hợp bằng chứng từ `P4.3` và hồ sơ kiểm tra trước đó.
-- **Bằng chứng:** weekly logs, bản tổng hợp KH/TT, risk register, biên bản bàn giao, closure report.
-- **Reviewer / Approver:** PM + thành viên nhóm rà soát; Sponsor/giảng viên nghiệm thu báo cáo cuối.
-- **Nếu FAIL:** Bổ sung bằng chứng còn thiếu, đối chiếu số liệu KH/TT, hoàn thiện kết luận và trình lại trước khi đóng dự án.
+- **Bằng chứng:** weekly logs, bản tổng hợp KH/TT, risk register, báo cáo tổng kết và trạng thái nộp trên website của trường.
+- **Reviewer / Approver:** PM và thành viên nhóm rà soát. Nhóm nộp qua website của trường để giảng viên tiếp nhận và chấm.
+- **Nếu FAIL:** Bổ sung bằng chứng còn thiếu, đối chiếu số liệu KH/TT, hoàn thiện kết luận trước khi nộp.
 
 ### 4. Minh họa vị trí checkpoint (không thay thế mạng AON của Task 2.4)
 
