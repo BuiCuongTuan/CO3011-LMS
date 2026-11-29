@@ -17,7 +17,7 @@
 
 **Nguyên tắc nhất quán:** Giữ mạng phụ thuộc theo PBS/PFD. Increment 1 có Progress Check 09/11/2026. Mốc 07/12 của Increment 2 thuộc Milestone 1. Lịch chốt và nộp hiện hành theo [V3.0](baseline-versions/Project-Baseline-V3.0.md) là **29/11/2026**.
 
-**Mục lục:** [Task 2.4](#task-24--activity-list--ideal-activity-network) · [Task 2.5](#task-25--checkpoints--reviewapproval-plan) · [Task 2.6](#task-26--bottom-up-effort-estimation)
+**Mục lục:** [Task 2.4](#task-24---activity-list--ideal-activity-network) · [Task 2.5](#task-25---checkpoints--reviewapproval-plan) · [Task 2.6](#task-26---bottom-up-effort-estimation)
 
 ---
 

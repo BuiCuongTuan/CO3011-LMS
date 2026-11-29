@@ -21,18 +21,21 @@ Với database **mới, rỗng**:
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/schema.sql
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed.sql
+# Tùy chọn: dữ liệu demo đầy đủ (lớp L01/L02/L03, bài nộp, quiz, thông báo). Docker luôn nạp file này.
+psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed-demo.sql
 ```
 
 `seed.sql` xóa dữ liệu các bảng trước khi tạo dữ liệu mẫu: chỉ dùng cho database phát triển mới. Không chạy lại trên database có dữ liệu cần giữ.
 
-Với database **đã có**:
+Với database **đã có**, chạy các migration còn thiếu theo đúng thứ tự trong [bảng migration của backend](../backend/README.md#51-migration-cho-database-đã-có): `002` → `003_member_role_type` → `003_quiz_integrity` → `004` → `005` → `006`. Ví dụ:
 
 ```powershell
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/002_auth_otp_index.sql
 psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/003_member_role_type.sql
+# ... tiếp tục 003_quiz_integrity, 004, 005, 006 theo bảng
 ```
 
-Migration 003 đồng bộ kiểu enum của `course_members.member_role` với `users.role` để khóa ngoại ghép hoạt động; tạo lại view `v_assignment_student_status` trong transaction. Nếu database có view tùy chỉnh phụ thuộc view này, cần xử lý các phụ thuộc trước khi áp dụng migration.
+Migration `003_member_role_type` đồng bộ kiểu enum của `course_members.member_role` với `users.role` để khóa ngoại ghép hoạt động; tạo lại view `v_assignment_student_status` trong transaction. Nếu database có view tùy chỉnh phụ thuộc view này, cần xử lý các phụ thuộc trước khi áp dụng migration.
 
 Có thể nộp bài FILE bằng tài khoản sinh viên hoặc nạp fixture A10 trên DB demo đã seed:
 
@@ -44,7 +47,7 @@ Fixture dùng user, môn và bài tập được tạo bởi `seed.sql`; tệp m
 
 ## Chạy ứng dụng
 
-1. Sao chép `.env.example` thành `backend/.env` nếu chưa có. Cấu hình `DATABASE_URL`, hai secret ngẫu nhiên khác nhau `OTP_SECRET`, `JWT_SECRET`, và `MAIL_DRIVER=console` khi phát triển. Không commit `.env`.
+1. Sao chép `backend/.env.example` thành `backend/.env` nếu chưa có (xem [backend/README.md](../backend/README.md#2-cấu-hình)). Cấu hình `DATABASE_URL`, hai secret ngẫu nhiên khác nhau `OTP_SECRET`, `JWT_SECRET`, và `MAIL_DRIVER=console` khi phát triển. Không commit `.env`.
 2. Chạy backend trong terminal thứ nhất:
 
    ```powershell
@@ -68,7 +71,18 @@ Fixture dùng user, môn và bài tập được tạo bởi `seed.sql`; tệp m
 1. Đăng nhập `admin@hcmut.edu.vn`, lấy OTP từ terminal backend. Tại **Quản lý tài khoản**, tạo/sửa/tìm/lọc, import JSON và thử khóa tài khoản. Tải lại trang để kiểm tra dữ liệu đã lưu.
 2. Đăng xuất, đăng nhập `gv.tam@hcmut.edu.vn`. Vào **Chấm bài**, chọn bài FILE của CO3011, chọn Bùi Tuấn Cường, tải tệp, nhập `8,5` và nhận xét rồi lưu. API nhận giá trị số `8.5`.
 3. Đăng xuất, đăng nhập `cuong.bui@hcmut.edu.vn`. Vào **Điểm & phản hồi**, xác nhận điểm và nhận xét vừa lưu. Tải lại trang vẫn giữ kết quả.
-4. Đăng nhập `gv.anh@hcmut.edu.vn`: không được thấy/chấm bài CO3011 do không phụ trách môn. Sinh viên khác không xem được bài nộp của Cường.
+4. Kiểm tra phân quyền với `gv.anh@hcmut.edu.vn`. Kết quả phụ thuộc dữ liệu đã nạp:
+
+   | Dữ liệu | `gv.anh` trong CO3011 | Kết quả mong đợi ở **Chấm bài** |
+   |---|---|---|
+   | Chỉ `seed.sql` (nạp tay, hoặc integration test) | Không phụ trách CO3011, chỉ dạy CO2003 | Không thấy bài tập CO3011. Gọi `GET /grading/assignments/:id/submissions` của bài CO3011 nhận 403 "Bạn không phụ trách môn học này" |
+   | `seed.sql` + `seed-demo.sql` (**mặc định khi chạy Docker**) | Giảng viên thứ hai của CO3011, chỉ phụ trách lớp L02 và L03 | Thấy bài tập CO3011, nhưng danh sách bài nộp chỉ có sinh viên L02 (Quân, Sĩ) và L03 (`sv.test`), **không có Cường** (L01). Lọc theo lớp L01 (`classId` của L01) nhận 403 "Bạn không phụ trách lớp này" |
+
+   Muốn thử trường hợp "không phụ trách môn" khi dùng Docker thì đổi vai: `gv.tam` không dạy CO2003 ở cả hai file seed, nên đăng nhập `gv.tam` sẽ không thấy bài tập CO2003, và gọi API danh sách bài nộp của bài CO2003 nhận 403 "Bạn không phụ trách môn học này".
+
+   Đăng nhập một sinh viên khác (ví dụ `khanh.nguyen@hcmut.edu.vn`) để kiểm tra không xem được bài nộp của Cường: gọi `GET /submissions/:id` với id bài nộp của Cường nhận 403.
+
+   Giới hạn đã biết: phân quyền theo lớp mới áp dụng cho **danh sách** bài nộp. Nếu biết `submissionId`, `gv.anh` vẫn mở, tải và chấm được bài của Cường qua `GET /submissions/:id`, `GET /submissions/:id/file`, `PUT /submissions/:id/grade`, vì các endpoint này chỉ kiểm tra quyền theo môn (xem [backend/README.md](../backend/README.md#7-import-môn-học-lớp-giảng-viên-và-sinh-viên)). Giao diện không hiển thị đường dẫn tới các bài này.
 
 Ví dụ import JSON:
 
@@ -87,7 +101,7 @@ Mọi endpoint có tiền tố `/api/v1` và yêu cầu phiên A5.
 | `POST /users/import` | Admin | Import `{users:[...]}` (`200`) |
 | `GET /users/:id`, `PATCH /users/:id` | Admin | Chi tiết/cập nhật user |
 | `GET /grading/assignments` | Giảng viên/Admin | `{items}` bài tập theo phạm vi |
-| `GET /grading/assignments/:id/submissions?classId=...` | Giảng viên môn/Admin | `{items}` bài nộp mới nhất, tùy chọn lọc lớp |
+| `GET /grading/assignments/:id/submissions?classId=...` | Giảng viên môn/Admin | `{items}` bài nộp mới nhất. Nếu môn đã chia lớp, giảng viên chỉ nhận sinh viên thuộc lớp mình phụ trách; `classId` của lớp khác trả 403. Admin thấy tất cả |
 | `GET /submissions/:id` | Chủ bài nộp/Giảng viên môn/Admin | Chi tiết bài nộp |
 | `GET /submissions/:id/quiz-answers` | Giảng viên môn/Admin | Chi tiết câu trả lời của một lần nộp QUIZ |
 | `GET /submissions/:id/file` | Chủ bài nộp/Giảng viên môn/Admin | Tệp tải xuống |

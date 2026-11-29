@@ -28,4 +28,4 @@ PR chỉ thay đổi backend, database và tài liệu; không thay đổi front
 
 ## Cấu hình cần thiết
 
-Sao chép `.env.example` thành `backend/.env`, cấu hình `DATABASE_URL`, `OTP_SECRET`, `JWT_SECRET` và `MAIL_DRIVER`. Với database đã tồn tại, chạy `database/migrations/002_auth_otp_index.sql`.
+Sao chép `backend/.env.example` thành `backend/.env`, cấu hình `DATABASE_URL`, `OTP_SECRET`, `JWT_SECRET` và `MAIL_DRIVER`. Với database đã tồn tại, chạy `database/migrations/002_auth_otp_index.sql`.

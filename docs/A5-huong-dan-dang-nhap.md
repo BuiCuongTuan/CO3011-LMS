@@ -4,8 +4,8 @@ Backend được viết bằng **TypeScript**, chạy trên **NestJS** với Exp
 
 ## 1. Chuẩn bị backend
 
-1. Tạo PostgreSQL database và cấu hình `DATABASE_URL`. Với database mới, chạy `database/schema.sql` rồi `database/seed.sql`. Với database đã có từ trước, chạy thêm `database/migrations/002_auth_otp_index.sql`.
-2. Sao chép `.env.example` thành `backend/.env`. Đặt `OTP_SECRET` và `JWT_SECRET` thành **hai chuỗi ngẫu nhiên khác nhau**, mỗi chuỗi ít nhất 32 ký tự. `ALLOWED_EMAIL_DOMAINS` mặc định là `hcmut.edu.vn`.
+1. Tạo PostgreSQL database và cấu hình `DATABASE_URL`. Với database mới, chạy `database/schema.sql` rồi `database/seed.sql`. Với database đã có từ trước, chạy các migration còn thiếu theo [bảng migration](../backend/README.md#51-migration-cho-database-đã-có); riêng A5 cần `database/migrations/002_auth_otp_index.sql`.
+2. Sao chép `backend/.env.example` thành `backend/.env`. Đặt `OTP_SECRET` và `JWT_SECRET` thành **hai chuỗi ngẫu nhiên khác nhau**, mỗi chuỗi ít nhất 32 ký tự. `ALLOWED_EMAIL_DOMAINS` mặc định là `hcmut.edu.vn`.
 3. Trong `backend/`, chạy `npm.cmd ci` rồi `npm.cmd run dev`. API mở tại `http://localhost:3000`.
 
 Trên Render dùng cấu hình [Brevo](deploy-free.md). Trong lúc phát triển, có thể đặt `MAIL_DRIVER=console`: mã OTP sẽ hiện ở terminal backend. Tài khoản phải tồn tại trong bảng `users` và không có trạng thái `DISABLED`. Có thể dùng email seed `sv.test@hcmut.edu.vn`.

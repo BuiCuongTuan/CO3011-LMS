@@ -21,9 +21,10 @@ trong bảng `users` và có email thuộc `ALLOWED_EMAIL_DOMAINS` mới nhận 
 
 1. Tạo PostgreSQL database và tài khoản đúng với `DATABASE_URL`. Chạy
    `database/schema.sql`, sau đó chạy `database/seed.sql` để có tài khoản demo và (tùy chọn) `database/seed-demo.sql` để có thêm đủ các trường hợp bài nộp/quiz/lớp học phần để thử giao diện.
-   Với database đã có từ trước, chạy thêm
-   `database/migrations/002_auth_otp_index.sql`.
-2. Sao chép `.env.example` thành `backend/.env`. Thay `OTP_SECRET` và
+   Khi chạy PostgreSQL bằng Docker (`backend/docker-compose.yml`), cả ba file được nạp tự động và `seed-demo.sql` **luôn** được nạp.
+   Với database đã có từ trước, chạy các migration còn thiếu theo
+   [bảng migration](backend/README.md#51-migration-cho-database-đã-có) (002 → 006).
+2. Sao chép `backend/.env.example` thành `backend/.env`. Thay `OTP_SECRET` và
    `JWT_SECRET` bằng **hai chuỗi ngẫu nhiên khác nhau**, mỗi chuỗi ít nhất 32 ký tự.
    Trong PowerShell có thể tạo bằng:
 
@@ -89,9 +90,11 @@ Các npm scripts dùng Node, không yêu cầu PowerShell; cần Docker Engine/C
 npm.cmd run test:integration
 ```
 
-Schema chung hiện có lỗi enum membership ngoài quiz. Mặc định integration giữ
-nguyên schema và báo lỗi; để tạm kiểm tra phần quiz với điều chỉnh chỉ trong
-schema test, dùng tùy chọn rõ ràng:
+`database/schema.sql` đã dùng kiểu `user_role` cho `course_members.member_role`,
+và DB cũ được chuyển bằng `003_member_role_type.sql`. Riêng fixture test
+`backend/src/quiz/testing/legacy-full-schema.sql` vẫn dùng enum `member_role` cũ,
+nên chạy mặc định sẽ lỗi 42804 ở bước nạp fixture (BUG-02, lỗi của fixture, không
+ảnh hưởng sản phẩm). Cho tới khi fixture được sửa, chạy với tùy chọn:
 
 ```powershell
 npm.cmd run test:integration -- --allow-schema-compatibility
@@ -259,7 +262,8 @@ A10 có fixture bài nộp để thử độc lập với A9.
   tránh mất file của bài có thể đã được lưu.
 
 **Database đang tồn tại:** chạy
-`database/migrations/006_file_submission_request_id.sql` trước khi chạy backend
+`database/migrations/006_file_submission_request_id.sql` (cùng các migration trước
+đó nếu còn thiếu, xem [bảng migration](backend/README.md#51-migration-cho-database-đã-có)) trước khi chạy backend
 mới. Migration chỉ thêm cột UUID nullable và unique index, không xóa lịch sử;
 chạy lại được. Database tạo mới dùng `database/schema.sql` đã bao gồm thay đổi.
 

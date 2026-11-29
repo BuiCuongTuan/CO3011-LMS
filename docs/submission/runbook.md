@@ -4,9 +4,9 @@
 
 ## Chuẩn bị môi trường
 
-Node 22–24, npm, PostgreSQL (thiết kế 16; log local hiện dùng 18.3), hai terminal và trình duyệt. Không dùng database production cho test. Clone repo, cài `npm.cmd --prefix backend ci` và `npm.cmd --prefix frontend ci`. Tạo DB trống riêng rồi chạy `database/schema.sql`; dùng seed hoặc JSON import demo trong docs/examples. `database/seed.sql` là seed reset cho DB thử nghiệm; `database/seed-demo.sql` bổ sung dữ liệu demo theo README. DB cũ chạy migrations phù hợp, đặc biệt `database/migrations/006_file_submission_request_id.sql` trước backend mới; không chạy lại schema/seed để reset dữ liệu thật.
+Node 22–24, npm, PostgreSQL (thiết kế 16; log local hiện dùng 18.3), hai terminal và trình duyệt. Không dùng database production cho test. Clone repo, cài `npm.cmd --prefix backend ci` và `npm.cmd --prefix frontend ci`. Tạo DB trống riêng rồi chạy `database/schema.sql`; dùng seed hoặc JSON import demo trong docs/examples. `database/seed.sql` là seed reset cho DB thử nghiệm; `database/seed-demo.sql` bổ sung dữ liệu demo theo README. DB cũ chạy các migration còn thiếu theo thứ tự trong [bảng migration](../../backend/README.md#51-migration-cho-database-đã-có) (002 → 006), tối thiểu `database/migrations/006_file_submission_request_id.sql` trước backend mới; không chạy lại schema/seed để reset dữ liệu thật.
 
-Tạo backend/.env theo .env.example, đặt DATABASE_URL, hai secret JWT/OTP khác nhau và email domains. Local có thể dùng MAIL_DRIVER=console để kiểm API; demo OTP email thật dùng SMTP/Brevo theo README. Kho local dùng STORAGE_DRIVER=local; cloud dùng bucket private và docs/deploy-free.md. Không đưa .env hoặc key vào bộ nộp.
+Tạo `backend/.env` bằng cách sao chép `backend/.env.example`, đặt DATABASE_URL, hai secret JWT/OTP khác nhau và email domains. Local có thể dùng MAIL_DRIVER=console để kiểm API; demo OTP email thật dùng SMTP/Brevo theo README. Kho local dùng STORAGE_DRIVER=local; cloud dùng bucket private và docs/deploy-free.md. Không đưa .env hoặc key vào bộ nộp.
 
 ## Build và khởi chạy
 

@@ -1,10 +1,10 @@
 # Hồ sơ rà soát kế hoạch trước V3.0
 
-> Hồ sơ đối chiếu lịch sử. [V1.0 gốc](../baseline-versions/Project-Baseline-V1.0.md) giữ lịch ban đầu. [V3.0](../baseline-versions/Project-Baseline-V3.0.md) áp dụng hạn nộp **29/11/2026**.
+> Hồ sơ đối chiếu lịch sử. [V1.0 gốc](../baseline-versions/Project-Baseline-V1.0.md) giữ lịch ban đầu. [V3.0](../baseline-versions/Project-Baseline-V3.0.md) áp dụng hạn nộp cuối **23:59 ngày 29/11/2026**. Các ngày bên dưới là số liệu tại lần rà 09/11, chỉ để đối chiếu.
 
-Hồ sơ bổ sung theo đề gốc, không xác nhận baseline đã được chấp thuận trước đây. Task 2.12 cần agreement thật; kế hoạch tại lần rà này đã được đẩy lên để demo 09/11 và hoàn tất hồ sơ nộp 07/12.
+Hồ sơ bổ sung theo đề gốc, không xác nhận baseline đã được chấp thuận trước đây. Task 2.12 cần agreement thật; tại lần rà 09/11 (Progress Check), phương án S4 dự kiến Final Demo 07/12 và hoàn tất hồ sơ 09/12. Hạn hiện hành là 23:59 ngày 29/11/2026 theo V3.0.
 
-Cơ sở chính của kế hoạch: [Milestone 1 v5 và các tài liệu thiết kế](../source-alignment.md). Giữ nguyên Incremental Delivery, 15 SCOPE, 3 OBJ, 5 EX và deadline 07/12; code hiện tại chỉ dùng đối chiếu mức hoàn thành.
+Cơ sở chính của kế hoạch: [Milestone 1 v5 và các tài liệu thiết kế](../source-alignment.md). Giữ nguyên Incremental Delivery, 15 SCOPE, 3 OBJ, 5 EX và mốc Final Demo 07/12 của M1 tại thời điểm rà; code hiện tại chỉ dùng đối chiếu mức hoàn thành.
 
 ## Bộ hồ sơ kiểm soát
 
@@ -33,19 +33,19 @@ Cơ sở chính của kế hoạch: [Milestone 1 v5 và các tài liệu thiết
 | Cost còn lại dự thảo | 134h gồm G02; dự phòng 18h; hạn mức công sức 152h. Kế hoạch mua mới 0 VND theo CON-03 và phương án local/open-source/free-tier |
 | Availability         | 15h/người/tuần đã xác nhận; trừ G02 còn 14h đồng đều mỗi tuần, không giảm công suất cố định                                    |
 | Progress Check       | Nguồn 09/11/2026; chưa tự xác nhận CP-06 PASS                                                                                  |
-| Final Demo           | Nguồn 07/12/2026; S4 demo **07/12/2026**, hoàn tất hồ sơ/closure **07/12/2026**                                                |
-| Closure              | Kế hoạch hoàn tất toàn bộ hồ sơ/nộp 07/12/2026 theo PM                                                                         |
+| Final Demo           | Nguồn M1 07/12/2026; S4 demo 07/12/2026, hoàn tất hồ sơ/closure 09/12/2026. Thay bằng V3.0: demo 28/11, nộp **29/11/2026**     |
+| Closure              | S4: hoàn tất hồ sơ 09/12/2026. Hiện hành theo V3.0: hạn nộp cuối 23:59 ngày 29/11/2026                                         |
 
 Chi phí chính là công sức theo M1 mục 3.3; không đặt đơn giá lương hay hạn mức mua dịch vụ. 0 VND là kế hoạch không mua mới theo phương án local/free-tier, không phải kết luận actual bằng 0. Quỹ 9 ĐCN và 18h là hai ước lượng riêng; chưa có actual trước 09/11 nên remaining không thay baseline lịch sử toàn dự án.
 
 ## Điều kiện phát hành V1.0-approved
 
 1. Owners review thời gian còn lại, phân công BE, giờ/ngày và availability; đối chiếu code/test/evidence. Các ID đầu vào S4 có kết quả thật hoặc được lên lịch bổ sung.
-2. Team/client thống nhất lịch và cách bảo vệ demo 07/12 và hạn nộp 07/12. Không tự nâng 15h/tuần hoặc dời hạn nguồn. Review các cạnh S4; regression vẫn sau integration, UAT vẫn sau regression/readiness.
+2. Team/client thống nhất lịch và cách bảo vệ mốc demo và hạn nộp của phiên bản đang áp dụng (hiện là V3.0, hạn 29/11). Không tự nâng 15h/tuần hoặc dời hạn nguồn. Review các cạnh S4; regression vẫn sau integration, UAT vẫn sau regression/readiness.
 3. QA review ma trận và quality arrangements. Không đánh PASS cho test rỗng/code stub; không bắt buộc hoàn thành toàn bộ UAT tương lai trước khi phê duyệt kế hoạch.
 4. PM/Sponsor thống nhất cơ sở công sức, phương án local/free-tier và quỹ dự phòng; nếu cần mua dịch vụ, phải ghi chi phí và ngày dự kiến bằng Change Request. Nếu cần baseline toàn dự án, bổ sung hồ sơ gốc/actual trước 09/11 có nguồn.
 5. Lưu agreement thật, ý kiến/điều kiện/quyết định, commit/hash và ngày hiệu lực. Chỉ đổi trạng thái khi các điều kiện được đáp ứng.
 
-**Hạn nộp toàn bộ dự án:** 07/12/2026 theo PM. Phương án được chọn S4, demo 07/12, log/closure/hồ sơ nộp hoàn tất 07/12. Lịch M1 trước đó vẫn được lưu để đối chiếu, không dùng ngày planned thay actual.
+**Hạn nộp toàn bộ dự án:** 23:59 ngày 29/11/2026 theo [V3.0](../baseline-versions/Project-Baseline-V3.0.md) và [CR-29-11](../../03-monitoring/change-requests/CR-29-11-deadline.md). Tại lần rà 09/11, phương án S4 dự kiến demo 07/12 và hoàn tất log/closure/hồ sơ 09/12. Lịch M1 trước đó vẫn được lưu để đối chiếu, không dùng ngày planned thay actual.
 
-Bản rà này từng dự kiến release/rehearsal 02/12, buffer 03–04/12, demo 07/12 và A29/A30 xong 07/12. Reviewer tham gia trong pha V với đủ giờ riêng, không chờ owner xong mới bắt đầu review; A26 vẫn tách quyết định sau UAT.
+Bản rà này từng dự kiến release/rehearsal 02/12, buffer 03–04/12, demo 07/12, A29 07–08/12 và A30 08–09/12. Reviewer tham gia trong pha V với đủ giờ riêng, không chờ owner xong mới bắt đầu review; A26 vẫn tách quyết định sau UAT.

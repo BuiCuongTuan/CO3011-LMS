@@ -20,7 +20,11 @@
 - [x] **Tự động hóa môi trường Cơ sở dữ liệu:** Thiết lập `docker-compose.yml` khởi chạy PostgreSQL 16 cục bộ bằng một lệnh duy nhất; hoàn thiện lược đồ 13 bảng lõi chuẩn 3NF và 2 bảng lớp bổ sung, 2 Views thống kê (`database/schema.sql` và migrations) và kịch bản nạp dữ liệu mẫu (`seed.sql`).
 - [x] **Khung thực thi Backend (NestJS):** Cấu hình tiền tố `/api/v1`, kiểm tra biến môi trường (`.env`), xác thực JWT (`Guard`), kiểm tra dữ liệu đầu vào (`ValidationPipe`), bắt lỗi tập trung (`Exception Filter`) và endpoint kiểm tra sức khỏe hệ thống (`GET /api/v1/health`).
 - [x] **Khung thực thi Frontend (React + Vite + TypeScript):** Thiết lập cấu hình gọi API tập trung (`apiClient` kèm `withCredentials: true`), bộ định tuyến phân quyền theo 3 vai trò (`ProtectedRoute`) và khung giao diện responsive.
-- [x] **Kiểm soát chất lượng tự động (CI Pipeline):** Cấu hình ESLint, Prettier, bộ kiểm thử tự động (10 kịch bản kiểm thử ràng buộc CSDL & Integration Test) tích hợp trên GitHub Actions cho nhánh `dev` và `main`.
+- [ ] **Kiểm soát chất lượng tự động (CI Pipeline):** Chưa làm. Repo chưa có cấu hình ESLint/Prettier, chưa có thư mục `.github/` (GitHub Actions), và không có nhánh `dev` (làm việc theo nhánh tính năng → PR vào `main`). Thay thế hiện tại:
+  - Kiểm thử tự động chạy **thủ công** trước khi merge: `npm --prefix backend test`, `npm --prefix frontend test`, `npm --prefix backend run test:integration` (PostgreSQL trong Docker).
+  - Kiểm tra kiểu bằng `tsc` trong `npm run build`.
+  - Kết quả lượt mới nhất ghi ở [chỉ mục kiểm thử](../tests/test-evidence.md).
+  - Thiết lập CI được để lại cho việc tồn đọng sau bàn giao.
 
 ---
 
