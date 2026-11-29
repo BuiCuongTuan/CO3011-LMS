@@ -1,6 +1,8 @@
-# Project Baseline V1.0 - Hồ sơ để review
+# Hồ sơ rà soát kế hoạch trước V3.0
 
-Hồ sơ bổ sung theo đề gốc, không xác nhận baseline đã được chấp thuận trước đây. Task 2.12 cần agreement thật; kế hoạch hiện hành đã được đẩy lên để demo 09/11 và hoàn tất hồ sơ nộp 07/12.
+> Hồ sơ đối chiếu lịch sử. [V1.0 gốc](../baseline-versions/Project-Baseline-V1.0.md) giữ lịch ban đầu. [V3.0](../baseline-versions/Project-Baseline-V3.0.md) áp dụng hạn nộp **29/11/2026**.
+
+Hồ sơ bổ sung theo đề gốc, không xác nhận baseline đã được chấp thuận trước đây. Task 2.12 cần agreement thật; kế hoạch tại lần rà này đã được đẩy lên để demo 09/11 và hoàn tất hồ sơ nộp 07/12.
 
 Cơ sở chính của kế hoạch: [Milestone 1 v5 và các tài liệu thiết kế](../source-alignment.md). Giữ nguyên Incremental Delivery, 15 SCOPE, 3 OBJ, 5 EX và deadline 07/12; code hiện tại chỉ dùng đối chiếu mức hoàn thành.
 
@@ -46,4 +48,4 @@ Chi phí chính là công sức theo M1 mục 3.3; không đặt đơn giá lư�
 
 **Hạn nộp toàn bộ dự án:** 07/12/2026 theo PM. Phương án được chọn S4, demo 07/12, log/closure/hồ sơ nộp hoàn tất 07/12. Lịch M1 trước đó vẫn được lưu để đối chiếu, không dùng ngày planned thay actual.
 
-[Đường Gantt và checklist bộ nộp](../activity-network-gantt/gantt-alignment.md) xác định rõ release/rehearsal 02/12, buffer 03–04/12, demo 07/12 và A29/A30 xong 07/12. Reviewer tham gia trong pha V với đủ giờ riêng, không chờ owner xong mới bắt đầu review; A26 vẫn tách quyết định sau UAT.
+Bản rà này từng dự kiến release/rehearsal 02/12, buffer 03–04/12, demo 07/12 và A29/A30 xong 07/12. Reviewer tham gia trong pha V với đủ giờ riêng, không chờ owner xong mới bắt đầu review; A26 vẫn tách quyết định sau UAT.

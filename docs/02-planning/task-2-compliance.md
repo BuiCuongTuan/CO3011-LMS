@@ -15,7 +15,7 @@ Ngày cập nhật: **09/11/2026**. Nguồn yêu cầu: `CO3011_Assignment_2026 
 | 2.7 | Tách hoạt động dài, gộp việc quá ngắn | [2.7–2.9](activity-refinement-risk-response.md), 51 hoạt động sau tinh chỉnh | Có; kích thước ĐCN cần kiểm lại bằng giờ thực tế |
 | 2.8 | Risk cấp hoạt động: likelihood, impact, owner, reduction và contingency | RA-01–RA-12, owner theo vai trò; [gán người hiện tại](resource-plan.md) | Có; định lượng là ước lượng |
 | 2.9 | Đưa công việc ứng phó vào mạng và effort | 11 AR, 23 ĐCN, các cạnh AR được đưa vào CSV | Có |
-| 2.10 | Nguồn lực thực tế, part-time, thi/việc ngoài, nguồn lực chung; lịch khả thi | [Nguồn lực](resource-plan.md), lịch S2/S4 và tải từng tuần | Đã tính tải S4: demo 07/12, closure/hồ sơ 09/12; còn cần xác nhận inputs/estimates |
+| 2.10 | Nguồn lực thực tế, part-time, thi/việc ngoài, nguồn lực chung; lịch khả thi | [Nguồn lực](resource-plan.md), lịch S2/S4 và tải từng tuần | V3.0 áp dụng hạn 29/11. Tuần cuối cần xác nhận giờ QA/PM và lịch cuối tuần. Giữ tải S4 để đối chiếu. |
 | 2.11 | Schedule và cost baseline: ngày từng activity, dependency, milestone, Gantt, critical path | [Lịch/chi phí](activity-network-gantt/schedule-cost.md), CSV, CPM, Gantt HTML | Có bản tính để review; cần quyết định xử lý mốc |
 | 2.12 | Review chất lượng, team/client agreement, thiết lập V1.0 | [Baseline](baseline-versions/Project-Baseline-V1.0.md), [quality review](baseline-v1.0/quality-review.md), [agreement](baseline-v1.0/agreement.md) | Bản nháp đầy đủ cấu phần; **chưa có agreement thật** |
 | Truy vết bắt buộc | Objective → product → activity → resource → risk → test → checkpoint | [Ma trận](../traceability-matrix.md) | Đã điền 15 SCOPE; liên kết test chưa đồng nghĩa PASS |
@@ -23,7 +23,7 @@ Ngày cập nhật: **09/11/2026**. Nguồn yêu cầu: `CO3011_Assignment_2026 
 ## Những việc còn phải xác nhận để hoàn thành Task 2
 
 1. PM và owners xác nhận effort còn lại, các đầu vào đã đạt và công suất giờ trong ngày; không dùng code hiện có thay cho biên bản PASS.
-2. Review S4: giữ đủ effort, đồng thời hóa peer review với pha V và chuẩn bị test/UAT sớm theo dependency; demo 07/12, closure/hồ sơ 09/12. Backend báo cáo/thông báo vẫn nằm trong scope bắt buộc. Kiểm inputs/estimates trước khi nhóm xác nhận baseline.
+2. Rà [V3.0](baseline-versions/Project-Baseline-V3.0.md): giữ đủ các cổng, xác nhận tải cuối tuần và lịch UAT/demo, chốt A30 ngày 29/11. S4 là dữ liệu đối chiếu cho phân bổ ban đầu.
 3. Review baseline công sức và quỹ dự phòng; tiền mặt kế hoạch 0 VND theo phương án local/free-tier của CON-03, không tự gán đơn giá nhân công hoặc mua dịch vụ.
 4. Lưu ý kiến thật của nhóm và Sponsor vào agreement; chỉ khi đó mới phát hành V1.0-approved.
 

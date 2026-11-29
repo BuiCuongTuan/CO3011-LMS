@@ -14,6 +14,10 @@ Cập nhật **09/11/2026**. Task 2 tiếp tục kế hoạch LMS đã định n
 
 Xác nhận mới của PM được áp dụng cho dữ liệu hiện hành: **Khoa phụ trách FE**, **15h/người/tuần**. Công suất được dùng đều theo tuần; loại bỏ giảm công suất cố định khỏi lịch. Phân công dự kiến trong M1 được giữ như hồ sơ lịch sử; việc đổi người không thay sản phẩm, trách nhiệm chức năng hoặc quyền quyết định của Sponsor.
 
+## Căn cứ từ giảng viên
+
+[CIL-11 và CIL-12](../01-initiation/client-interaction-log.md) ghi góp ý 19/10 và lần nộp lại 25/10. Xác định sản phẩm bằng PBS/PFD trước khi ước lượng, gắn ID để nối mục tiêu với phạm vi và bằng chứng, đánh giá xác suất và tác động khi lập sổ rủi ro. Phản hồi CSDL ngày 30/10 được theo dõi tại [ISSUE-COURSE-RETENTION](../03-monitoring/risk-issue-updates.md).
+
 ## Chuyển định hướng thành sản phẩm và công việc
 
 | Căn cứ M1 | Quyết định giữ nguyên | PBS / activity | Tiêu chí kỹ thuật từ nguồn |
@@ -41,13 +45,13 @@ Xác nhận mới của PM được áp dụng cho dữ liệu hiện hành: **K
 
 S4 đề xuất tách nhánh UI soạn quiz và nhánh engine/submission theo hợp đồng API: A18.3 đợi A18.1; A19.1 đợi A18.2; A19.2 đợi cả A19.1 và A18.3. UI soạn câu hỏi không cần đợi engine tính điểm, và API nộp bài không cần đợi UI của giảng viên. Các nhánh vẫn gặp nhau ở giao diện làm bài và full integration. Đây là điều chỉnh dependency để review theo ranh giới module, không giảm effort hoặc bỏ tiêu chí nghiệm thu. Đồng thời chuẩn bị regression/UAT sớm nhưng chỉ thực thi sau khi integration/readiness đạt.
 
-Mốc **07/12/2026** của M1 tiếp tục là deadline, không thay bằng ngày forecast. Ngày tính ra từ scenario được dùng phát hiện sai lệch để quản lý; chưa phải quyết định đổi mốc hoặc baseline đã approved.
+Mốc 07/12/2026 là mốc lịch sử của Milestone 1. Hạn hoàn tất và nộp hiện áp dụng **29/11/2026** theo [V3.0](baseline-versions/Project-Baseline-V3.0.md). Ngày tính từ các phương án nguồn dùng để đối chiếu sai lệch.
 
 ### Chi tiết chênh lệch API giữa tài liệu backend và OpenAPI
 
 Tại lần đối chiếu 09/11/2026, so với 41 endpoint liệt kê trong tài liệu backend, OpenAPI thêm `GET /grading/assignments`, `GET /grading/assignments/{assignmentId}/submissions`, `GET /grades/me`, `GET /submissions/{submissionId}/file`, `POST /courses/import`, `GET /courses/{courseId}/classes`; chưa có `POST /courses/{courseId}/members` được liệt kê trong bản Word. Chênh lệch ròng là +5 operations, tổng 46. CP-03 phải kiểm cách import dữ liệu hiện hành có bao phủ SCOPE-02 hay còn thiếu thao tác; không tự coi hai phiên bản tương đương chỉ vì tổng số API gần nhau.
 
-**Cập nhật hạn nộp theo PM:** toàn bộ dự án/hồ sơ phải sẵn sàng nộp **09/12/2026**; giữ demo **07/12** của M1. S4 dùng review chéo trong pha V, đủ effort của owner/reviewer và đủ cổng; A26 vẫn là quyết định sau UAT. Xem [đối chiếu đường Gantt](activity-network-gantt/gantt-alignment.md).
+**Cập nhật hạn nộp:** Chốt dự án và hồ sơ vào **29/11/2026**, theo [CR-29-11](../03-monitoring/change-requests/CR-29-11-deadline.md). A26 vẫn theo sau kết quả UAT. Xem [đối chiếu đường Gantt](activity-network-gantt/gantt-alignment.md).
 
 
 ### Đối chiếu hiện trạng 24/11/2026

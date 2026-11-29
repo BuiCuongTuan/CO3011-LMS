@@ -22,7 +22,7 @@ Phần full increment vẫn còn việc: notification/report độc lập chưa 
 | [Gantt tham chiếu gốc trong V1.0](../02-planning/baseline-versions/Project-Baseline-V1.0.md) | Planned start/finish lịch sử trong bảng mục 3 | Chưa có bằng chứng đây là baseline đã được phê duyệt; file nằm ngoài repository |
 | Lịch sử Git local đến SHA nêu trên | Ngày commit, tác giả, quan hệ ancestry, ngày tích hợp vào dòng chính | Connector GitHub không truy cập được repo; `ls-remote` cũng không thành công. Chưa xác nhận trạng thái remote mới nhất, review, CI hoặc nội dung PR trực tiếp |
 | [Lịch S4](../02-planning/activity-network-gantt/schedule-S4.csv), [schedule/cost](../02-planning/activity-network-gantt/schedule-cost.md), [đường Gantt](../02-planning/activity-network-gantt/gantt-alignment.md) | Kế hoạch remaining lập/cập nhật 09/11 | Lịch phần còn lại tại 09/11. So sánh giai đoạn trước đó bằng Gantt gốc. |
-| [Weekly log](../weekly-logs/week-01.md), [test evidence](../../tests/test-evidence.md), [giải thích code MVP](../Giai_thich_code_MVP.md) | Đối chiếu dữ liệu giờ, kiểm thử và hiện trạng module | Weekly log hiện chưa có actual giờ phát triển; inventory test chưa thay thế test run |
+| [Weekly log](../weekly-logs/README.md), [test evidence](../../tests/test-evidence.md), [giải thích code MVP](../Giai_thich_code_MVP.md) | Đối chiếu dữ liệu giờ, kiểm thử và hiện trạng module | Weekly log hiện chưa có actual giờ phát triển; inventory test chưa thay thế test run |
 
 **Quy tắc đọc:**
 
@@ -147,24 +147,19 @@ Nếu phải hồi cứu giờ, người thực hiện tự xác nhận khoảng
 
 Các nguyên nhân sâu hơn như bận việc, thiếu năng lực hoặc chờ phản hồi không được suy ra từ khoảng trống commit. Nhóm cần bổ sung xác nhận nếu dùng các nguyên nhân đó trong báo cáo chính thức.
 
-## 7. Kế hoạch tiếp theo đến hạn 09/12
+## 7. Lịch chốt đến hạn 29/11/2026
 
-Đây là **planned/forecast S4**, chưa có actual completion. S4 giữ trình tự Gantt: tính năng → tích hợp/hồi quy → UAT → chấp thuận → release/demo → closure. Chuẩn bị test/UAT được làm sớm theo dependency; review độc lập trong pha V vẫn phải đủ giờ và xử lý lỗi chặn.
+[V3.0](../02-planning/baseline-versions/Project-Baseline-V3.0.md) là lịch điều hành đến hạn nộp **29/11/2026**. Các mục phía trên giữ số liệu và mốc đối chiếu tại 09/11. [CR-29-11](change-requests/CR-29-11-deadline.md) ghi tác động của đổi hạn.
 
-| Đầu ra / gate | Planned S4 | Actual tại 09/11 | Điều kiện để ghi Done |
-|---|---|---|---|
-| Rà quiz, authoring/taking UI/API | 09–12/11 | Code đã merge; chưa xác nhận đóng scope | Đủ hợp đồng, quyền, attempt/auto-grade và review |
-| Hoàn thiện in-app/report/gradebook | 12–18/11 | Còn thiếu đầu ra full | API/UI tích hợp, đủ tiêu chí scope M1 |
-| Tích hợp và regression | 18–25/11; chuẩn bị từ 09/11 | Chưa có báo cáo run toàn hệ thống được xác nhận | A22/A23/AR08, kết quả test và defect/retest |
-| Chạy UAT/retest | 25–27/11; chuẩn bị 10–12/11 | Chưa có UAT thật | Người tham gia, kịch bản/đo lường, kết quả và xử lý lỗi |
-| Quyết định chấp thuận | 30/11 | Chưa diễn ra | A26/CP-10 có quyết định của người có thẩm quyền |
-| Release/rehearsal | 30/11–02/12 | Chưa có release chấp nhận | A27/AR11, chạy máy sạch và dữ liệu/demo dự phòng |
-| Buffer kỹ thuật | 03–04/12 | Chưa sử dụng được ghi nhận | Chỉ dùng khi có issue/rework, cập nhật tải và giờ thật |
-| Final demo / A28 | **07/12** | Chưa diễn ra | Evidence buổi demo, phiên bản release và kết quả |
-| Tổng hợp log / A29 | 07–08/12 | Chưa diễn ra | Planned/actual, risk/change, contribution đủ dữ liệu |
-| Closure và bộ nộp / A30 | **08–09/12** | Chưa diễn ra | Báo cáo cuối, bàn giao, checklist và evidence nộp |
+| Hoạt động | Mốc kế hoạch V3.0 | Bằng chứng để ghi kết quả |
+|---|---|---|
+| A18–A21 | 09–18/11 | Code, review và kiểm chứng QUIZ, thông báo, báo cáo/bảng điểm |
+| A22–A23 | Đến 25/11 | Smoke test, hồi quy, lỗi và retest |
+| A25.2–A25.3 | 25–27/11 | Kịch bản, người tham gia, kết quả UAT và số đo OBJ |
+| A26–A29 và AR11 | 28/11 | Quyết định, SHA, diễn tập, demo bản cuối và nhật ký chốt |
+| A30 | **29/11** | Báo cáo PDF, bộ hồ sơ, quyền truy cập và dấu vết nộp |
 
-Theo [agreement](../02-planning/baseline-v1.0/agreement.md), nhóm/Sponsor chưa có quyết định phê duyệt toàn bộ estimates/baseline trong hồ sơ hiện tại. Hạn 09/12 đã được PM xác nhận; forecast vẫn phụ thuộc remaining thực tế, đầu vào MVP và lịch UAT/Sponsor. Khi gate lệch, cập nhật remaining và tác động ngay, giữ bản lịch cũ để đối chiếu.
+[CIL-13](../01-initiation/client-interaction-log.md) ghi thầy đã trải nghiệm demo gửi ngày 23/11. Kết quả từng cổng và tình trạng nộp bản cuối cập nhật theo biên bản và bằng chứng. Nếu giữ lịch nguồn đến 27/11, cần thêm 8 giờ QA và 2 giờ PM so với công suất tuần cuối. Xem [lịch điều hành](../02-planning/activity-network-gantt/gantt-alignment.md).
 
 ## 8. Cách cập nhật và kiểm tra lại bằng chứng
 

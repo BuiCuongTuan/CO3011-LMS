@@ -9,6 +9,10 @@ QA điều phối 30 ca thuộc 15 nhóm yêu cầu. PM thống nhất phiên b�
 3. Với kiểm bảng điểm, chuẩn bị một điểm 8/10 đã lưu có lần nộp sau chưa chấm, bài 10/20, điểm 0/20 và học viên chưa có bài. Với mỗi phép đo, ghi rõ bộ lọc và công thức theo phạm vi ca. Khôi phục dữ liệu đầu vào trước khi thử lại.
 4. Chuẩn bị tệp hợp lệ, tệp quá giới hạn, tệp loại không được hỗ trợ và đối chiếu hash khi tải lại. Chuẩn bị bộ dữ liệu chung để so sánh cách tổng hợp thủ công với thao tác trên LMS.
 
+## Phản hồi trước bàn giao
+
+[CIL-13 ngày 23/11](../01-initiation/client-interaction-log.md) ghi nhận giảng viên đã trải nghiệm website và yêu cầu hoàn thiện phần còn lại, rà giao diện và kiểm tra lại luồng nghiệp vụ. QA dùng phản hồi để lập checklist kiểm bản bàn giao và ghi kết quả từng ca vào hồ sơ UAT.
+
 ## Ghi nhận kết quả
 
 - [Danh mục và phiếu ghi kết quả 30 ca](uat-cases.csv). Ghi ngày, người chạy, SHA, kết quả quan sát, trạng thái và link bằng chứng. Nếu có lỗi, ghi mức độ, người xử lý và kết quả từng lần kiểm tra lại.

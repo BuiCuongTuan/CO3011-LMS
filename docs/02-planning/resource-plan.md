@@ -13,10 +13,12 @@ Cập nhật **09/11/2026** theo xác nhận mới nhất của PM và [cơ sở
 | Vai trò | Người | Tổng/tuần | G02 | Ròng/tuần | Ròng/ngày | Trạng thái |
 |---|---|---:|---:|---:|---:|---|
 | PM | Bùi Tuấn Cường | 15h | 1h | 14h | 2,8h | 15h được xác nhận; phân bố giờ trong ngày là giả định |
-| BE1 | Đặng Minh Quân | 15h | 1h | 14h | 2,8h | Như trên; cần xác nhận nhận nhánh BE1 |
+| BE1 | Đặng Minh Quân | 15h | 1h | 14h | 2,8h | Có đóng góp triển khai FILE và QA chức năng/hồi quy qua PR #22. |
 | BE2 | Nguyễn Gia Khánh | 15h | 1h | 14h | 2,8h | Như trên; cần xác nhận nhận nhánh BE2 |
 | FE | Nguyễn Trần Đức Duy Khoa | 15h | 1h | 14h | 2,8h | Vai trò FE đã được PM xác nhận |
 | QA | Lê Nguyễn Văn Sĩ | 15h | 1h | 14h | 2,8h | Phụ trách kiểm thử/UAT theo kế hoạch |
+
+Minh Quân trực tiếp viết kiểm thử QA backend/frontend và tài liệu truy vết testcase. Xem [hồ sơ đóng góp của Quân](../04-closure/contributions/02-quan.md) để đối chiếu phạm vi và bằng chứng.
 
 ## 2. Phân bổ từng hoạt động và reviewer
 
@@ -41,15 +43,15 @@ Cập nhật **09/11/2026** theo xác nhận mới nhất của PM và [cơ sở
 - Sponsor và người dùng UAT là nguồn lực ngoài nhóm, chưa có lịch được cam kết. A25.2 dự kiến ít nhất 10 sinh viên và 2 giảng viên, 1h phiên chung; PM thống nhất người tham gia/giờ với Sponsor trước CP-09. Nếu cần nhiều phiên hơn, tăng estimate và tính lại lịch.
 - A26 chứa 1h PM tổng hợp/quyết định và 1h QA review trong scenario S4; không đồng nghĩa Sponsor đã chấp thuận. Mô hình giả định Sponsor trả lời trong cửa sổ A26, chưa tính thời gian chờ ngoài cửa sổ. Chậm xác nhận làm trễ lịch.
 
-## 4. Cân bằng tải và lịch được chọn để review
+## 4. Cân bằng tải đến hạn 29/11/2026
 
-[Xem lịch S4](activity-network-gantt/schedule-S4.csv), [tải từng tuần](activity-network-gantt/weekly-load-S4.csv), [Gantt](activity-network-gantt/gantt.html). Thuật toán serial schedule generation ưu tiên chuỗi phụ thuộc dài, xếp ô sớm nhất không trùng owner/reviewer/support. Có thể chia một công việc qua nhiều ngày, không kéo theo tăng giờ/ngày. Đây là heuristic, không bảo đảm tối ưu toàn cục.
+Lịch điều hành dùng [V3.0](baseline-versions/Project-Baseline-V3.0.md) và [Gantt V3.0](activity-network-gantt/gantt.html#V3). Lịch nguồn để đối chiếu gồm [S4](activity-network-gantt/schedule-S4.csv), [tải từng tuần](activity-network-gantt/weekly-load-S4.csv), [Gantt S0–S4](activity-network-gantt/gantt-history.html). Thuật toán serial schedule generation ưu tiên chuỗi phụ thuộc dài, xếp ô sớm nhất không trùng owner/reviewer/support. Có thể chia một công việc qua nhiều ngày, không kéo theo tăng giờ/ngày. Đây là heuristic, không bảo đảm tối ưu toàn cục.
 
 S4 chuẩn bị bộ hồi quy A23.1 sau MVP và môi trường UAT A25.1 sau A24; **chạy hồi quy A23.2 vẫn đợi A22.3**, **chạy UAT A25.2 vẫn đợi A23.3 và AR09**. Việc chuẩn bị sớm không bỏ kiểm thử hay cổng nghiệm thu. Nhánh UI soạn quiz và API submission được bố trí song song theo hợp đồng API, vẫn giữ điểm hội tụ trước full integration; xem [căn cứ kỹ thuật](source-alignment.md). Các cạnh thay đổi được ghi ở schedule-S4.csv và Change Log; mạng lý tưởng gốc được giữ nguyên.
 
-S4 giữ 14h/người/tuần cho hoạt động và 1h G02, **demo 07/12 và hoàn tất closure/hồ sơ nộp 09/12**. Review độc lập 1h/ID được bố trí đồng thời với phần V (owner kiểm chứng, phản hồi và sửa lỗi), không cộng thêm một lượt chờ sau khi owner hoàn tất. A26 vẫn là quyết định riêng sau UAT; các predecessor đều đợi owner và reviewer hoàn tất. Không cắt effort, bỏ nghiệm thu hoặc tăng availability. Giai đoạn 03–04/12 dành khoảng trống trước demo; nếu phát sinh rework vượt công suất còn lại, PM cập nhật lịch và escalation, không tự báo đã đạt.
+V3.0 giữ 109 giờ trực tiếp, 15 giờ G02 qua ba tuần từ 09/11, tổng 124 giờ trước dự phòng. Công suất thông thường là 14 giờ trực tiếp và 1 giờ G02/người/tuần. Nếu giữ lịch nguồn đến 27/11, tuần cuối cần 22 giờ trực tiếp cho QA và 16 giờ cho PM. PM cần xác nhận mức vượt tương ứng 8 giờ QA và 2 giờ PM, cùng lịch tham gia ngoài ngày làm việc.
 
-Ngày 09/12 là hạn **hoàn tất toàn bộ dự án và bộ hồ sơ để nộp** theo xác nhận mới nhất của PM. A29 tổng hợp log ngày 07–08/12; A30 hoàn thiện báo cáo/lessons/contribution và checklist nộp ngày 08–09/12. PM chủ trì, QA review; các thành viên gửi contribution/actual trước khi PM khóa hồ sơ. Việc nhấn nộp trên LMS phải theo kênh và giờ được giảng viên công bố.
+A26–A29 và AR11 dự kiến 28/11 sau khi đủ điều kiện UAT. A30 chốt hồ sơ ngày **29/11/2026**. Thành viên gửi đóng góp và giờ đã xác nhận trước khi khóa hồ sơ. PM kiểm giờ, kênh nộp và lưu dấu vết nộp theo thông báo LMS.
 
 ## 5. Chủ sở hữu rủi ro hiện hành
 
@@ -61,4 +63,4 @@ Ngày 09/12 là hạn **hoàn tất toàn bộ dự án và bộ hồ sơ để 
 | RA-08 | FE | Duy Khoa, phối hợp BE1 đối chiếu dữ liệu |
 | RA-10, RA-12 | QA | Văn Sĩ |
 
-RA-06 do BE2 chịu trách nhiệm upload/submission; QA chủ trì AR06 đo tải, BE1 phụ trách material storage. Risk owner khác activity owner khi công việc kiểm chứng cần độc lập. Mỗi tuần cập nhật actual giờ, remaining effort, giờ khả dụng và quyết định tại [Weekly Log](../weekly-logs/week-01.md); thiếu actual không được điền 0.
+RA-06 do BE2 chịu trách nhiệm upload/submission; QA chủ trì AR06 đo tải, BE1 phụ trách material storage. Risk owner khác activity owner khi công việc kiểm chứng cần độc lập. Mỗi tuần cập nhật actual giờ, remaining effort, giờ khả dụng và quyết định tại [Weekly Log](../weekly-logs/README.md); thiếu actual không được điền 0.

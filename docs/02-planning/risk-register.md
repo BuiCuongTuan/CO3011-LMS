@@ -10,6 +10,6 @@ Cập nhật 09/11/2026. Nguồn chuẩn cho 12 risk, likelihood/impact/RE, trig
 
 Điểm nguồn: RE trước ứng phó 19,2 ĐCN; sau ứng phó 8,35 ĐCN; 11 AR có 23 ĐCN; quỹ dự phòng 9 ĐCN. Đây là estimate, không phải actual loss hoặc xác suất đã đo. Quỹ giờ 18h trong [cost plan](activity-network-gantt/schedule-cost.md) được ước lượng riêng, không đổi 9 ĐCN theo hệ số.
 
-Availability hiện hành là 15h/người/tuần, không giảm công suất cố định. Giữ R-03/RA-04 của M1 ở mức rủi ro biến động giờ do lịch học và công việc khác; không đặt sẵn một tuần mất công suất. S4 bảo vệ mốc demo 07/12 và nộp/đóng 09/12, có khoảng trống kỹ thuật 03–04/12. Theo dõi remaining và trigger từng tuần; không coi buffer là bảo đảm mọi rủi ro đã được hấp thụ.
+Công suất thông thường là 15 giờ/người/tuần, gồm 1 giờ G02. Theo [V3.0](baseline-versions/Project-Baseline-V3.0.md), QA và PM cần xác nhận lịch 28–29/11 và tải vượt nếu giữ lịch đến 27/11. Ưu tiên theo dõi RA-04, RA-10 và RA-12 cho khả dụng, UAT và diễn tập. Xem [vấn đề hiện hành](../03-monitoring/risk-issue-updates.md).
 
-Mỗi kỳ review ghi ngày, owner, mức mới, evidence trigger, action, remaining effort/cost và quyết định. [Weekly Log](../weekly-logs/week-01.md) ghi dữ liệu thực; [Change Log](../change-request-log.md) giữ tác động baseline.
+Mỗi kỳ review ghi ngày, owner, mức mới, evidence trigger, action, remaining effort/cost và quyết định. [Weekly Log](../weekly-logs/README.md) ghi dữ liệu thực; [Change Log](../change-request-log.md) giữ tác động baseline.

@@ -1,20 +1,27 @@
 # Đóng góp và phản tư của Đặng Minh Quân
 
-**Vai trò** BE1
+**Vai trò** BE1 · QA chức năng và hồi quy
 
-**Phân công** Phụ trách nhánh dữ liệu/API và phối hợp kiểm thử tích hợp theo phân công.
+**Đóng góp chính** Triển khai giao/nộp bài FILE và trực tiếp thực hiện QA tự động cho backend, frontend và các luồng chức năng.
 
-## Bằng chứng đối chiếu từ Git
+Đối chiếu tác giả Git `dangquan1609` theo lịch sử tích hợp đến commit [4cf9af3](https://github.com/BuiCuongTuan/CO3011-LMS/commit/4cf9af396c161958b50aefe547341842d12ad15b).
 
-- test: add automated QA coverage for LMS functional requirements. [Commit aee097b](https://github.com/BuiCuongTuan/CO3011-LMS/commit/aee097b)
-- docs: add activity network checkpoints and effort estimation for task 2.4-2.6. [Commit 60c01d0](https://github.com/BuiCuongTuan/CO3011-LMS/commit/60c01d0)
-- docs(a8a-a9a): document implementation and integration. [Commit 1fb0ef0](https://github.com/BuiCuongTuan/CO3011-LMS/commit/1fb0ef0)
+## Công việc và bằng chứng
+
+| Hạng mục                | Đóng góp                                                                                                                                                                             | Commit                                                                                                                                                                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Giao bài FILE (A8a)     | Triển khai API tạo, đọc, cập nhật, xóa và công bố bài tập FILE.                                                                                                                      | [6d2ceb9](https://github.com/BuiCuongTuan/CO3011-LMS/commit/6d2ceb9dd3fe6e261cbb9e90af0dfd8921e9a36b)                                                                                                                                                                                                               |
+| Nộp bài FILE (A9a)      | Bổ sung tệp đính kèm và lịch sử nộp bài. Tích hợp giao diện React, sửa xử lý tên tệp upload và viết hướng dẫn tích hợp.                                                              | [15931e2](https://github.com/BuiCuongTuan/CO3011-LMS/commit/15931e28082b2c804cbfd98ac26ad1c4f2b2b783), [e871a1a](https://github.com/BuiCuongTuan/CO3011-LMS/commit/e871a1a2a68604dd4ab2e750a46244887c716d36), [1fb0ef0](https://github.com/BuiCuongTuan/CO3011-LMS/commit/1fb0ef05b5bc90cbb5b143472be7a3843cd2fcc5) |
+| Kế hoạch dự án          | Soạn mạng hoạt động, checkpoint và ước lượng công sức cho Task 2.4–2.6.                                                                                                              | [60c01d0](https://github.com/BuiCuongTuan/CO3011-LMS/commit/60c01d096246087025ad3f7fc3f5f838dab0d95d)                                                                                                                                                                                                               |
+| QA chức năng và hồi quy | Viết ba bộ kiểm thử tích hợp backend và một bộ kiểm thử UI. Tích hợp các bài kiểm backend vào npm test, cập nhật assertion kiểm tra nâng cấp QUIZ và lập tài liệu truy vết testcase. | [aee097b](https://github.com/BuiCuongTuan/CO3011-LMS/commit/aee097bdc5662bac3c37ef00b62a0143cb73a13c)                                                                                                                                                                                                               |
+
+Bộ QA được đưa vào lịch sử tích hợp qua [PR #22](https://github.com/BuiCuongTuan/CO3011-LMS/pull/22). Hồ sơ QA ngày 28/11 ghi nhận ca frontend FAIL liên quan đến BUG-01/TC-39 và vấn đề tương thích schema legacy. Xem [báo cáo QA](../../qa/README.md) và [ma trận testcase](../../qa/TRACEABILITY.md).
 
 ## Xác nhận cá nhân và chuẩn bị viva
 
-| Nội dung | Ghi nhận |
-|---|---|
-| Trọng tâm viva | Giải thích API, migration và cách kiểm dữ liệu. |
-| Giờ thực hiện | Chờ đối chiếu bảng giờ theo hoạt động |
-| Phản tư cá nhân | Thành viên ghi một quyết định đã tham gia, kết quả, điều học được và việc sẽ cải thiện |
-| Xác nhận | Người xác nhận, ngày và bằng chứng bổ sung khi có |
+| Nội dung               | Ghi nhận                                                                                                                                                                                                                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trọng tâm viva         | Giải thích luồng FILE, thiết kế các ca QA và cách tái hiện, ghi nhận BUG-01/TC-39.                                                                                                                                                                                                                                            |
+| Giờ hoạt động ước tính | 62 giờ                                                                                                                                                                                                                                                                                                                        |
+| Phản tư cá nhân        | Khi kiểm thử luồng nộp FILE, tôi thêm ca kiểm giao diện và tái hiện được BUG-01/TC-39: giao diện khóa ô nộp theo đồng hồ thiết bị dù máy chủ vẫn ghi nhận còn hạn. Tôi rút ra rằng luồng có hạn nộp cần kiểm cả phía giao diện lẫn máy chủ. Lần sau, tôi sẽ đưa ca lệch đồng hồ vào bộ hồi quy ngay khi phát triển tính năng. |
+| Người xác nhận         | Đặng Minh Quân · 29/11/2026                                                                                                                                                                                                                                                                                                   |

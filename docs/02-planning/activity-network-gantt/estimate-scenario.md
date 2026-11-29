@@ -1,6 +1,6 @@
 # Task 2.6 và 2.11 - Cơ sở ước lượng giờ và dữ liệu scenario
 
-Lập **09/11/2026** để review. Không backdate estimate và không coi giờ này là actual hoặc dữ liệu năng suất đã đo.
+Lập **09/11/2026** để review.
 
 Cơ sở nghiệp vụ và kỹ thuật: [Milestone 1 và ba tài liệu thiết kế](../source-alignment.md). Mỗi ID trong CSV có thêm `source_refs` và `estimation_basis`; số giờ là estimate bottom-up cho đầu ra, không phải số liệu được trích từ Milestone 1. Milestone 1 v5 yêu cầu lập PBS/PFD rồi mới ước lượng tại Milestone 2.
 
@@ -21,12 +21,12 @@ S2/S4 **giả định** 34 ID tiền đề thuộc lập kế hoạch/MVP đã �
 
 A20/A21.1/A21.2 giữ 6h chủ trì/ID vì backend báo cáo/thông báo còn là file rỗng và thiếu module trong AppModule. Các ID khác dùng remaining để rà code có sẵn, sửa nhỏ, kiểm lại và chuẩn bị nghiệm thu; không phải số giờ xây mới toàn module. Nếu review phát hiện thiếu chức năng/lỗi lớn, chuyển về estimate tương ứng của S1 hoặc owner re-estimate, ghi lý do. Không tự lấy M của toàn phạm vi trừ giờ đã làm khi không có actual. Dải P của remaining tạm bằng 2M để phân tích độ nhạy khi phát sinh thêm công việc.
 
-## 3. Công thức lịch và cách tái tạo
+## 3. Công thức và dữ liệu lịch S0–S4
 
-- 15h/người/tuần đã được người dùng xác nhận; trừ G02 1h còn 14h đồng đều mỗi tuần, không có kỳ giảm giờ cố định. Thứ hai–thứ sáu, không cuối tuần.
+S0–S4 là dữ liệu đối chiếu lập ngày 09/11. [V3.0](../baseline-versions/Project-Baseline-V3.0.md) áp dụng hạn 29/11/2026 và theo dõi riêng giờ cần bố trí cuối tuần 28–29/11.
+
+- 15h/người/tuần đã được người dùng xác nhận; trừ G02 1h còn 14h đồng đều mỗi tuần, không có kỳ giảm giờ cố định. Các phương án S0–S4 xếp từ thứ Hai đến thứ Sáu.
 - Ô công suất = 0,2h; scenario đối chứng S0–S3 xếp owner rồi reviewer. S4 xếp 1h reviewer đồng thời với giờ cuối của pha V của owner; giữ đủ giờ của cả hai người, chỉ giảm elapsed time chờ. Owner phải có bản nháp/code kiểm được trước pha V; nếu chưa sẵn sàng, không cho reviewer ghi PASS. A26 vẫn review/approval riêng sau UAT. Task A28 có 2h liên tục trong cùng một ngày, cả nhóm cùng tham gia, QA review trong buổi demo; không kéo dài demo thành 3h chỉ vì cộng hai loại effort.
 - A25.2 có một phiên UAT chung 1h với BE1/BE2/FE; các giờ còn lại là chuẩn bị/ghi nhận của QA và review PM. Chưa có xác nhận giờ người dùng ngoài nhóm.
 - Finish-to-start kiểm tại **ô công suất**, không chỉ ngày. Hai việc cùng ngày chỉ hợp lệ khi ô predecessor kết thúc trước ô successor. `finish_slot_exclusive` là cận trên không gồm ô đó; ngày finish lấy ô trước cận trên.
 - CPM logic dùng thời lượng công việc theo lịch công suất chung, chưa xét xung đột người. Không dùng tổng giờ-người của cả nhóm làm duration. CPM và heuristic nguồn lực là hai bước khác nhau.
-
-Từ thư mục repo chạy `python scripts/build_task2_plan.py`. Script đọc activity/AR/ĐCN từ tài liệu 2.4–2.9; hours, role assignments và giả định scenario nằm trong script. Muốn đổi giả định phải đổi script rồi sinh lại toàn bộ CSV/JSON/HTML, không sửa riêng ngày trong Gantt. Sau khi owner xác nhận estimates, lưu snapshot phiên bản trước khi cập nhật. JSON/CSV là dữ liệu dẫn xuất, không phải nguồn actual.

@@ -1,12 +1,12 @@
 # Rà soát hồ sơ CO3011-LMS ngày 29/11/2026
 
-Đối chiếu 34 tiểu mục Task 1–4 và yêu cầu nộp của đề CO3011. Cập nhật đường dẫn, phiên bản và trạng thái hồ sơ ngày 29/11/2026.
+Đối chiếu 34 tiểu mục Task 1–4 và yêu cầu nộp của đề CO3011. Cập nhật đường dẫn, phiên bản và trạng thái hồ sơ theo hạn nộp 29/11/2026 của V3.0.
 
 Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yêu cầu.
 
 | Mục đề | Yêu cầu | Hồ sơ đã kiểm | Kết luận |
 |---|---|---|---|
-| 1.1 | Brief và consultation/CIL | M1 mục 1; CIL-00..10 đã trích | Có nguồn; trao đổi mới chưa được cung cấp |
+| 1.1 | Brief và consultation/CIL | M1 mục 1; [CIL-00 đến CIL-13](../01-initiation/client-interaction-log.md) | Có brief, làm rõ phạm vi, góp ý hồ sơ và phản hồi sau khi giảng viên trải nghiệm demo |
 | 1.2 | Bối cảnh, vấn đề, giả định, constraints | M1 mục 2 | Có nội dung nguồn |
 | 1.3 | Benefit/disbenefit/cost/go-no-go | M1 mục 3; báo cáo PDF mục 1 | Có; không bắt buộc NPV/IRR khi thiếu cơ sở phù hợp |
 | 1.4 | Scope/exclusions/OBJ/measure | M1 mục 4; 15 SCOPE/3 OBJ/5 EX | Có; số đo đạt thật chưa có |
@@ -34,7 +34,7 @@ Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yê
 | 3.6 | Lecturer-issued change/event impact | CR-29-11 | Có tác động và phương án. Hạn do PM ghi nhận, nguồn quyết định của giảng viên cập nhật khi có |
 | 3.7 | Revised baseline if approved change requires it | Baseline V1.0, V2.0, V3.0 | Có lịch phiên bản, ghi quyết định phê duyệt theo bằng chứng |
 | 3.8 | Lower-level plan khi rõ chi tiết | CR-29-11 và V3.0 | Có chi tiết lịch, người và cổng kiểm soát |
-| 4.1 | Product/demo và scope completed/partial/deferred/removed | scope-delivery-status; runbook; PDF | Có phân loại review; chưa có final demo/acceptance thật |
+| 4.1 | Product/demo và scope completed/partial/deferred/removed | scope-delivery-status; runbook; PDF | Có phân loại phạm vi và phản hồi demo ngày 23/11 theo CIL-13. Chờ xác nhận bàn giao và nghiệm thu phiên bản cuối |
 | 4.2 | Planned vs actual performance | Planned vs actual, log Git và sổ giờ | Có mốc tích hợp, chờ giờ và ngày nghiệm thu |
 | 4.3 | Achievement of original OBJ | Sổ đo OBJ và quy trình UAT | Có ngưỡng, chờ số đo |
 | 4.4 | Closure/handover/outstanding/resource release | closure-plan.md; runbook; checklist | Có kế hoạch, chưa đóng dự án |

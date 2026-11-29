@@ -39,7 +39,7 @@ UAT dự kiến 10 SV/2 GV, chờ Sponsor thống nhất tại CP-09. Bộ ca ki
 
 Căn cứ kỹ thuật đã được đối chiếu theo [source alignment](../source-alignment.md): 13 bảng lõi và 2 bảng lớp hiện hành, 2 views; backend REST/pipeline và cơ chế file/OTP; phạm vi 15 SCOPE và hai increment giữ nguyên. Phạm vi M1 là căn cứ đánh giá code và kết quả kiểm thử.
 
-Review lịch nộp 09/12: S4 giữ đủ effort/reviewer độc lập, không xếp UAT trước hồi quy và A26 vẫn sau kết quả UAT. A30 phải bao gồm checklist PDF báo cáo cuối, logs/evidence, repo/run instructions, contribution/reflection và khai báo AI; xem [checklist bộ nộp](../activity-network-gantt/gantt-alignment.md). Chỉ ghi CP-12 PASS khi có bộ hồ sơ thật.
+Lịch S4 nêu phía trên là mốc rà soát trước khi đổi hạn. [V3.0](../baseline-versions/Project-Baseline-V3.0.md) chốt A30 và hồ sơ vào **29/11/2026**. A26 vẫn sau kết quả UAT. A30 gồm PDF báo cáo, log, repository, hướng dẫn chạy, đóng góp và khai báo AI. Xem [checklist bộ nộp](../activity-network-gantt/gantt-alignment.md).
 
 ## Cập nhật để review ngày 24/11
 
