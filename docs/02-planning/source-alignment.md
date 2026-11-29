@@ -52,7 +52,7 @@ Tại lần đối chiếu 09/11/2026, so với 41 endpoint liệt kê trong tà
 
 ### Đối chiếu hiện trạng 24/11/2026
 
-Nhận xét stub ở bản 09/11 là snapshot lịch sử. Notification đã có module/API/UI; ReportsModule đã hiện thực API tổng hợp và API trạng thái nộp bài, có roster, latest submission, gradebook và tuần nộp thật. [Traceability hiện hành](../traceability-matrix.md) nối implementation/test. Số thao tác của snapshot này được đối chiếu với bản hiện hành bên dưới. CSV S4 đã được tái tạo bằng script và kiểm tra. [Dữ liệu mô phỏng](../03-monitoring/simulation/README.md) là ví dụ theo yêu cầu PM, không phải actual hoặc approval.
+Nhận xét về các module chưa hoàn chỉnh thuộc mốc lịch sử 09/11. Hiện có module/API/UI thông báo và báo cáo, gồm roster, lịch sử nộp và bảng điểm. Xem [ma trận hiện hành](../traceability-matrix.md) và [lịch chi tiết](baseline-versions/Project-Baseline-V3.0.md).
 
 ### Đối chiếu source ngày 29/11/2026
 

@@ -9,7 +9,7 @@
 
 **Cơ sở đối chiếu:** Phạm vi, mục tiêu và lộ trình Increment lấy từ `docs/LMS_Milestone1_v5.docx` (mục 4.1, 4.3 và 8.3); kiến trúc từ `docs/architecture.md`; tên đối tượng CSDL từ `database/schema.sql`; hợp đồng API từ `docs/openapi.yaml`. Số lượng API trong tài liệu này được đếm theo cặp phương thức HTTP và đường dẫn tại thời điểm rà soát. Các tiêu chí chất lượng dưới đây là điều kiện nghiệm thu dự kiến, không phải kết quả kiểm thử đã đạt.
 
-**Bổ sung 09/11/2026:** Đã đối chiếu Assignment trang 4: yêu cầu ít nhất 5 PD, hồ sơ đáp ứng số lượng. [Ma trận truy vết](../traceability-matrix.md) đã được điền; [checklist Task 2](task-2-compliance.md) và [baseline hiện hành](baseline-v1.0/README.md) ghi rõ trạng thái còn mở. Các phụ thuộc `P1.3 → P2` mô tả thứ tự kế hoạch, không chứng minh baseline đã được phê duyệt từ trước.
+**Bổ sung 09/11/2026:** Đã đối chiếu Assignment trang 4: yêu cầu ít nhất 5 PD, hồ sơ đáp ứng số lượng. [Ma trận truy vết](../traceability-matrix.md) đã được điền; [checklist Task 2](task-2-compliance.md) và [baseline hiện hành](baseline-versions/Project-Baseline-V1.0.md) ghi rõ trạng thái còn mở. Các phụ thuộc `P1.3 → P2` mô tả thứ tự kế hoạch, không chứng minh baseline đã được phê duyệt từ trước.
 
 ---
 

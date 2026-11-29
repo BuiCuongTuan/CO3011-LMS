@@ -1,8 +1,8 @@
-# Kết quả rà soát đầy đủ tài liệu ngày 24 tháng 11
+# Rà soát hồ sơ CO3011-LMS ngày 29/11/2026
 
-Đối chiếu 34 tiểu mục Task 1–4 và Submission Requirements của [đề gốc đã đóng gói](../reference/CO3011-assignment-2026.pdf). Đây là rà tài liệu thực tế, không phải nghiệm thu của giảng viên.
+Đối chiếu 34 tiểu mục Task 1–4 và yêu cầu nộp của đề CO3011. Cập nhật đường dẫn, phiên bản và trạng thái hồ sơ ngày 29/11/2026.
 
-**Kết luận: đủ cấu phần cho một bộ review có minh họa; chưa đủ bằng chứng thật để gọi là bộ final đã nghiệm thu.** Số liệu giả vẫn được giữ nhãn theo yêu cầu PM.
+Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yêu cầu.
 
 | Mục đề | Yêu cầu | Hồ sơ đã kiểm | Kết luận |
 |---|---|---|---|
@@ -25,40 +25,40 @@
 | 2.9 | Risk-response activities/effort | AR và CSV 62 ID | Có |
 | 2.10 | Feasible resource allocation | resource-plan; reservations/weekly-load S4 | Validator đạt; inputs vẫn cần owners review |
 | 2.11 | Schedule/cost/Gantt/CPM | 5 lịch, cost-phasing, CPM và Gantt | Đủ file, liên kết và phép tính kiểm tra được |
-| 2.12 | Agreement và Baseline V1.0 | baseline-v1.0 README/agreement/archive | DRAFT; chưa có agreement thật |
+| 2.12 | Agreement và Baseline V1.0 | V1.0, V2.0, V3.0 và agreement | Lưu lịch từng phiên bản, chờ quyết định của bên có thẩm quyền |
 | 3.1 | Working core coherent workflows | Source, build, backend 73/frontend 47 tests | Có code/test; release/UAT thật còn chờ |
-| 3.2 | Weekly planned/actual/work/issues/actions | 5 weekly logs simulation; actuals-template | Có mẫu mô phỏng; chưa có giờ thật |
-| 3.3 | Monitor actual against V1 | planned-vs-actual snapshot; simulation comparisons | Có Git facts và ví dụ; chưa có actual effort thật |
-| 3.4 | Updated risk and issues | risk-issue-updates.md | Có quan sát thật và ví dụ tách nhãn |
+| 3.2 | Weekly planned/actual/work/issues/actions | Nhật ký tích hợp và sổ giờ | Có mốc Git, chờ giờ đã xác nhận |
+| 3.3 | Monitor actual against V1 | Planned vs actual và log Git | Có mốc tích hợp, chờ giờ công và ngày nghiệm thu |
+| 3.4 | Updated risk and issues | risk-issue-updates.md | Có bằng chứng, trạng thái và người theo dõi |
 | 3.5 | Quality verification evidence | test-evidence và backend/frontend logs | Có log công cụ thật; UAT chưa thực hiện |
-| 3.6 | Lecturer-issued change/event impact | change-impact-simulated.md | Có ví dụ tác động/alternatives; event thầy giao chưa có |
-| 3.7 | Revised baseline if approved change requires it | baseline-v2.0-proposed.md; giữ V1 | V2 giả định PROPOSED; chỉ cần approved revision nếu thay đổi thật được duyệt |
-| 3.8 | Lower-level plan khi rõ chi tiết | change-impact mô tả checks integration | Có minh họa, cần đối chiếu execution thật |
+| 3.6 | Lecturer-issued change/event impact | CR-29-11 | Có tác động và phương án. Hạn do PM ghi nhận, nguồn quyết định của giảng viên cập nhật khi có |
+| 3.7 | Revised baseline if approved change requires it | Baseline V1.0, V2.0, V3.0 | Có lịch phiên bản, ghi quyết định phê duyệt theo bằng chứng |
+| 3.8 | Lower-level plan khi rõ chi tiết | CR-29-11 và V3.0 | Có chi tiết lịch, người và cổng kiểm soát |
 | 4.1 | Product/demo và scope completed/partial/deferred/removed | scope-delivery-status; runbook; PDF | Có phân loại review; chưa có final demo/acceptance thật |
-| 4.2 | Planned vs actual performance | PDF; planned-vs-actual; simulation CSV | Có phân tích minh họa; actual thật còn thiếu |
-| 4.3 | Achievement of original OBJ | OBJ measurement CSV; PDF mục 8 | Có phép tính giả; chưa chứng minh đạt OBJ thật |
+| 4.2 | Planned vs actual performance | Planned vs actual, log Git và sổ giờ | Có mốc tích hợp, chờ giờ và ngày nghiệm thu |
+| 4.3 | Achievement of original OBJ | Sổ đo OBJ và quy trình UAT | Có ngưỡng, chờ số đo |
 | 4.4 | Closure/handover/outstanding/resource release | closure-plan.md; runbook; checklist | Có kế hoạch, chưa đóng dự án |
 | 4.5 | Lessons learned | lessons-learned.md | Có bài học từ quan sát; nhóm cần review |
-| 4.6 | Individual contribution/reflection/viva | 5 bản contribution và câu hỏi viva | Đủ 5 mẫu; cần cá nhân xác nhận |
+| 4.6 | Individual contribution/reflection/viva | 5 bản contribution và câu hỏi viva | Có vai trò và commit, chờ phản tư và xác nhận của từng thành viên |
 
 ## Quy cách bộ nộp
 
-- PDF: có báo cáo 15 trang, có link repo bấm được; không có trang rỗng/orphan theo kiểm tự động; đã render kiểm bố cục.
+- PDF: chốt dữ liệu và kiểm lại phiên bản xuất cuối trước khi nộp.
 - Repository: URL đúng theo git remote. GitHub connector trả 404 ở lần kiểm này; chưa xác minh được truy cập của người chấm, không kết luận repo bị xóa hoặc public/private từ kết quả đó.
 - Run/demo: có README và runbook. Migration DB demo/máy sạch/email thật/rehearsal chưa xác minh; test scratch database không thay cho bước đó.
-- Baseline: giữ V1 draft và archive; V2 proposed tách riêng; không có approved revision được tạo giả.
-- CIL/weekly logs: có trích M1 và 5 tuần mô phỏng. Chưa có weekly actual thật do thành viên cung cấp.
-- Readability/traceability: có PBS/PFD offline, CSV/Gantt/CPM, risk/resource/quality và ma trận 15 SCOPE. Nguồn Gantt/PBS gốc đã được lưu trong gói với hash.
+- Baseline: giữ ba phiên bản V1.0–V3.0 để đối chiếu.
+- CIL và nhật ký tuần: có trao đổi trích từ M1 và mốc Git. Chờ giờ công đã xác nhận.
+- Khả năng đọc và truy vết: rà PBS/PFD, CSV/Gantt/CPM, risk/resource/quality và ma trận 15 SCOPE.
 - AI: có khai báo Codex cùng các công cụ M1 đã nêu; nhóm vẫn cần review và hiểu nội dung để viva.
-- Packaging: ZIP có source/docs/PDF, manifest SHA-256; loại .env thật, uploads, node_modules và .git. Gói là review snapshot, chưa tự chốt release/push/nộp LMS.
+- Packaging: kiểm manifest và danh mục file khi khóa gói nộp. Loại .env đang dùng, uploads, node_modules và .git.
 
 ## Lỗi đã phát hiện và chỉnh trong lượt rà này
 
 1. Thêm URL repo rõ và clickable vào PDF cùng runbook/index; ghi trạng thái truy cập chưa xác minh.
 2. Chuyển 257 code links trên máy cá nhân thành relative links; sao lưu Gantt nguồn để bỏ phụ thuộc Downloads. Tổng 258 liên kết phụ thuộc máy được xử lý.
-3. Bổ sung 30 ca UAT mô phỏng có dataset/preconditions/steps/expected/actual/severity/owner/retest, fixture import và hướng dẫn chuẩn bị; không chỉ có bảng PASS/FAIL nhóm.
+3. Bổ sung 30 ca UAT với điều kiện, thao tác, kết quả mong đợi và các trường ghi kết quả, lỗi, kiểm lại.
 4. Thêm phân loại scope bàn giao để tránh nhầm implementation/test với nghiệm thu hoàn tất.
 
-Kiểm tra tái tạo: `python scripts/audit_documentation.py`, `python scripts/validate_task2_plan.py`, `python scripts/validate_submission.py`. [Kết quả audit máy đọc](evidence/document-audit.json) ghi số links/file và các kiểm tra thực tế.
+Đối chiếu các đầu mục theo [checklist nộp](ready-checklist.md) và lưu ngày, nguồn kiểm tra cho từng lần cập nhật.
 
-Còn chờ thật: agreement baseline; actual giờ; UAT/OBJ và chữ ký/quyết định acceptance; event thầy giao; contribution cá nhân; quyền repo/release; rehearsal demo và giờ/kênh nộp LMS. Không cần thêm tính năng ngoài scope hoặc tự tạo approval để lấp các mục này.
+Còn chờ quyết định baseline, giờ công đã xác nhận, kết quả UAT/OBJ và nghiệm thu, phản tư cá nhân, quyền truy cập repo, phiên bản release, diễn tập và thông tin nộp trên LMS.

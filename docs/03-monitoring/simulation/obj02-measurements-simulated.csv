@@ -1,3 +1,0 @@
-﻿record_type,participant,dataset,manual_seconds,system_seconds,reduction_percent,real_measurement
-SIMULATED_FORECAST,GV-SIM-1,SIM-DATASET-01,720,270,62.5,NOT_COLLECTED
-SIMULATED_FORECAST,GV-SIM-2,SIM-DATASET-01,960,360,62.5,NOT_COLLECTED

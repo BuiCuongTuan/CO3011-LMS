@@ -52,4 +52,4 @@ Log gốc: [backend](../docs/submission/evidence/backend.log), [frontend](../doc
 
 Test report xác minh roster đầy đủ, điểm lần mới nhất, bỏ điểm lần cũ khi nộp lại chưa chấm, điểm 0/null, chuẩn hóa thang 20 về 10, 6 tuần thật, lớp/môn rỗng, quyền student chỉ nhận chính mình, admin/lecturer đúng môn và không rò dữ liệu người ngoài. UI test kiểm tìm kiếm, chuyển môn không giữ roster cũ và retry lỗi API.
 
-[UAT/giờ/đo OBJ mô phỏng](../docs/03-monitoring/simulation/README.md) không thuộc bảng PASS thực tế. UAT/nghiệm thu của con người và chạy email thật trên môi trường demo vẫn chờ thực hiện.
+Kết quả nghiệm thu, kiểm giao nhận email trên môi trường demo và phép đo mục tiêu cập nhật tại [hồ sơ UAT](../docs/03-monitoring/uat/README.md).

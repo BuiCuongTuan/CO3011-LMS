@@ -1,3 +1,3 @@
-# Chỉ mục rủi ro dự án
+# Sổ rủi ro dự án
 
-[Risk register Task 2](02-planning/risk-register.md) giữ đánh giá/owner/response ban đầu. [Cập nhật risk và issue](03-monitoring/risk-issue-updates.md) phân biệt quan sát thật với tình huống mô phỏng. Không ghi đè các mức ước lượng cũ bằng dữ liệu giả.
+[Rủi ro Task 2](02-planning/risk-register.md) ghi đánh giá, người phụ trách và phương án ứng phó. [Nhật ký rủi ro và vấn đề](03-monitoring/risk-issue-updates.md) ghi cập nhật theo thời điểm cùng bằng chứng và trạng thái.

@@ -19,7 +19,7 @@ Tổng toàn phạm vi: **281h chủ trì + 62h peer review + 10h hỗ trợ = 3
 
 S2/S4 **giả định** 34 ID tiền đề thuộc lập kế hoạch/MVP đã được chấp nhận khi bắt đầu 09/11. Danh sách chính xác nằm trong `model-summary.json` và các dòng `ASSUMED_ACCEPTED_PRE_START` trong CSV; các dòng này **để trống ngày actual**. Điều kiện này chưa được chứng minh cho mọi ID, đặc biệt agreement baseline. Cần review CP-02/CP-03/CP-06 và evidence đầu vào trước khi dùng làm lịch điều hành; không coi A03.3 đã được phê duyệt chỉ vì tài liệu đã được soạn.
 
-A20/A21.1/A21.2 giữ 6h chủ trì/ID vì backend báo cáo/thông báo còn là file rỗng và thiếu module trong AppModule. Các ID khác dùng remaining để rà code có sẵn, sửa nhỏ, kiểm lại và chuẩn bị nghiệm thu; không phải số giờ xây mới toàn module. Nếu review phát hiện thiếu chức năng/lỗi lớn, chuyển về estimate tương ứng của S1 hoặc owner re-estimate, ghi lý do. Không tự lấy M của toàn phạm vi trừ giờ đã làm khi không có actual. Dải P của remaining tạm bằng 2M để mô phỏng khả năng sửa nhiều hơn.
+A20/A21.1/A21.2 giữ 6h chủ trì/ID vì backend báo cáo/thông báo còn là file rỗng và thiếu module trong AppModule. Các ID khác dùng remaining để rà code có sẵn, sửa nhỏ, kiểm lại và chuẩn bị nghiệm thu; không phải số giờ xây mới toàn module. Nếu review phát hiện thiếu chức năng/lỗi lớn, chuyển về estimate tương ứng của S1 hoặc owner re-estimate, ghi lý do. Không tự lấy M của toàn phạm vi trừ giờ đã làm khi không có actual. Dải P của remaining tạm bằng 2M để phân tích độ nhạy khi phát sinh thêm công việc.
 
 ## 3. Công thức lịch và cách tái tạo
 

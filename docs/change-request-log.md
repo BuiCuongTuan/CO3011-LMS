@@ -12,11 +12,11 @@ Cập nhật 09/11/2026 theo yêu cầu PM. Snapshot trước chỉnh sửa đư
 | DOC-T2-06 | CON-03 và M1 mục 3.3: học thuật/open-source/free-tier, effort là chi phí chính | Rút đề xuất tự quy tiền nhân công/mua dịch vụ trước đó. Baseline remaining 134h, quỹ 18h; dự kiến mua mới 0 VND theo phương án local | Đã sửa theo M1; cost/remaining và agreement vẫn cần review, chưa có chi trả |
 | ISSUE-T2-07 | Đối chiếu phiên bản thiết kế/hiện trạng | Word mô tả 13 bảng lõi/41 API; SQL hiện có thêm 2 bảng lớp và OpenAPI có 46 operations ở lần rà 09/11 và 52 hiện hành; data access dùng pg/Repository | Ghi rõ ở source alignment/CP-03; không tự thêm hoặc loại SCOPE |
 
-Thay đổi dữ liệu hiện hành theo xác nhận PM không thay cho quyết định đổi deadline/phạm vi. Hạn nộp toàn bộ dự án là 09/12 theo PM; demo vẫn 07/12. Khi có quyết định team/Sponsor, ghi người có thẩm quyền, ngày, evidence, ngày hiệu lực/version. Lưu bản approved cũ nếu nhóm có để đối chiếu thực thi.
+Lịch S4 ban đầu ghi demo ngày 07/12 và hoàn tất hồ sơ ngày 09/12. Các lần điều chỉnh sau đó được ghi trong V2.0, V3.0 và CR-29-11 bên dưới. Khi có quyết định của nhóm hoặc Sponsor, ghi người quyết định, ngày hiệu lực, phiên bản và bằng chứng.
 
 | CR-T2-08 | PM yêu cầu toàn bộ dự án/hồ sơ xong để nộp 09/12 | Chọn S4; đủ 71h chủ trì + 28h review + 10h hỗ trợ; review độc lập song song trong pha V, A26 vẫn sau UAT. Release/rehearsal 02/12; buffer 03–04/12; demo 07/12; A29/A30 xong 09/12. G02 còn 25h, baseline remaining 134h, quỹ 18h riêng | Đã cập nhật kế hoạch theo yêu cầu PM; chưa tự ghi team/Sponsor sign-off hoặc actual PASS |
 
 
-| DOC-24-11 | PM yêu cầu hoàn thiện các phần còn thiếu và dùng dữ liệu giả minh họa | Hoàn thiện report/gradebook, khôi phục CSV, thêm evidence/closure/report; bộ mô phỏng có nhãn rõ | Code/docs chờ review; không coi là approval baseline |
+| DOC-24-11 | PM yêu cầu hoàn thiện hồ sơ và bằng chứng | Hoàn thiện report/gradebook, khôi phục CSV, bổ sung hồ sơ kiểm thử, bàn giao và báo cáo | Code/docs chờ review; không coi là approval baseline |
 | DOC-29-11-SCOPE-03 | PM ghi nhận thống nhất nội bộ nhóm ngày 29/11/2026 | Làm rõ GV xem môn/lớp được giao và quản lý nghiệp vụ trong phạm vi được giao. Cập nhật thông tin môn thuộc Admin. Đồng bộ ma trận, phạm vi bàn giao và UAT-03 với source hiện hành. | Đã ghi nhận thống nhất nội bộ nhóm. Chưa có xác nhận riêng của Sponsor trong hồ sơ. |
-| SIM-CR-01 | Tình huống giả định cho Task 3.6–3.8 | Roster/latest-grade defect, rework giả 1,8h và V2 proposed; scope/mốc giữ nguyên | SIMULATED, không phải sự kiện thầy giao |
+| CR-29-11 | PM cập nhật hạn 29/11/2026 | Hạn hoàn tất và nộp sớm hơn V2.0 8 ngày. Xem [phân tích tác động](03-monitoring/change-requests/CR-29-11-deadline.md) và [V3.0](02-planning/baseline-versions/Project-Baseline-V3.0.md). | Đã ghi nhận trong kế hoạch. Ngày hiệu lực và quyết định của bên có thẩm quyền cập nhật theo hồ sơ. |

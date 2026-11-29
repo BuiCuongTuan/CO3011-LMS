@@ -1,6 +1,6 @@
 # Kế hoạch đóng và bàn giao dự án LMS
 
-Ngày lập 24/11/2026; **kế hoạch, chưa phải chứng nhận dự án đã đóng**. PM chủ trì, QA kiểm bộ nộp, Sponsor quyết định nghiệm thu. Demo dự kiến 07/12, hồ sơ 09/12 theo kế hoạch nhóm; kiểm lại thông báo LMS.
+Cập nhật ngày 29/11/2026. PM chủ trì, QA kiểm bộ nộp, Sponsor quyết định nghiệm thu. Hạn hoàn tất và nộp 29/11 theo V3.0. Ngày và kết quả từng bước cập nhật từ bằng chứng bàn giao.
 
 | Hạng mục bàn giao | Người chuẩn bị / nhận | Tiêu chí và bằng chứng | Trạng thái thật |
 |---|---|---|---|
@@ -13,4 +13,4 @@ Ngày lập 24/11/2026; **kế hoạch, chưa phải chứng nhận dự án đ�
 | Tài nguyên | Cả nhóm → PM | Sau khi nhận bàn giao: thu hồi token demo/OTP test không cần, xác nhận backup và người giữ tài khoản | Chưa thực hiện, không tự xóa tài nguyên |
 | Review sau dự án | Cả nhóm / Sponsor | Review dự kiến sau demo; ghi bài học, contribution và quyết định thật | Planned |
 
-Không đóng CP-10/12 chỉ từ bộ mô phỏng. Điều kiện release: không lỗi Critical/High còn mở, migration đã áp dụng, repo chạy được và các vấn đề còn lại được người có thẩm quyền chấp nhận. Không công bố chữ ký hoặc ngày chấp thuận khi chưa có.
+Điều kiện CP-10/12 gồm kết quả UAT, quyết định nghiệm thu, phiên bản chạy được, migration đã áp dụng, các vấn đề còn mở được ghi nhận và bộ hồ sơ có thể truy cập.

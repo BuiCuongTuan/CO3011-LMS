@@ -1,24 +1,16 @@
-# Checklist trước khi nộp
+# Checklist hồ sơ nộp CO3011-LMS
 
-Ngày kiểm 24/11/2026. READY_FOR_REVIEW không đồng nghĩa APPROVED hoặc đã nộp LMS.
+Hạn theo [Baseline V3.0](../02-planning/baseline-versions/Project-Baseline-V3.0.md) là **29/11/2026**.
 
-| Yêu cầu | Đầu ra hiện có | Trạng thái |
+| Yêu cầu | Nguồn kiểm tra | Việc còn cần xác nhận |
 |---|---|---|
-| Task 1 / consultation | M1 nguồn và CIL trích mục 1 | Có hồ sơ nguồn; không tạo tương tác mới |
-| Task 2.1–2.11 | PBS/5 PD/PFD, network, risk/resource/cost, 5 lịch/CPM/CSV | Validator đạt; assumptions vẫn cần review |
-| Task 2.12 | V1 draft, quality review và agreement có bảng quyết định | Cần agreement thật |
-| Task 3.1 | Workflow phần mềm và report/gradebook thật | Code/build/test có bằng chứng; UAT thật chờ |
-| Task 3.2–3.4 | Snapshot Git, mẫu actual, cập nhật risk/issue | Giờ thật chưa có; bộ mô phỏng tách riêng |
-| Task 3.5 | Backend/frontend log và test index | Log thật đã lưu; UAT người dùng chưa chạy |
-| Task 3.6–3.8 | SIM-CR-01, V2 proposed và lower-level plan | Mô phỏng; chờ event/thỏa thuận thật |
-| Task 4.1–4.3 | Báo cáo PDF, scope/quality và đối chiếu mục tiêu | PDF để review; số đo OBJ chỉ mô phỏng |
-| Task 4.4–4.6 | Closure, lessons, 5 contribution drafts | Có bản chuẩn bị; cá nhân/Sponsor chưa xác nhận |
-| Nộp PDF | output/pdf/CO3011-LMS-project-report.pdf | Đã render và kiểm layout |
-| Repo/run instructions | Source snapshot, README/runbook và ZIP | Có gói review; chưa tự commit/push hoặc kiểm quyền người chấm |
-| Baseline history | V1 draft và archive; V2 proposed tách riêng | Giữ lịch sử; không tự đổi thành approved |
-| Logs/readability/traceability | CSV/HTML/Word/Markdown, test logs, PDF | Có trong gói; simulation có nhãn |
-| AI declaration | ai-declaration.md | Có nội dung, nhóm cần review trách nhiệm |
-| Môi trường demo | Migration 006, cấu hình và demo scripts | Local DB từng ECONNREFUSED; cần áp dụng/rehearsal khi DB hoạt động |
-| Kênh/hạn nộp và viva | Kế hoạch demo 07/12, hồ sơ 09/12 | Kiểm thông báo LMS và chuẩn bị viva từng người |
+| Báo cáo cuối định dạng PDF | [Chỉ mục hồ sơ](README.md), [rà soát theo đề](document-audit.md) | Chốt số liệu và xuất bản PDF cuối |
+| Repository và hướng dẫn chạy | [README gốc](../../README.md), [runbook](runbook.md) | SHA/tag, quyền truy cập người chấm và chạy lại trên máy bàn giao |
+| Baseline gốc và các phiên bản | [V1.0](../02-planning/baseline-versions/Project-Baseline-V1.0.md), [V2.0](../02-planning/baseline-versions/Project-Baseline-V2.0.md), [V3.0](../02-planning/baseline-versions/Project-Baseline-V3.0.md) | Ngày hiệu lực và hồ sơ xác nhận |
+| Nhật ký khách hàng và tuần | [CIL](../01-initiation/client-interaction-log.md), [nhật ký tuần](../weekly-logs/), [sổ giờ](../03-monitoring/actuals-template.csv) | Bổ sung trao đổi và giờ công đã được thành viên xác nhận |
+| Diagrams, lịch, estimate và rủi ro | [Kế hoạch](../02-planning/), [rủi ro và vấn đề](../03-monitoring/risk-issue-updates.md), [ma trận truy vết](../traceability-matrix.md) | Kiểm tra khả năng đọc và các liên kết trong bộ nộp |
+| Thay đổi và đối chiếu tiến độ | [CR-29-11](../03-monitoring/change-requests/CR-29-11-deadline.md), [planned vs actual](../03-monitoring/planned-vs-actual.md) | Ghi nguồn quyết định, ngày hiệu lực và kết quả thực hiện |
+| Kiểm thử, nghiệm thu và demo | [Bằng chứng kiểm thử](../../tests/test-evidence.md), [ca UAT](../03-monitoring/uat/uat-cases.csv), [sổ đo OBJ](../03-monitoring/uat/objective-measurements.csv) | Kết quả theo SHA, UAT, số đo, rehearsal và quyết định nghiệm thu |
+| Tổng kết và bàn giao | [Kế hoạch closure](../04-closure/closure-plan.md), [đóng góp](../04-closure/contributions/), [khai báo AI](ai-declaration.md) | Xác nhận cá nhân, người tiếp nhận, kênh và thời điểm nộp |
 
-Không có actual/UAT thật không được giải quyết bằng đổi tên hoặc bỏ nhãn SIMULATED. Khi có evidence thật, lưu thành bản mới có người/ngày/version rồi cập nhật report và checklist.
+Khi đóng mỗi mục, ghi ngày, người xác nhận, phiên bản và liên kết bằng chứng.

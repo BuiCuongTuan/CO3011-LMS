@@ -1,6 +1,6 @@
 # Task 2.11 - Lịch và cơ sở chi phí theo Milestone 1
 
-Cập nhật **09/11/2026**, trạng thái **draft để review**. Căn cứ chính: [Milestone 1 v5 và các tài liệu kiến trúc/backend/CSDL](../source-alignment.md). M1 mục 2.5 CON-01 và 8.3 xác định Incremental Delivery: **MVP/FILE cho 09/11/2026**, full gồm QUIZ/allowLate/in-app/report/gradebook cho **07/12/2026**. Các mốc này giữ nguyên; ngày forecast không thay deadline. Yêu cầu hình thức Task 2.11 lấy từ Assignment trang 4.
+Nguồn kế hoạch S4 lập ngày **09/11/2026**. Lịch các phiên bản nộp xem tại [V2.0](../baseline-versions/Project-Baseline-V2.0.md) và [V3.0](../baseline-versions/Project-Baseline-V3.0.md). Căn cứ chính: [Milestone 1 v5 và các tài liệu kiến trúc/backend/CSDL](../source-alignment.md). M1 mục 2.5 CON-01 và 8.3 xác định Incremental Delivery: **MVP/FILE cho 09/11/2026**, full gồm QUIZ/allowLate/in-app/report/gradebook cho **07/12/2026**. Các mốc này giữ nguyên; ngày forecast không thay deadline. Yêu cầu hình thức Task 2.11 lấy từ Assignment trang 4.
 
 ## 1. Công suất và cách sử dụng scenario
 
@@ -119,5 +119,5 @@ Theo quy mô: 214 ĐCN gốc + 23 ĐCN AR = 237 ĐCN; quỹ 9; hạn mức 246 �
 - Report/in-app nằm trong thiết kế M1/backend/DB dù một số file hiện còn rỗng. A20/A21.1/A21.2 giữ 6h chủ trì/ID cho triển khai/tích hợp, không loại khỏi scope hoặc giả định chỉ review nhỏ.
 - Các nhóm khác có code/test source nên remaining là estimate rà soát/sửa, chưa phải PASS. `activity-estimates.csv` có `source_refs` và `estimation_basis`; owners cần review giờ theo đầu ra, không viện M1 làm nguồn cho con số giờ do người soạn đề xuất.
 - Khác biệt 13 bảng lõi/15 bảng hiện hành, 41 thao tác trong thiết kế gốc, 46 ở bản rà 09/11 và 52 ở bản hiện hành và Prisma/pg được ghi ở [source alignment](../source-alignment.md), không tự sửa cam kết M1 theo số file.
-- Sensitivity trong `model-summary.json` so sánh M/P của S2/S3/S4, giữ công suất 14h ròng mỗi tuần; không mô phỏng kỳ giảm công suất cố định. Đây không phải xác suất trễ được đo.
+- Sensitivity trong `model-summary.json` so sánh M/P của S2/S3/S4, giữ công suất 14h ròng mỗi tuần; giữ mức công suất cố định trong phép so sánh. Đây không phải xác suất trễ được đo.
 - Trước khi khóa: review inputs/remaining, giờ hẹn UAT/Sponsor, lịch giữ demo 07/12 và hoàn tất/nộp 09/12, cost theo CON-03 và team/client agreement. Giữ deadline và lịch sử; không lấy ngày forecast làm mốc mới.

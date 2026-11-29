@@ -19,9 +19,9 @@ Phần full increment vẫn còn việc: notification/report độc lập chưa 
 | Nguồn | Sử dụng trong báo cáo | Giới hạn |
 |---|---|---|
 | [Milestone 1 v5](../LMS_Milestone1_v5.docx), [đối chiếu nguồn](../02-planning/source-alignment.md) | Phạm vi MVP/FILE, full increment, Progress Check 09/11 và demo 07/12 | Không thay bằng phạm vi suy ra từ tên branch |
-| [Gantt tham chiếu gốc](<../reference/gantt-source-resequenced.html>) | Planned start/finish lịch sử trong bảng mục 3 | Chưa có bằng chứng đây là baseline đã được phê duyệt; file nằm ngoài repository |
+| [Gantt tham chiếu gốc trong V1.0](../02-planning/baseline-versions/Project-Baseline-V1.0.md) | Planned start/finish lịch sử trong bảng mục 3 | Chưa có bằng chứng đây là baseline đã được phê duyệt; file nằm ngoài repository |
 | Lịch sử Git local đến SHA nêu trên | Ngày commit, tác giả, quan hệ ancestry, ngày tích hợp vào dòng chính | Connector GitHub không truy cập được repo; `ls-remote` cũng không thành công. Chưa xác nhận trạng thái remote mới nhất, review, CI hoặc nội dung PR trực tiếp |
-| [Lịch S4](../02-planning/activity-network-gantt/schedule-S4.csv), [schedule/cost](../02-planning/activity-network-gantt/schedule-cost.md), [đường Gantt](../02-planning/activity-network-gantt/gantt-alignment.md) | Kế hoạch remaining lập/cập nhật 09/11 | Draft; không dùng ngược làm planned đã duyệt trước khi code được viết |
+| [Lịch S4](../02-planning/activity-network-gantt/schedule-S4.csv), [schedule/cost](../02-planning/activity-network-gantt/schedule-cost.md), [đường Gantt](../02-planning/activity-network-gantt/gantt-alignment.md) | Kế hoạch remaining lập/cập nhật 09/11 | Lịch phần còn lại tại 09/11. So sánh giai đoạn trước đó bằng Gantt gốc. |
 | [Weekly log](../weekly-logs/week-01.md), [test evidence](../../tests/test-evidence.md), [giải thích code MVP](../Giai_thich_code_MVP.md) | Đối chiếu dữ liệu giờ, kiểm thử và hiện trạng module | Weekly log hiện chưa có actual giờ phát triển; inventory test chưa thay thế test run |
 
 **Quy tắc đọc:**
@@ -190,7 +190,7 @@ git merge-base --is-ancestor <implementation-sha> <main-commit-sha>
 
 Các mục 1–8 phía trên là snapshot 09/11, không phải đánh giá hiện hành. Notification đã triển khai; report/gradebook và FILE được hoàn thiện trong working tree hiện tại, xem [traceability](../traceability-matrix.md) và [test evidence](../../tests/test-evidence.md). CSV kế hoạch đã tái tạo và validator đạt. Actual giờ của nhóm vẫn chưa được cung cấp.
 
-Theo yêu cầu PM, [bộ dữ liệu mô phỏng](simulation/README.md) dùng lịch S4 làm nguồn, tổng kịch bản 135,8h so với baseline dự thảo 134h, rework giả định 1,8h, còn quỹ 16,2h. Giờ giả định đến cutoff 24/11 là 80,4h; không phải actual thật. Mọi bản ghi sau cutoff là forecast giả định. [Change-impact](change-impact-simulated.md) và [V2 proposed](baseline-v2.0-proposed.md) không thay cho event/phê duyệt của giảng viên.
+Kết quả đo giờ công, UAT và mục tiêu cập nhật qua [sổ actual](actuals-template.csv) và [bộ ca UAT](uat/README.md). Thay đổi hạn và lịch chốt dự án ghi trong [CR-29-11](change-requests/CR-29-11-deadline.md).
 
 
-Rà tính di động 24/11: [Gantt tham chiếu nguyên bản](../reference/gantt-source-resequenced.html) đã được sao lưu trong repo cùng SHA-256; các nhận xét lịch sử về file ngoài repo ở trên được giữ để chỉ rõ nguồn gốc.
+Gantt lịch sử được đối chiếu trong [Baseline V1.0](../02-planning/baseline-versions/Project-Baseline-V1.0.md). Mốc hạn của V2.0 và V3.0 lần lượt là 07/12 và 29/11/2026.

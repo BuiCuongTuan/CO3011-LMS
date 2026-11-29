@@ -4,7 +4,7 @@ Lập **09/11/2026**, trạng thái **Planned**; không có kết quả chạy �
 
 ## Phạm vi, người tham gia và môi trường
 
-QA chủ trì; BE1/BE2/FE hỗ trợ một phiên chung 1h; PM tổng hợp và liên hệ Sponsor. Dự kiến 10 sinh viên và 2 giảng viên với tài khoản thử; số người và lịch cần Sponsor thống nhất trước CP-09. Dùng dữ liệu giả lập, không dùng thông tin thật của lớp khi chưa có cơ sở sử dụng. Chuẩn bị admin, hai giảng viên có môn khác nhau, sinh viên thành viên/không thành viên, một lớp chưa có submission, một lớp có nhiều lần nộp FILE/QUIZ, bài đúng hạn/quá hạn với allowLate bật/tắt.
+QA chủ trì; BE1/BE2/FE hỗ trợ một phiên chung 1h; PM tổng hợp và liên hệ Sponsor. Dự kiến 10 sinh viên và 2 giảng viên với tài khoản thử; số người và lịch cần Sponsor thống nhất trước CP-09. Dùng tài khoản và dữ liệu kiểm thử trên môi trường riêng. Chuẩn bị admin, hai giảng viên có môn khác nhau, sinh viên thành viên/không thành viên, một lớp chưa có submission, một lớp có nhiều lần nộp FILE/QUIZ, bài đúng hạn/quá hạn với allowLate bật/tắt.
 
 Release candidate phải qua CP-08: integration/regression đã review, không lỗi Critical/High chưa xử lý. Trước phiên UAT cần CP-09, AR09, dữ liệu/backup, email OTP thử, máy/trình duyệt, version/commit và người tham gia được xác nhận. Nếu chưa đủ người hoặc môi trường không sẵn sàng, ghi Pending và lập lại lịch.
 
@@ -45,4 +45,4 @@ Mỗi ca lưu: ID, ngày/người chạy/vai trò, commit, dataset, bước th�
 
 ## Chi tiết hóa chuẩn bị UAT ngày 24/11
 
-[Dataset/hướng dẫn chạy](../../03-monitoring/simulation/uat-execution-guide.md) và [30 ca dương/âm](../../03-monitoring/simulation/uat-detailed-simulated.csv) cụ thể hóa 15 nhóm phía trên. Kết quả điền sẵn là MÔ PHỎNG theo yêu cầu PM, chưa phải thực thi UAT. Giữ cả FAIL/defect/retest và các trường real_result=NOT_RUN, real_signoff=PENDING.
+[Quy trình thực hiện UAT](../../03-monitoring/uat/README.md) và [30 ca chi tiết](../../03-monitoring/uat/uat-cases.csv) cụ thể hóa 15 nhóm trên. QA ghi kết quả, phiên bản, người chạy, bằng chứng và retest khi thực hiện.

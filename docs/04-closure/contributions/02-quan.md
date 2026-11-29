@@ -1,11 +1,20 @@
-# Contribution và reflection của Đặng Minh Quân
+# Đóng góp và phản tư của Đặng Minh Quân
 
-**MẪU MÔ PHỎNG theo vai trò BE1; chưa được thành viên xác nhận. Không dùng để khẳng định giờ làm hoặc tác giả code thực tế.**
+**Vai trò** BE1
 
-Trong kịch bản minh họa, tôi phụ trách môn học, tài liệu, bài tập FILE và dữ liệu báo cáo theo phân công. Tôi phối hợp review theo lịch S4, ghi lại các vấn đề và cập nhật remaining khi phát hiện sai lệch. Các giờ trong simulation/effort-simulated.csv là dữ liệu giả định, không phải timesheet của tôi.
+**Phân công** Phụ trách nhánh dữ liệu/API và phối hợp kiểm thử tích hợp theo phân công.
 
-Reflection dự kiến: cần kiểm chứng workflow hoàn chỉnh thay vì chỉ hoàn thành file/module riêng; review sớm giúp phát hiện sai hợp đồng và bảo vệ thời gian demo. Lần sau tôi sẽ ghi actual hằng ngày và đính kèm bằng chứng nhỏ nhưng đủ truy vết.
+## Bằng chứng đối chiếu từ Git
 
-Chuẩn bị viva: Giải thích roster, membership, timestamp và transaction. Tôi cần đọc toàn bộ SCOPE/OBJ, PBS/PFD, risk register và lịch chứ không chỉ phần được phân công.
+- test: add automated QA coverage for LMS functional requirements. [Commit aee097b](https://github.com/BuiCuongTuan/CO3011-LMS/commit/aee097b)
+- docs: add activity network checkpoints and effort estimation for task 2.4-2.6. [Commit 60c01d0](https://github.com/BuiCuongTuan/CO3011-LMS/commit/60c01d0)
+- docs(a8a-a9a): document implementation and integration. [Commit 1fb0ef0](https://github.com/BuiCuongTuan/CO3011-LMS/commit/1fb0ef0)
 
-Trước nộp, thành viên thay nội dung bằng đóng góp thật, liệt kê commit/PR/test/tài liệu, ghi giờ có nguồn và xác nhận ngày review. Trường xác nhận: **PENDING**. Không gán phần code do Codex tạo cho cá nhân khi chưa review/nhận trách nhiệm.
+## Xác nhận cá nhân và chuẩn bị viva
+
+| Nội dung | Ghi nhận |
+|---|---|
+| Trọng tâm viva | Giải thích API, migration và cách kiểm dữ liệu. |
+| Giờ thực hiện | Chờ đối chiếu bảng giờ theo hoạt động |
+| Phản tư cá nhân | Thành viên ghi một quyết định đã tham gia, kết quả, điều học được và việc sẽ cải thiện |
+| Xác nhận | Người xác nhận, ngày và bằng chứng bổ sung khi có |
