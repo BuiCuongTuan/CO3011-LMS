@@ -7,7 +7,7 @@
 - Các luồng cốt lõi của MVP đã có code trên `main` chậm nhất ngày 06/11. Ngày tích hợp OTP, môn học/tài liệu, tạo bài và nộp FILE muộn hơn các mốc tương ứng trong Gantt gốc. Code chấm điểm/phản hồi tối thiểu tích hợp sớm hơn một ngày.
 - Đến 29/11, hồ sơ ghi nhận 15 SCOPE đã triển khai, 30/30 ca UAT đạt theo báo cáo của nhóm và kết quả đo cho cả ba mục tiêu. [Phạm vi bản nộp](../submission/scope-delivery-status.md) · [Kết quả UAT và OBJ](uat/README.md)
 - Tổng giờ hoạt động thực tế do năm thành viên tự ước tính và cung cấp là **308 giờ-người**. Mục 5 ghi từng người và phạm vi đối chiếu được.
-- Hạn nộp theo V2.0 là 07/12, chuyển sớm 8 ngày lịch sang 29/11 theo V3.0. Nhóm nộp trên website của trường. Ngày nộp thực tế được cập nhật sau khi hệ thống ghi nhận bài nộp. [CR-29-11](change-requests/CR-29-11-deadline.md)
+- Ngày 16/11, giảng viên thông báo trên lớp đổi hạn nộp từ 06/12 sang 29/11, sớm hơn 7 ngày lịch. Mốc A30 của V3.0 sớm hơn lịch nội bộ V2.0 (07/12) 8 ngày lịch. Nhóm nộp trên website của trường. Ngày nộp thực tế được cập nhật sau khi hệ thống ghi nhận bài nộp. [CR-29-11](change-requests/CR-29-11-deadline.md)
 
 ## 2. Nguồn và cách đối chiếu
 
@@ -113,7 +113,55 @@ Mỗi thành viên tự ước tính và cung cấp tổng số giờ hoạt đ�
 
 Kế hoạch S4 dùng công suất 15 giờ/người/tuần, trong đó 1 giờ cho G02 và 14 giờ cho công việc, review và hỗ trợ. Nguồn [Schedule và cost S4](../02-planning/activity-network-gantt/schedule-cost.md).
 
-Số 308 giờ-người bao quát toàn dự án. Hai số 134 và 152 giờ-người chỉ bao quát phần công việc còn lại theo kế hoạch S4 tại 09/11. Hồ sơ giờ hiện có ở cấp thành viên. Sai lệch công sức theo tuần hoặc hoạt động cần số giờ thực tế cùng kỳ và cùng phạm vi kế hoạch.
+Số 308 giờ-người bao quát toàn dự án. Hai số 134 và 152 giờ-người bao quát phần công việc còn lại theo phương án S4 tại 09/11. Bảng đối chiếu theo tuần dưới đây dùng kế hoạch V3.0 cho kỳ 09–29/11.
+
+### Công sức theo tuần và hoạt động chính
+
+Các số dưới đây là **phân bổ hồi cứu đề xuất, chờ nhóm rà lại**, dựa trên trọng tâm từng tuần và tổng 308 giờ-người do thành viên cung cấp. Các cột theo người cộng đúng số đã ghi trong hồ sơ đóng góp. Hai bảng nhìn cùng một lượng công sức theo tuần và theo gói hoạt động, nên chỉ tính tổng một lần.
+
+Mỗi thành viên rà cột giờ mang tên mình trong 11 tuần và đối chiếu với hồ sơ đóng góp. Nếu đề xuất chuyển giờ giữa các tuần, cập nhật đồng thời hai tuần và các nhóm hoạt động tương ứng để tổng giờ của người đó và tổng 308 giờ-người khớp. Trạng thái hiện tại là chờ phản hồi về phân bổ chi tiết.
+
+Giờ kế hoạch 42, 30 và 52 lấy từ [Bảng giờ V3.0](../02-planning/activity-network-gantt/schedule-cost.md#1-công-suất-và-cách-sử-dụng-scenario) và đã gồm G02. V1.0 có lịch hoạt động theo ngày nhưng hồ sơ hiện có chưa đủ căn cứ để điền giờ kế hoạch cho từng tuần trước 09/11. Chênh lệch ở ba tuần cuối là chỉ báo từ phân bổ hồi cứu.
+
+| Tuần bắt đầu | Giờ kế hoạch | Cường | Quân | Khánh | Khoa | Sĩ | Giờ thực tế ước tính | Lệch so với kế hoạch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [14/09](../weekly-logs/week-2026-09-14.md) | — | 4 | 2 | 2 | 2 | 2 | 12 | — |
+| [21/09](../weekly-logs/week-2026-09-21.md) | — | 4 | 3 | 3 | 3 | 3 | 16 | — |
+| [28/09](../weekly-logs/week-2026-09-28.md) | — | 5 | 4 | 3 | 4 | 3 | 19 | — |
+| [05/10](../weekly-logs/week-2026-10-05.md) | — | 4 | 3 | 4 | 4 | 5 | 20 | — |
+| [12/10](../weekly-logs/week-2026-10-12.md) | — | 4 | 4 | 4 | 4 | 5 | 21 | — |
+| [19/10](../weekly-logs/week-2026-10-19.md) | — | 5 | 5 | 6 | 5 | 7 | 28 | — |
+| [26/10](../weekly-logs/week-2026-10-26.md) | — | 6 | 7 | 8 | 7 | 9 | 37 | — |
+| [02/11](../weekly-logs/week-2026-11-02.md) | — | 7 | 8 | 8 | 8 | 9 | 40 | — |
+| [09/11](../weekly-logs/week-2026-11-09.md) | 42 | 7 | 7 | 6 | 5 | 6 | 31 | -11 |
+| [16/11](../weekly-logs/week-2026-11-16.md) | 30 | 6 | 6 | 7 | 7 | 9 | 35 | +5 |
+| [23/11](../weekly-logs/week-2026-11-23.md) | 52 | 13 | 13 | 8 | 8 | 7 | 49 | -3 |
+| **Tổng toàn dự án** | **—** | **65** | **62** | **59** | **57** | **65** | **308** | **—** |
+| **Ba tuần 09–29/11** | **124** | **26** | **26** | **21** | **20** | **22** | **115** | **−9** |
+
+#### Hoạt động chính và mốc thực hiện
+
+Bảng ghi mốc đầu và cuối **quan sát được** trong hồ sơ, tách khỏi ngày tích hợp vào dòng chính. Đây là căn cứ để nhóm xác nhận ngày bắt đầu và ngày kết thúc thực tế của từng gói. Ô “—” là mốc chưa có dữ liệu. Ví dụ, ngày 29/11 là ngày ghi nhận kết quả UAT.
+
+| Tuần | Hoạt động chính | Mốc thực hiện đầu | Mốc thực hiện cuối | Ngày tích hợp Git | Giờ thực tế ước tính | Căn cứ |
+| --- | --- | --- | --- | --- | ---: | --- |
+| [14/09](../weekly-logs/week-2026-09-14.md) | G01 · tiếp nhận đề bài | 19/09 | 19/09 | — | 12 | CIL-00 |
+| [21/09](../weekly-logs/week-2026-09-21.md) | G01 · chuẩn bị câu hỏi làm rõ | — | — | — | 16 | Có nội dung kế hoạch tuần. Chưa ghi ngày thực hiện. |
+| [28/09](../weekly-logs/week-2026-09-28.md) | G01 · tham vấn và chốt phạm vi | 29/09 | 02/10 | — | 19 | CIL-01 đến CIL-10 |
+| [05/10](../weekly-logs/week-2026-10-05.md) | A1–A4 gốc · lập môi trường và thiết kế | — | — | — | 20 | Có cửa sổ kế hoạch 05–11/10. Chưa ghi ngày thực hiện trong tuần. |
+| [12/10](../weekly-logs/week-2026-10-12.md) | A1–A4 gốc · khởi tạo repo và hồ sơ thiết kế | 14/10 | 17/10 | 15/10 | 21 | Commit khởi tạo 14/10, cấu trúc repo 15/10 và gửi hồ sơ theo CIL-11 ngày 17/10. |
+| [19/10](../weekly-logs/week-2026-10-19.md) | A1–A4 gốc · chỉnh M1 và hoàn thiện nền tảng | 19/10 | 25/10 | 24/10 | 28 | Góp ý CIL-11, commit nền tảng và lượt gửi lại theo CIL-12. |
+| [26/10](../weekly-logs/week-2026-10-26.md) | A5 gốc · OTP và kết nối giao diện | 25/10 | 31/10 | 31/10 | 17 | Commit OTP 440cfbb, nối giao diện b41ed0a và tích hợp 85273d2. |
+| [26/10](../weekly-logs/week-2026-10-26.md) | A7 và A8b/A9b gốc · chuẩn bị môn, tài liệu và QUIZ | 31/10 | 01/11 | 05–06/11 | 20 | Commit 8962f81, 1707bbc và a0367ff. Ghép môn/tài liệu 05/11, QUIZ 06/11. |
+| [02/11](../weekly-logs/week-2026-11-02.md) | A6 và A8a–A10 gốc · tích hợp MVP FILE, tài khoản và chấm điểm | 04/11 | 06/11 | 05–06/11 | 25 | Commit 15931e2, các mốc c2eedb4 và 6506fae. |
+| [02/11](../weekly-logs/week-2026-11-02.md) | Task 2 · hoàn thiện hồ sơ lập kế hoạch trước Progress Check | 07/11 | 08/11 | 08/11 | 15 | Commit PBS/PD/PFD `555b449` ngày 07/11. Các PR #10–13 đưa đầu ra vào dòng chính ngày 08/11. |
+| [09/11](../weekly-logs/week-2026-11-09.md) | CP-06 và Increment 2 · đối chiếu kế hoạch và chuẩn bị bước tiếp theo | 09/11 | — | — | 31 | Phiên rà soát 09/11. Chưa ghi ngày kết thúc chung. |
+| [16/11](../weekly-logs/week-2026-11-16.md) | A20 và A22 · xây thông báo, kiểm tra triển khai | 21/11 | 22/11 | 23/11 | 35 | Commit 3f64eca, f00c60e, 05c3a34 và dde535a. PR #15–16 tích hợp 23/11. |
+| [23/11](../weekly-logs/week-2026-11-23.md) | A21 và A22 · báo cáo/bảng điểm, bản demo và tích hợp | 23/11 | 27/11 | 24–27/11 | 14 | CIL-13, PR #17 và các mốc tích hợp trong nhật ký tuần 11. |
+| [23/11](../weekly-logs/week-2026-11-23.md) | A23–A25 · hồi quy QA, UAT và đo mục tiêu | 28/11 | 29/11 | 28–29/11 | 18 | PR #22 và #27, log QA 28–29/11. UAT được báo cáo 29/11, ngày chạy từng ca chưa ghi riêng. |
+| [23/11](../weekly-logs/week-2026-11-23.md) | A26–A30 · rà hồ sơ và chuẩn bị bản nộp | 28/11 | 29/11 | — | 17 | Commit hồ sơ tổng kết `d3fcaa2` ngày 28/11 và các cập nhật hồ sơ ngày 29/11, gồm `9950a2e` và `81bdfd5`. Chưa ghi ngày nộp thực tế. |
+| **Tổng** | | | | | **308** | |
+
 
 ## 6. Kết quả cuối kỳ so với kế hoạch V3.0
 
@@ -143,7 +191,7 @@ Nguồn [Sổ đo OBJ](uat/objective-measurements.csv).
 | Một số module đã có code trên nhánh trước ngày vào main. A7 và QUIZ có chênh vài ngày giữa hai mốc. | Dùng ngày tích hợp để đối chiếu Gantt. Lần sau ghi riêng ngày sẵn sàng review, ngày review và ngày merge để phân tích nguyên nhân. |
 | Có xử lý xung đột tích hợp ở `faf63e0` (A7) và `b52dff3` (submission). | Hồi quy đã được ghi trong chỉ mục kiểm thử. Giờ xử lý xung đột chưa được tách riêng trong số liệu theo thành viên. |
 | Thông báo và báo cáo/bảng điểm vào dòng chính sau mốc kế hoạch 18/11. | Theo dõi kết quả cuối kỳ bằng ma trận truy vết và UAT. Tài liệu Task 2 vào Git sau một số module MVP, nên giữ các phiên bản Baseline để đối chiếu theo từng thời điểm. |
-| Hạn nộp sớm hơn 8 ngày. | Kế hoạch V3.0 dồn A26–A30 và AR11 về 28–29/11. Theo phương án giữ tải đến 27/11, tuần cuối cần bố trí thêm 8 giờ QA và 2 giờ PM. Đây là bố trí kế hoạch trong CR-29-11. |
+| Giảng viên thông báo ngày 16/11 rằng hạn nộp sớm hơn 7 ngày. | Kế hoạch V3.0 dồn A26–A30 và AR11 về 28–29/11. Theo phương án giữ tải đến 27/11, tuần cuối cần bố trí thêm 8 giờ QA và 2 giờ PM. Đây là bố trí kế hoạch trong CR-29-11. |
 | Còn giới hạn kỹ thuật và việc chuẩn bị bản nộp. | Theo dõi giới hạn lệch đồng hồ, fixture quiz và lưu giữ dữ liệu trong [nhật ký rủi ro và vấn đề](risk-issue-updates.md). QA và PM rà bản phát hành, quyền truy cập repo, hướng dẫn chạy và PDF trước khi nộp. |
 
 ## 8. Ghi nhận nộp bài

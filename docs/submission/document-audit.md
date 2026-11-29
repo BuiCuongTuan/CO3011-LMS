@@ -25,13 +25,13 @@ Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yê
 | 2.9 | Risk-response activities/effort | AR và CSV 62 ID | Có |
 | 2.10 | Feasible resource allocation | resource-plan; reservations/weekly-load S4 | Validator đạt; inputs vẫn cần owners review |
 | 2.11 | Schedule/cost/Gantt/CPM | 5 lịch, cost-phasing, CPM và Gantt | Đủ file, liên kết và phép tính kiểm tra được |
-| 2.12 | Agreement và Baseline V1.0 | V1.0, V2.0, V3.0 và agreement | Lưu lịch từng phiên bản, chờ quyết định của bên có thẩm quyền |
+| 2.12 | Agreement và Baseline V1.0 | V1.0, V2.0, V3.0 và agreement | Lưu lịch từng phiên bản. Nhóm đã chốt nội bộ V1.0 qua Zalo theo agreement. |
 | 3.1 | Working core coherent workflows | Source, build; [test 29/11](../../tests/test-evidence.md): backend 113, frontend 58, quiz 38, tổng 209 PASS sau khi sửa BUG-01 | Có triển khai và kiểm thử, nhóm báo cáo 30/30 ca UAT đạt. Chờ chốt phiên bản nộp. |
-| 3.2 | Weekly planned/actual/work/issues/actions | Nhật ký tích hợp và sổ giờ | Có nhật ký theo tuần và 308 giờ-người tổng hợp theo thành viên. Chưa có phân bổ giờ theo tuần. |
-| 3.3 | Monitor actual against V1 | Planned vs actual và log Git | Có mốc tích hợp và 308 giờ-người theo thành viên. Ngày nộp cập nhật sau khi nộp. |
+| 3.2 | Weekly planned/actual/work/issues/actions | Nhật ký tích hợp và sổ giờ | Có nhật ký theo tuần, giờ kế hoạch V3.0 cho ba tuần cuối và phân bổ hồi cứu đề xuất đủ 308 giờ-người. Giờ kế hoạch trước 09/11 chưa có căn cứ theo tuần. |
+| 3.3 | Monitor actual against V1 | Planned vs actual và log Git | Có mốc thực hiện quan sát được, ngày tích hợp riêng và phân bổ hồi cứu theo hoạt động chính. Đã đối chiếu tổng 308 giờ-người theo hồ sơ đóng góp, chờ thành viên rà phân bổ chi tiết và xác nhận các mốc còn thiếu. |
 | 3.4 | Updated risk and issues | risk-issue-updates.md | Có bằng chứng, trạng thái và người theo dõi |
 | 3.5 | Quality verification evidence | test-evidence và backend/frontend logs | Có log kiểm thử kỹ thuật và [kết quả UAT do nhóm báo cáo](../03-monitoring/uat/README.md#kết-quả-chạy-thử-do-nhóm-báo-cáo). |
-| 3.6 | Lecturer-issued change/event impact | CR-29-11 | Có tác động và phương án. Hạn do PM ghi nhận, nguồn quyết định của giảng viên cập nhật khi có |
+| 3.6 | Lecturer-issued change/event impact | CR-29-11 | Giảng viên thông báo trên lớp ngày 16/11, đổi hạn từ 06/12 sang 29/11. CR-29-11 ghi phương án, tác động và các việc đã áp dụng. |
 | 3.7 | Revised baseline if approved change requires it | Baseline V1.0, V2.0, V3.0 | Có lịch phiên bản, ghi quyết định phê duyệt theo bằng chứng |
 | 3.8 | Lower-level plan khi rõ chi tiết | CR-29-11 và V3.0 | Có chi tiết lịch, người và cổng kiểm soát |
 | 4.1 | Product/demo và scope completed/partial/deferred/removed | scope-delivery-status; runbook; PDF | Có phân loại phạm vi và phản hồi demo ngày 23/11 theo CIL-13. Chờ chốt phiên bản nộp và nộp qua website của trường |
@@ -61,4 +61,4 @@ Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yê
 
 Đối chiếu các đầu mục theo [checklist nộp](ready-checklist.md) và lưu ngày, nguồn kiểm tra cho từng lần cập nhật.
 
-Còn chờ quyết định baseline, quyền truy cập repo, phiên bản release, diễn tập và thông tin nộp trên LMS.
+Còn cần xác minh quyền truy cập repo, phiên bản release, diễn tập và thông tin nộp trên LMS.
