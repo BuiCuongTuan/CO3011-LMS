@@ -1,0 +1,25 @@
+npm notice run lms-react-ts@1.0.0 test
+npm notice run vitest run
+
+ RUN  v2.1.9 <repo>/frontend
+
+ ✓ src/pages/lecturer/gradebookExcel.test.tsx (2 tests) 76ms
+ ✓ src/pages/lecturer/Gradebook.test.tsx (8 tests) 455ms
+ ✓ src/modules.test.tsx (7 tests) 1028ms
+   ✓ A6 account management UI > creates an invited student through API and reloads persisted list 546ms
+ ✓ src/pages/student/FileSubmissionPanel.test.tsx (7 tests) 143ms
+ ✓ src/notifications.test.tsx (4 tests) 251ms
+ ✓ src/pages/admin/AdminCourseImport.test.tsx (6 tests) 159ms
+ ✓ src/pages/lecturer/ManageAssignmentModal.test.tsx (6 tests) 260ms
+ ✓ src/qa-ui.test.tsx (4 tests) 14ms
+ ✓ src/pages/lecturer/Roster.test.tsx (4 tests) 20ms
+ ✓ src/pages/student/StudentDetail.test.tsx (2 tests) 34ms
+ ✓ src/components/DemoRoleSwitcher.test.tsx (3 tests) 23ms
+ ✓ src/components/assignmentCounts.test.tsx (3 tests) 5ms
+ ✓ src/data/deadline.test.tsx (2 tests) 1ms
+
+ Test Files  13 passed (13)
+      Tests  58 passed (58)
+   Start at  13:08:46
+   Duration  3.86s (transform 475ms, setup 0ms, collect 902ms, tests 2.47s, environment 247ms, prepare 66ms)
+

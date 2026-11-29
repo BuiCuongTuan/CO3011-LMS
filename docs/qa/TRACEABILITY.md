@@ -42,7 +42,7 @@ Mapping theo Excel GroupSubmit v2 và source ban đầu; kết quả các test l
 | TC-36 | `backend/src/qa-functional.integration.test.ts` | GV sửa bài trong môn; không sửa bài ngoài môn | PASS |
 | TC-37 | `backend/src/qa-functional.integration.test.ts` | Sửa metadata và xóa tài liệu | PASS |
 | TC-38 | `backend/src/qa-functional.integration.test.ts` | GV ngoài môn/SV không được thay đổi tài liệu | PASS |
-| TC-39 | `backend/src/qa-workflow.integration.test.ts`<br>`frontend/src/qa-ui.test.tsx` | API PASS; UI FAIL: đồng hồ client nhanh làm vô hiệu hóa input file | FAIL (UI); PASS (API) |
+| TC-39 | `backend/src/qa-workflow.integration.test.ts`<br>`frontend/src/qa-ui.test.tsx` | API PASS; UI FAIL trước fix: đồng hồ client nhanh làm vô hiệu hóa input file | PASS sau fix BUG-01 ngày 29/11/2026 (trước đó FAIL UI, PASS API) |
 | TC-40 | `backend/src/qa-workflow.integration.test.ts` | FILE/QUIZ trước/sau hạn, fixture clock_timestamp | PASS |
 | TC-41 | `backend/src/qa-final.integration.test.ts` | QUIZ quá hạn theo allowLate và lịch sử | PASS |
 | TC-42 | `backend/src/qa-workflow.integration.test.ts` | QUIZ 5 rồi 10 điểm, lưu hai attempts | PASS |
