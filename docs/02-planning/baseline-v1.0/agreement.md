@@ -1,32 +1,28 @@
-# Task 2.12(b) - Review và thỏa thuận baseline
+# Task 2.12(b) – Rà soát và thống nhất Baseline V1.0
 
-PM đã xác nhận trong chat: **Khoa làm FE, mỗi người khoảng 15h/tuần**. Đây chỉ là xác nhận dữ liệu nguồn lực, không phê duyệt estimates/lịch/cost/baseline. Theo cập nhật mới nhất, kế hoạch không giảm công suất cố định; giờ trong ngày cần nhóm thống nhất.
+Nhóm 1 đã chốt nội bộ [Baseline V1.0](../baseline-versions/Project-Baseline-V1.0.md) qua nhóm Zalo của dự án CO3011-LMS. PM ghi nhận kết quả thống nhất làm căn cứ để nhóm theo dõi phạm vi, phân công và tiến độ. Mốc ghi nhận trong hồ sơ nhóm là **06/11/2026**.
 
-| Nội dung trình review | Quyết định cần có                                                       | Trạng thái                                                                    |
-| --------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Phân công/reviewer    | Owners nhận việc và đủ kỹ năng                                          | Chờ team; Khoa FE đã được PM xác nhận                                         |
-| Estimate và tiền đề   | Review giờ từng ID; xác định 34 ID tiền đề đã đạt với evidence          | Chờ                                                                           |
-| Công suất             | Xác nhận 14h ròng/tuần, giờ trong ngày và các lịch hẹn ngoài nhóm       | Chờ phần giả định                                                             |
-| Deadline/phạm vi | Đối chiếu V1.0, V2.0 và hạn V3.0 ngày 29/11/2026 | Cần xác nhận lịch ngoài ngày làm việc, các cổng và phiên bản bàn giao |
-| Cost                  | Xác nhận công sức/quỹ dự phòng và phương án local/free-tier theo CON-03 | Chờ                                                                           |
-| Quality/UAT           | Mẫu người, giờ tham gia, phương pháp đo, authority CP                   | Chờ                                                                           |
-| Phát hành V1.0        | Approved/with conditions/rejected; ngày hiệu lực                        | Chưa approved                                                                 |
+| Nội dung | Ghi nhận |
+| --- | --- |
+| Phiên bản đối chiếu | Baseline V1.0 lưu phạm vi và lịch gốc dùng để so sánh kế hoạch với thực tế. |
+| Phân công và công suất | Nhóm đối chiếu theo vai trò tại V1.0. Khoa phụ trách FE. Mức khoảng 15 giờ/người/tuần là giả định lập kế hoạch. |
+| Ước lượng, chi phí và chất lượng | Các mức công sức, dự phòng và tiêu chí kiểm tra được lưu trong hồ sơ kế hoạch. Kết quả thực hiện được ghi trong nhật ký và hồ sơ kiểm thử. |
+| Trạng thái | Đã chốt nội bộ qua nhóm Zalo. Xác nhận của giảng viên chưa được ghi nhận trong hồ sơ Baseline V1.0. |
 
-## Quyết định thực tế
+## Thành viên tại thời điểm V1.0
 
-| Người / vai trò                                    | Ý kiến/quyết định            | Ngày  | Evidence/chữ ký/link |
-| -------------------------------------------------- | ---------------------------- | ----- | -------------------- |
-| Bùi Tuấn Cường - PM                                | Ghi nhận quyết định baseline | 06/11 | Đã có                |
-| Đặng Minh Quân - BE1                               | Đã nhận việc/estimate/lịch   | 06/11 | Đã có                |
-| Nguyễn Gia Khánh - BE2                             | Đã nhận việc/estimate/lịch   | 06/11 | Đã có                |
-| Nguyễn Trần Đức Duy Khoa - FE                      | Đã estimate/lịch             | 06/11 | Đã có                |
-| Lê Nguyễn Văn Sĩ - QA                              | Đã nhận việc/quality/UAT     | 06/11 | Đã có                |
-| Thầy Nguyễn Minh Tâm / đại diện ủy quyền - Sponsor | Chờ quyết định               | 06/11 | —                    |
+| Thành viên | Vai trò |
+| --- | --- |
+| Bùi Tuấn Cường | PM |
+| Đặng Minh Quân | BE1 |
+| Nguyễn Gia Khánh | BE2 |
+| Nguyễn Trần Đức Duy Khoa | FE |
+| Lê Nguyễn Văn Sĩ | QA |
 
-PM ghi đúng ý kiến, điều kiện còn mở và evidence. Nếu từ chối, giữ hồ sơ đã trình và mở Change Request. Khi duyệt lưu commit/hash, ngày hiệu lực và bản đã trình để so sánh Task 3/4.
-
-Giữ quyết định và ngày ghi nhận theo từng phiên bản. Hạn nộp hiện hành theo V3.0 là **29/11/2026**. Ghi xác nhận của nhóm và Sponsor tại bảng quyết định khi có bằng chứng.
+Nguồn ghi nhận thỏa thuận là trao đổi chung trong nhóm Zalo do PM cung cấp.
 
 ## Các mốc phiên bản
 
-[Baseline V1.0](../baseline-versions/Project-Baseline-V1.0.md) giữ lịch gốc. Hạn hoàn tất [V2.0](../baseline-versions/Project-Baseline-V2.0.md) là 07/12/2026 và [V3.0](../baseline-versions/Project-Baseline-V3.0.md) là 29/11/2026 theo thông tin PM cung cấp. Các bản ghi trong bảng quyết định phía trên giữ theo thời điểm ghi nhận.
+- [V1.0](../baseline-versions/Project-Baseline-V1.0.md) lưu phạm vi và lịch gốc.
+- [V2.0](../baseline-versions/Project-Baseline-V2.0.md) ghi mốc hoàn tất **07/12/2026** và cập nhật phân công từ phiên bản này.
+- [V3.0](../baseline-versions/Project-Baseline-V3.0.md) ghi hạn nộp **29/11/2026** theo [CR-29-11](../../03-monitoring/change-requests/CR-29-11-deadline.md). Nhóm nộp bài qua website của trường để giảng viên tiếp nhận và chấm.

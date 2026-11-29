@@ -4,7 +4,7 @@
 
 **Hạn hoàn tất và nộp theo V3.0** 29/11/2026
 
-**Repository** [BuiCuongTuan/CO3011-LMS](https://github.com/BuiCuongTuan/CO3011-LMS)
+**Repository** [BuiCuongTuan/CO3011-LMS](https://github.com/BuiCuongTuan/CO3011-LMS) · **Nhánh nộp** `main`
 
 | Thành phần | Tài liệu | Trạng thái |
 |---|---|---|

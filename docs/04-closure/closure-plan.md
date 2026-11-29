@@ -4,7 +4,7 @@ Cập nhật ngày 29/11/2026. Đây là dự án môn học CO3011. PM điều 
 
 | Hạng mục | Người chuẩn bị / nhận | Tiêu chí và bằng chứng | Trạng thái thật |
 |---|---|---|---|
-| Source/release | Owner module → PM/QA | Commit/tag chính xác, repo người chấm truy cập được, không thiếu file untracked | Chờ chốt release |
+| Source/release | Owner module → PM/QA | Commit hoặc tag của bản nộp trên nhánh `main`, repo người chấm truy cập được, không thiếu file untracked | Chờ chốt release |
 | Database/files | BE1/BE2 → người chạy demo | Schema/migration, dữ liệu demo, kho file private; xác minh sau restart | Có script/test; cần áp dụng DB demo |
 | Runbook/demo | PM/QA → người chấm | Cài máy sạch, OTP, FILE, QUIZ, chấm, report, notification; có phương án local dự phòng | Đã gửi demo và hướng dẫn ngày 23/11. [CIL-13](../01-initiation/client-interaction-log.md) ghi nhận thầy đã trải nghiệm website. Kiểm tra lại bản phát hành trước khi nộp. |
 | Kiểm thử và mục tiêu | QA → PM | Phiên bản kiểm thử, kết quả UAT, lỗi và kiểm tra lại, số đo OBJ | Nhóm báo cáo [30/30 ca UAT đạt](../03-monitoring/uat/README.md#kết-quả-chạy-thử-do-nhóm-báo-cáo). Đã ghi [số đo hiện có](../03-monitoring/uat/objective-measurements.csv). Thời gian tổng hợp trạng thái nộp bài giảm khoảng 90%. |

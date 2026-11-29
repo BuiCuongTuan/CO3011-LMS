@@ -31,7 +31,7 @@ Terminal 1: `npm.cmd --prefix backend run dev`. Terminal 2: `npm.cmd --prefix fr
 
 ## Checklist release và dự phòng
 
-Chốt commit/tag sau review; kiểm repo từ tài khoản người nhận, .env không tracked, migrations và seed/import phù hợp, file vẫn tải sau restart, OTP email thật nhận được, không có lỗi Critical/High. Nếu cloud ngủ hoặc mất mạng, dùng local DB đã chuẩn bị và log/screenshot thật dự phòng. Không giả kết quả live hoặc UAT. Hiện local DB từng trả ECONNREFUSED; cần khởi động/cấu hình lại trước rehearsal. Việc release/push/nộp LMS chưa được thực hiện tự động bởi các script này.
+Chốt commit/tag bản nộp trên nhánh `main` sau review; kiểm repo từ tài khoản người nhận, .env không tracked, migrations và seed/import phù hợp, file vẫn tải sau restart, OTP email thật nhận được, không có lỗi Critical/High. Nếu cloud ngủ hoặc mất mạng, dùng local DB đã chuẩn bị và log/screenshot thật dự phòng. Không giả kết quả live hoặc UAT. Hiện local DB từng trả ECONNREFUSED; cần khởi động/cấu hình lại trước rehearsal. Việc release/push/nộp LMS chưa được thực hiện tự động bởi các script này.
 
 
 Repo: [BuiCuongTuan/CO3011-LMS](https://github.com/BuiCuongTuan/CO3011-LMS). Kết nối GitHub ngày 24/11 trả 404; chưa xác minh được người chấm có quyền truy cập. Kiểm bằng tài khoản người nhận trước nộp.

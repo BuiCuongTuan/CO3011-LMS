@@ -17,7 +17,7 @@ Lịch S4 ban đầu ghi demo ngày 07/12 và hoàn tất hồ sơ ngày 09/12. 
 | DOC-24-11 | PM yêu cầu hoàn thiện hồ sơ và bằng chứng | Hoàn thiện report/gradebook, khôi phục CSV, bổ sung hồ sơ kiểm thử, bàn giao và báo cáo | Code/docs chờ review; không coi là approval baseline |
 | CR-26-11-EXCEL | PM bổ sung chức năng ngày 26/11; phiếu lập hồi cứu 29/11 | Thêm nút xuất Excel bảng điểm cho giảng viên (chỉ frontend, dùng API bảng điểm sẵn có, thêm `exceljs`). Vượt loại trừ EX-05 ở phần Excel, không làm PDF, 15 SCOPE không đổi. Có test TC-46. Xem [phiếu thay đổi](03-monitoring/change-requests/CR-26-11-excel-export.md) | Đã tích hợp. Chưa có xác nhận của Sponsor |
 | DOC-29-11-SCOPE-03 | PM ghi nhận thống nhất nội bộ nhóm ngày 29/11/2026 | Làm rõ GV xem môn/lớp được giao và quản lý nghiệp vụ trong phạm vi được giao. Cập nhật thông tin môn thuộc Admin. Đồng bộ ma trận, phạm vi bàn giao và UAT-03 với source hiện hành. | Đã ghi nhận thống nhất nội bộ nhóm. Chưa có xác nhận riêng của Sponsor trong hồ sơ. |
-| CR-29-11 | PM cập nhật hạn 29/11/2026 | Hạn hoàn tất và nộp sớm hơn V2.0 8 ngày. Xem [phân tích tác động](03-monitoring/change-requests/CR-29-11-deadline.md) và [V3.0](02-planning/baseline-versions/Project-Baseline-V3.0.md). | Đã ghi nhận trong kế hoạch. Ngày hiệu lực và quyết định của bên có thẩm quyền cập nhật theo hồ sơ. |
+| CR-29-11 | Giảng viên thông báo trên lớp ngày 16/11/2026, đổi hạn nộp 06/12 thành 29/11 | Hạn nộp sớm hơn 7 ngày. So với mốc nội bộ V2.0 ngày 07/12, lịch A30 rút 8 ngày. Xem [phân tích tác động](03-monitoring/change-requests/CR-29-11-deadline.md). | Nhóm áp dụng [V3.0](02-planning/baseline-versions/Project-Baseline-V3.0.md), ưu tiên tích hợp và kiểm thử, chuẩn bị hồ sơ song song và nộp qua website trường. |
 
 ## CR-V2-ROLE
 

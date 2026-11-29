@@ -1,14 +1,14 @@
-# Bài học từ quá trình hoàn thiện LMS
+# Bài học từ quá trình thực hiện LMS
 
-Ngày 24/11/2026. Bài học dưới đây dựa trên quan sát code/hồ sơ và kết quả công cụ; phần định lượng effort của nhóm chưa có dữ liệu thật. Đây là nội dung để nhóm review, không tự nhận đã diễn ra cuộc họp closure.
+Tổng hợp ngày **29/11/2026** từ nhật ký dự án, kết quả kiểm thử và hồ sơ đóng góp của Nhóm 1. Nhánh nộp là **`main`**. Nhóm nộp báo cáo và liên kết mã nguồn qua website của trường.
 
-| Quan sát có căn cứ | Bài học và thay đổi nên áp dụng |
-|---|---|
-| Bảng điểm có giao diện nhưng thiếu API thật; metadata UI từng dùng mảng submission rỗng | Definition of Done cần workflow UI–API–DB và ca roster chưa nộp; không đếm màn hình để suy độ hoàn thành |
-| Retry sau mất mạng có thể tạo attempt mới | Thiết kế requestId từ đầu; lưu mọi attempt và kiểm retry sau deadline |
-| CSV kế hoạch không có dù tài liệu có link | Commit các đầu ra cần review hoặc có generator/validator tái tạo; kiểm link trước khi nộp |
-| Tài liệu 09/11 vẫn ghi notification thiếu sau khi module đã triển khai | Giữ snapshot lịch sử và thêm update có ngày/version, không lặng lẽ đổi baseline |
-| Chưa có timesheet/UAT thật | Thu actual theo ngày/activity ngay khi làm; dùng mẫu ngắn và reviewer xác nhận mỗi tuần |
-| Full integration phát hiện lỗi cấu hình module mới và truy vấn aggregate | Kiểm full app bootstrap, RBAC và PostgreSQL thật bên cạnh test unit/UI |
+| Quan sát trong dự án | Bài học áp dụng cho dự án sau |
+| --- | --- |
+| Nhóm tích hợp luồng FILE và chấm điểm trước khi hoàn thiện QUIZ, thông báo và bảng điểm. | Giữ cách triển khai theo increment. Với mỗi luồng, kiểm tra xuyên suốt từ giao diện qua API đến dữ liệu trước khi mở rộng phạm vi. |
+| Báo cáo trạng thái nộp cần đối chiếu danh sách cả lớp, gồm cả người chưa nộp. Trong mẫu đối chiếu, LMS giảm thời gian xem đủ trạng thái từ khoảng 5 phút xuống 30 giây. | Chuẩn bị sẵn bộ dữ liệu kiểm tra và đo cùng một đầu ra trên hai quy trình. Đưa các trường hợp chưa nộp, điểm 0 và chưa chấm vào bộ kiểm tra bảng điểm. |
+| Retry sau mất mạng có thể tạo lượt nộp trùng. BUG-01 cũng cho thấy đồng hồ thiết bị ảnh hưởng đến việc mở form nộp. | Kiểm tra retry bằng cùng request ID và kiểm tra ranh giới hạn nộp trên cả giao diện lẫn máy chủ. Ghi rõ giới hạn kỹ thuật còn lại khi tổng kết. |
+| Báo cáo đầu kỳ từng ghi thiếu thông báo và bảng điểm. Hai module được tích hợp ngày 23 và 24/11. | Giữ mốc báo cáo cũ để đối chiếu. Cập nhật trạng thái, ngày tích hợp và nguồn đối chiếu khi xuất bản báo cáo cuối kỳ. |
+| Sau khi giảng viên thông báo ngày 16/11 đổi hạn nộp từ 06/12 sang 29/11, nhiều việc rà soát, demo và hoàn thiện hồ sơ tập trung vào cuối tuần. | Chuẩn bị trước runbook, bảng số liệu và bản PDF. Dành thời gian cuối cho chạy thử đúng commit trên nhánh nộp, kiểm tra quyền truy cập và kiểm tra các liên kết. |
+| Nhóm báo cáo 30/30 ca UAT đạt và ghi tổng 308 giờ-người do năm thành viên tự ước tính và cung cấp. Số giờ đang được tổng hợp theo thành viên. | Ghi công sức theo tuần và hoạt động chính ngay trong nhật ký. Khi tổng kết UAT, lưu kết quả từng ca và số đo theo đúng tiêu chí đã đặt. |
 
-Giữ giao phần FILE trước QUIZ, review giao dịch và kiểm quyền truy cập. Thực hiện diễn tập trên database dành cho bàn giao, chốt tiêu chí chấp nhận trước tích hợp và thu bằng chứng theo tuần.
+Nguồn đối chiếu [Planned vs Actual](../03-monitoring/planned-vs-actual.md), [UAT và số đo OBJ](../03-monitoring/uat/README.md), [nhật ký rủi ro và vấn đề](../03-monitoring/risk-issue-updates.md) và [kế hoạch nộp](closure-plan.md).

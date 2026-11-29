@@ -1,10 +1,10 @@
 # Task 2 - Đối chiếu đề gốc và hướng dẫn review
 
-Ngày cập nhật: **09/11/2026**. Nguồn yêu cầu: `CO3011_Assignment_2026 (1).pdf` trong folder QLDAPM, trang 4 (Task 2), trang 5 (Mandatory Traceability), trang 6 (Assessment), trang 7 (Submission và AI). Không tự gán hạn Milestone 2 vì đề nói ngày cụ thể do LMS công bố.
+Rà lần đầu **09/11/2026**, cập nhật trạng thái hồ sơ **29/11/2026**. Nguồn yêu cầu: `CO3011_Assignment_2026 (1).pdf` trong folder QLDAPM, trang 4 (Task 2), trang 5 (Mandatory Traceability), trang 6 (Assessment), trang 7 (Submission và AI). Không tự gán hạn Milestone 2 vì đề nói ngày cụ thể do LMS công bố.
 
 Đề yêu cầu **ít nhất 5 PD**; hồ sơ hiện có 5 PD nên đáp ứng số lượng. Đề không bắt buộc mô tả toàn bộ sản phẩm bằng PD riêng. Đề không yêu cầu toàn bộ UAT đã thực thi ở Task 2; Task 2 cần kế hoạch chất lượng và thỏa thuận baseline. Bằng chứng UAT thực tế thuộc giai đoạn thực thi.
 
-| Mục | Yêu cầu của đề (diễn giải) | Hồ sơ / bằng chứng | Đánh giá ngày 09/11 |
+| Mục | Yêu cầu của đề (diễn giải) | Hồ sơ / bằng chứng | Đánh giá hồ sơ |
 |---|---|---|---|
 | 2.1 | PBS, phân biệt deliverable và intermediate | [PBS/PFD](pbs-pfd.md) | Có |
 | 2.2 | Ít nhất 5 PD, đủ 7 trường | [5 PD](pbs-pfd.md#task-22-bảng-mô-tả-sản-phẩm-product-descriptions--pds) | Có |
@@ -17,15 +17,15 @@ Ngày cập nhật: **09/11/2026**. Nguồn yêu cầu: `CO3011_Assignment_2026 
 | 2.9 | Đưa công việc ứng phó vào mạng và effort | 11 AR, 23 ĐCN, các cạnh AR được đưa vào CSV | Có |
 | 2.10 | Nguồn lực thực tế, part-time, thi/việc ngoài, nguồn lực chung; lịch khả thi | [Nguồn lực](resource-plan.md), lịch S2/S4 và tải từng tuần | V3.0 áp dụng hạn 29/11. Tuần cuối cần xác nhận giờ QA/PM và lịch cuối tuần. Giữ tải S4 để đối chiếu. |
 | 2.11 | Schedule và cost baseline: ngày từng activity, dependency, milestone, Gantt, critical path | [Lịch/chi phí](activity-network-gantt/schedule-cost.md), CSV, CPM, Gantt HTML | Có bản tính để review; cần quyết định xử lý mốc |
-| 2.12 | Review chất lượng, team/client agreement, thiết lập V1.0 | [Baseline](baseline-versions/Project-Baseline-V1.0.md), [quality review](baseline-v1.0/quality-review.md), [agreement](baseline-v1.0/agreement.md) | Bản nháp đầy đủ cấu phần; **chưa có agreement thật** |
-| Truy vết bắt buộc | Objective → product → activity → resource → risk → test → checkpoint | [Ma trận](../traceability-matrix.md) | Đã điền 15 SCOPE; liên kết test chưa đồng nghĩa PASS |
+| 2.12 | Review chất lượng, team/client agreement, thiết lập V1.0 | [Baseline](baseline-versions/Project-Baseline-V1.0.md), [quality review](baseline-v1.0/quality-review.md), [agreement](baseline-v1.0/agreement.md) | Baseline V1.0 đã được nhóm chốt nội bộ qua Zalo, ghi nhận ngày 06/11/2026 theo agreement. Hồ sơ chưa ghi nhận xác nhận của giảng viên. |
+| Truy vết bắt buộc | Objective → product → activity → resource → risk → test → checkpoint | [Ma trận](../traceability-matrix.md) | Có 15 SCOPE, đối chiếu phiếu UAT và số đo OBJ. Nhóm báo cáo 30/30 ca UAT đạt. |
 
 ## Những việc còn phải xác nhận để hoàn thành Task 2
 
 1. PM và owners xác nhận effort còn lại, các đầu vào đã đạt và công suất giờ trong ngày; không dùng code hiện có thay cho biên bản PASS.
 2. Rà [V3.0](baseline-versions/Project-Baseline-V3.0.md): giữ đủ các cổng, xác nhận tải cuối tuần và lịch UAT/demo, chốt A30 ngày 29/11. S4 là dữ liệu đối chiếu cho phân bổ ban đầu.
 3. Review baseline công sức và quỹ dự phòng; tiền mặt kế hoạch 0 VND theo phương án local/free-tier của CON-03, không tự gán đơn giá nhân công hoặc mua dịch vụ.
-4. Lưu ý kiến thật của nhóm và Sponsor vào agreement; chỉ khi đó mới phát hành V1.0-approved.
+4. Dùng agreement làm nguồn ghi nhận việc nhóm chốt V1.0 qua Zalo. Cập nhật riêng ý kiến của giảng viên khi có.
 
 ## Phân biệt estimate, actual và lịch sử
 

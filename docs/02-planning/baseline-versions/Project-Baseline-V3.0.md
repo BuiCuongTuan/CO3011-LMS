@@ -8,7 +8,7 @@
 
 ## 1. Phạm vi và tác động của đổi hạn
 
-Hạn nộp chuyển từ 07/12/2026 sang 29/11/2026, sớm hơn **8 ngày lịch**. V3.0 kế thừa mạng A01–A30, 15 SCOPE, 3 mục tiêu và 5 mục loại trừ từ V2.0. Nhóm ưu tiên đóng các hạng mục kiểm thử, nghiệm thu, phát hành và hồ sơ trong cửa sổ rút ngắn.
+Ngày **16/11/2026**, giảng viên thông báo trên lớp đổi hạn nộp từ **06/12/2026** sang **29/11/2026**, sớm hơn **7 ngày lịch**. So với mốc **07/12/2026** trong lịch nội bộ V2.0, mốc A30 của V3.0 sớm hơn **8 ngày lịch**. Xem [CR-29-11](../../03-monitoring/change-requests/CR-29-11-deadline.md). V3.0 kế thừa mạng A01–A30, 15 SCOPE, 3 mục tiêu và 5 mục loại trừ từ V2.0. Nhóm ưu tiên đóng các hạng mục kiểm thử, nghiệm thu, phát hành và hồ sơ trong cửa sổ rút ngắn.
 
 Theo thống nhất nội bộ được ghi trong nhật ký thay đổi ngày 29/11, **SCOPE-03** cho phép giảng viên xem môn, lớp và danh sách được giao, đồng thời thao tác nghiệp vụ trong môn được phân công. **Admin** cập nhật tên và thông tin khác của môn. UAT-03 kiểm cả quyền được phép và việc hệ thống chặn GV sửa thông tin môn. Căn cứ thay đổi là `DOC-29-11-SCOPE-03`.
 
@@ -23,7 +23,7 @@ Lịch dưới đây dùng các cửa sổ đến 27/11 của V2.0 làm mốc đ
 | A18–A21 | 09–18/11 | 09–18/11 | QUIZ, thông báo, thống kê và bảng điểm sẵn sàng tích hợp |
 | A22–A23 | 19–25/11 | Đến 25/11 | Bản tích hợp, smoke test và báo cáo hồi quy |
 | A24, AR09, A25 | 10–12/11 và 25–27/11 | Đóng A25.3 trước hết 27/11 | Kịch bản, kết quả UAT, lỗi và retest |
-| A26 | 30/11 | 28/11 | Có quyết định nghiệm thu và bằng chứng sau UAT |
+| A26 | 30/11 | 28/11 | Rà soát nội bộ kết quả UAT, số đo OBJ và các lỗi còn mở |
 | A27 | 30/11–01/12 | 28/11, sau A26 | Gói phát hành, SHA, dữ liệu và hướng dẫn chạy |
 | AR11 | 01–02/12 | 28/11, sau A27 | Diễn tập gói phát hành và kiểm tra đường lui demo |
 | A28 | 03/12 | 28/11, sau AR11 | Trình diễn, lưu phản hồi và bằng chứng với bên tham gia |
@@ -284,7 +284,7 @@ Trước khi khóa lịch V3.0, PM kiểm tra riêng khả dụng của QA, bên
 
 | Nội dung | Căn cứ hoặc xác nhận | Ngày hiệu lực và bằng chứng |
 |---|---|---|
-| Hạn 29/11/2026 | Mốc do PM cung cấp cho V3.0 | Bổ sung nguồn thông báo khi có |
+| Hạn 29/11/2026 | Thông báo trực tiếp của giảng viên trên lớp | 16/11/2026 · CIL-14 và CR-29-11 |
 | Quy tắc phân quyền SCOPE-03 | Nhóm thống nhất nội bộ | 29/11/2026 · DOC-29-11-SCOPE-03 |
 | Lịch ngoài ngày làm việc và hiệu lực phiên bản | Cần ghi nhận quyết định của bên liên quan | — |
 
