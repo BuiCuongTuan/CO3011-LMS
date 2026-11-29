@@ -1,7 +1,8 @@
 ﻿objective,indicator,threshold,sample_id,measurement_date,tester,release_sha,manual_seconds,system_seconds,matched,total,result,evidence
-OBJ-01,Tìm và tải tài liệu trong dưới 60 giây,≥90%
-OBJ-01,Quyền hiển thị tài liệu đúng theo lớp,100%
-OBJ-02,Giảm thời gian tổng hợp danh sách so với thủ công,≥50%
-OBJ-02,Điểm QUIZ trả đúng sau khi nộp,100%
-OBJ-03,Dấu thời gian và nhãn nộp đúng,100%
-OBJ-03,"Điểm, phản hồi và thông báo đúng sau chấm",100%
+OBJ-01,Tìm và tải tài liệu trong dưới 60 giây,≥90%,5 sinh viên,,,,,,5,5,100% hoàn thành dưới 60 giây. Đạt trong mẫu.,
+OBJ-01,Quyền hiển thị tài liệu đúng theo lớp,100%,10 trường hợp phân quyền,,,,,,10,10,100%. Đạt trong mẫu.,
+OBJ-02,Giảm thời gian tổng hợp trạng thái nộp bài so với thủ công,≥50%,Trạng thái đã nộp/chưa nộp của bài tập,,,,300,30,,,"Excel thủ công khoảng 5 phút. LMS xem đủ trạng thái trong 30 giây. Giảm khoảng 90%, đạt ngưỡng ≥50%.",
+OBJ-02,Phép đo tham khảo: thời gian nhập danh sách sinh viên (Excel/JSON),,Danh sách 10 sinh viên,,,,600,>300,,,Nhập thủ công bằng Excel so với nhập JSON trên LMS. Mức giảm dưới 50% theo thời gian báo cáo.,
+OBJ-02,Điểm QUIZ trả đúng sau khi nộp,100%,4 lượt nộp QUIZ,,,,,,4,4,100% đúng điểm. Đạt về độ chính xác trong mẫu.,
+OBJ-03,Dấu thời gian và nhãn nộp đúng,100%,6 bài nộp,,,,,,6,6,100% đúng dấu thời gian và nhãn đúng hạn/trễ hạn. Đạt trong mẫu.,
+OBJ-03,"Điểm, phản hồi và thông báo đúng sau chấm",100%,6 lượt chấm bài,,,,,,6,6,"100% đúng điểm, phản hồi và thông báo. Đạt trong mẫu.",

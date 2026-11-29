@@ -25,6 +25,6 @@ PM xác nhận hạn nộp toàn bộ dự án 09/12; đã lập S4 với review
 
 ## Phiên hoàn thiện ngày 24/11/2026
 
-Các mục FILE UI/API, kiểm thử, ReportsModule, Gradebook và dữ liệu dashboard được đối chiếu theo [chỉ mục kiểm thử](../../tests/test-evidence.md). Nhập giờ thực hiện được xác nhận qua [sổ actual](../03-monitoring/actuals-template.csv).
+Các mục FILE UI/API, kiểm thử, ReportsModule, Gradebook và dữ liệu dashboard được đối chiếu theo [chỉ mục kiểm thử](../../tests/test-evidence.md). Xem [sổ giờ](../03-monitoring/actuals-template.csv) để đối chiếu tổng giờ thực tế theo thành viên.
 
 Hạn nộp hiện hành xem [Baseline V3.0](../02-planning/baseline-versions/Project-Baseline-V3.0.md), ngày **29/11/2026**.

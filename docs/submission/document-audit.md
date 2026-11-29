@@ -9,7 +9,7 @@ Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yê
 | 1.1 | Brief và consultation/CIL | M1 mục 1; [CIL-00 đến CIL-13](../01-initiation/client-interaction-log.md) | Có brief, làm rõ phạm vi, góp ý hồ sơ và phản hồi sau khi giảng viên trải nghiệm demo |
 | 1.2 | Bối cảnh, vấn đề, giả định, constraints | M1 mục 2 | Có nội dung nguồn |
 | 1.3 | Benefit/disbenefit/cost/go-no-go | M1 mục 3; báo cáo PDF mục 1 | Có; không bắt buộc NPV/IRR khi thiếu cơ sở phù hợp |
-| 1.4 | Scope/exclusions/OBJ/measure | M1 mục 4; 15 SCOPE/3 OBJ/5 EX | Có; số đo đạt thật chưa có |
+| 1.4 | Scope/exclusions/OBJ/measure | M1 mục 4; 15 SCOPE/3 OBJ/5 EX | Có ngưỡng và kết quả đo do nhóm cung cấp |
 | 1.5 | Authority và escalation | M1 mục 5 | Có quy định; không tạo quyết định mới |
 | 1.6 | Stakeholder analysis | M1 mục 6 | Có |
 | 1.7 | Standards/roles/communication | M1 mục 7; resource-plan | Có phân công; contribution cần cá nhân review |
@@ -26,20 +26,20 @@ Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yê
 | 2.10 | Feasible resource allocation | resource-plan; reservations/weekly-load S4 | Validator đạt; inputs vẫn cần owners review |
 | 2.11 | Schedule/cost/Gantt/CPM | 5 lịch, cost-phasing, CPM và Gantt | Đủ file, liên kết và phép tính kiểm tra được |
 | 2.12 | Agreement và Baseline V1.0 | V1.0, V2.0, V3.0 và agreement | Lưu lịch từng phiên bản, chờ quyết định của bên có thẩm quyền |
-| 3.1 | Working core coherent workflows | Source, build; [test 29/11](../../tests/test-evidence.md): backend 113, frontend 58, quiz 38, tổng 209 PASS sau khi sửa BUG-01 | Có code/test; release/UAT thật còn chờ |
-| 3.2 | Weekly planned/actual/work/issues/actions | Nhật ký tích hợp và sổ giờ | Có mốc Git, chờ giờ đã xác nhận |
-| 3.3 | Monitor actual against V1 | Planned vs actual và log Git | Có mốc tích hợp, chờ giờ công và ngày nghiệm thu |
+| 3.1 | Working core coherent workflows | Source, build; [test 29/11](../../tests/test-evidence.md): backend 113, frontend 58, quiz 38, tổng 209 PASS sau khi sửa BUG-01 | Có triển khai và kiểm thử, nhóm báo cáo 30/30 ca UAT đạt. Chờ chốt phiên bản nộp. |
+| 3.2 | Weekly planned/actual/work/issues/actions | Nhật ký tích hợp và sổ giờ | Có nhật ký theo tuần và 308 giờ-người tổng hợp theo thành viên. Chưa có phân bổ giờ theo tuần. |
+| 3.3 | Monitor actual against V1 | Planned vs actual và log Git | Có mốc tích hợp và 308 giờ-người theo thành viên. Ngày nộp cập nhật sau khi nộp. |
 | 3.4 | Updated risk and issues | risk-issue-updates.md | Có bằng chứng, trạng thái và người theo dõi |
-| 3.5 | Quality verification evidence | test-evidence và backend/frontend logs | Có log công cụ thật; UAT chưa thực hiện |
+| 3.5 | Quality verification evidence | test-evidence và backend/frontend logs | Có log kiểm thử kỹ thuật và [kết quả UAT do nhóm báo cáo](../03-monitoring/uat/README.md#kết-quả-chạy-thử-do-nhóm-báo-cáo). |
 | 3.6 | Lecturer-issued change/event impact | CR-29-11 | Có tác động và phương án. Hạn do PM ghi nhận, nguồn quyết định của giảng viên cập nhật khi có |
 | 3.7 | Revised baseline if approved change requires it | Baseline V1.0, V2.0, V3.0 | Có lịch phiên bản, ghi quyết định phê duyệt theo bằng chứng |
 | 3.8 | Lower-level plan khi rõ chi tiết | CR-29-11 và V3.0 | Có chi tiết lịch, người và cổng kiểm soát |
-| 4.1 | Product/demo và scope completed/partial/deferred/removed | scope-delivery-status; runbook; PDF | Có phân loại phạm vi và phản hồi demo ngày 23/11 theo CIL-13. Chờ xác nhận bàn giao và nghiệm thu phiên bản cuối |
-| 4.2 | Planned vs actual performance | Planned vs actual, log Git và sổ giờ | Có mốc tích hợp, chờ giờ và ngày nghiệm thu |
-| 4.3 | Achievement of original OBJ | Sổ đo OBJ và quy trình UAT | Có ngưỡng, chờ số đo |
+| 4.1 | Product/demo và scope completed/partial/deferred/removed | scope-delivery-status; runbook; PDF | Có phân loại phạm vi và phản hồi demo ngày 23/11 theo CIL-13. Chờ chốt phiên bản nộp và nộp qua website của trường |
+| 4.2 | Planned vs actual performance | Planned vs actual, log Git và sổ giờ | Có mốc tích hợp và 308 giờ-người theo thành viên. Ngày nộp cập nhật sau khi nộp. |
+| 4.3 | Achievement of original OBJ | Sổ đo OBJ và quy trình UAT | Đã ghi các kết quả hiện có. Thời gian tổng hợp trạng thái nộp bài giảm khoảng 90%, đạt ngưỡng ≥50% của Baseline. |
 | 4.4 | Closure/handover/outstanding/resource release | closure-plan.md; runbook; checklist | Có kế hoạch, chưa đóng dự án |
 | 4.5 | Lessons learned | lessons-learned.md | Có bài học từ quan sát; nhóm cần review |
-| 4.6 | Individual contribution/reflection/viva | 5 bản contribution và câu hỏi viva | Có vai trò và commit, chờ phản tư và xác nhận của từng thành viên |
+| 4.6 | Individual contribution/reflection/viva | 5 bản contribution và câu hỏi viva | Có vai trò, commit, tổng giờ do thành viên cung cấp và nội dung phản tư. |
 
 ## Quy cách bộ nộp
 
@@ -47,7 +47,7 @@ Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yê
 - Repository: URL đúng theo git remote. GitHub connector trả 404 ở lần kiểm này; chưa xác minh được truy cập của người chấm, không kết luận repo bị xóa hoặc public/private từ kết quả đó.
 - Run/demo: có README và runbook. Migration DB demo/máy sạch/email thật/rehearsal chưa xác minh; test scratch database không thay cho bước đó.
 - Baseline: giữ ba phiên bản V1.0–V3.0 để đối chiếu.
-- CIL và nhật ký tuần: có trao đổi trích từ M1 và mốc Git. Chờ giờ công đã xác nhận.
+- CIL và nhật ký tuần: có trao đổi trích từ M1 và mốc Git. Tổng giờ toàn dự án lưu theo thành viên trong sổ giờ.
 - Khả năng đọc và truy vết: rà PBS/PFD, CSV/Gantt/CPM, risk/resource/quality và ma trận 15 SCOPE.
 - AI: có khai báo Codex cùng các công cụ M1 đã nêu; nhóm vẫn cần review và hiểu nội dung để viva.
 - Packaging: kiểm manifest và danh mục file khi khóa gói nộp. Loại .env đang dùng, uploads, node_modules và .git.
@@ -61,4 +61,4 @@ Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yê
 
 Đối chiếu các đầu mục theo [checklist nộp](ready-checklist.md) và lưu ngày, nguồn kiểm tra cho từng lần cập nhật.
 
-Còn chờ quyết định baseline, giờ công đã xác nhận, kết quả UAT/OBJ và nghiệm thu, phản tư cá nhân, quyền truy cập repo, phiên bản release, diễn tập và thông tin nộp trên LMS.
+Còn chờ quyết định baseline, quyền truy cập repo, phiên bản release, diễn tập và thông tin nộp trên LMS.

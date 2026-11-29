@@ -1,2 +1,6 @@
 record_type,date,activity,person,planned_hours,real_actual_hours,real_actual_start,real_actual_finish,remaining_hours,evidence,confirmed_by
-REAL_INPUT_REQUIRED,,,,,,,,,,
+MEMBER_TOTAL_SELF_REPORTED,,,Bùi Tuấn Cường,,65,,,,../04-closure/contributions/01-cuong.md,
+MEMBER_TOTAL_SELF_REPORTED,,,Đặng Minh Quân,,62,,,,../04-closure/contributions/02-quan.md,
+MEMBER_TOTAL_SELF_REPORTED,,,Nguyễn Gia Khánh,,59,,,,../04-closure/contributions/03-khanh.md,
+MEMBER_TOTAL_SELF_REPORTED,,,Nguyễn Trần Đức Duy Khoa,,57,,,,../04-closure/contributions/04-khoa.md,
+MEMBER_TOTAL_SELF_REPORTED,,,Lê Nguyễn Văn Sĩ,,65,,,,../04-closure/contributions/05-si.md,
