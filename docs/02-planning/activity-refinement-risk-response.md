@@ -15,7 +15,7 @@
 | **2.8** | Sổ rủi ro cấp hoạt động `RA-01–RA-12`: nguyên nhân → sự kiện → hệ quả, xác suất, tác động, độ phơi nhiễm, **RE quy ra ĐCN**, chủ sở hữu, dấu hiệu kích hoạt, biện pháp giảm thiểu và dự phòng | Cơ sở chọn hoạt động ứng phó (2.9) và quỹ dự phòng (2.11) |
 | **2.9** | 11 hoạt động ứng phó `AR01–AR11` (prototype, pilot, thu thập thông tin, chuẩn bị dự phòng, diễn tập); ước lượng lại **237 ĐCN + 9 ĐCN dự phòng**; cập nhật tiêu chí checkpoint | Đầu vào resource plan (2.10), schedule/cost baseline (2.11), Baseline V1.0 (2.12) |
 
-**Nguyên tắc nhất quán:** Không thay đổi phụ thuộc logic ở cấp hoạt động cha của Task 2.4. Không thay đổi tổng 214 ĐCN khi chỉ tái cấu trúc (2.7). Công sức ứng phó rủi ro được cộng thành **gói hoạt động riêng** (2.9), không nhét vào gói V của hoạt động khác. Hai mốc **Progress Check 09/11/2026** và **Final Demo 07/12/2026** là mốc kế hoạch từ tài liệu nguồn.
+**Nguyên tắc nhất quán:** Không thay đổi phụ thuộc logic ở cấp hoạt động cha của Task 2.4. Không thay đổi tổng 214 ĐCN khi chỉ tái cấu trúc (2.7). Công sức ứng phó rủi ro được cộng thành **gói hoạt động riêng** (2.9), không nhét vào gói V của hoạt động khác. Hai mốc **Progress Check 09/11/2026** và **Final Demo 07/12/2026** là mốc kế hoạch gốc. [V3.0](baseline-versions/Project-Baseline-V3.0.md) áp dụng hạn nộp **29/11/2026**.
 
 **Mục lục:** [Task 2.7](#task-27---activity-refinement-for-control) · [Task 2.8](#task-28---activity-level-risk-register) · [Task 2.9](#task-29---risk-response-plan-revision)
 
@@ -338,7 +338,7 @@ Chủ sở hữu rủi ro chịu trách nhiệm theo dõi dấu hiệu kích ho�
 | **RA-01** | R-01 | A10.1; dùng lại ở A25.2, A28 | Phụ thuộc SMTP gói miễn phí → email OTP bị rate-limit, trễ hoặc vào thư rác → người dùng không đăng nhập được, toàn bộ luồng dừng, kể cả khi UAT/demo | Trong test, > 10% email OTP lỗi hoặc đến sau 60 giây; nhà cung cấp cảnh báo quota |
 | **RA-02** | Mới | A10.2, A10.3 | Logic OTP và phiên có nhiều điều kiện bảo mật (TTL, giới hạn lần sai, hủy mã cũ, cookie) → lỗi bảo mật phát hiện muộn → CP-04 FAIL, sửa auth và kiểm lại mọi module dùng guard | Auth test FAIL; review phát hiện lỗi phân quyền |
 | **RA-03** | R-04 | A08.3 → A12.3, A13.2, A14.2, A16 | BE và FE làm song song trên OpenAPI → code lệch hợp đồng (field, status code, schema lỗi) → sửa lại khi tích hợp A16, trễ MVP | > 3 lỗi tích hợp FE/BE trong một tuần; PR đổi API mà không sửa `openapi.yaml` |
-| **RA-04** | R-03 | Chuỗi A12–A17 (trước 09/11); A22–A25 (trước 07/12) | Năm thành viên học song song, deadline môn khác → giờ công thực tế giảm ở tuần cao điểm → hoạt động trên chuỗi chính trễ, nguy cơ lỡ mốc | Weekly Log: hoạt động trễ ≥ 1 tuần; thành viên báo bận > 50% thời gian trong tuần tới |
+| **RA-04** | R-03 | Chuỗi A12–A17 (trước 09/11); A22–A30 (trước hạn 29/11 theo V3.0) | Năm thành viên học song song, deadline môn khác → giờ công thực tế giảm ở tuần cao điểm → hoạt động trên chuỗi chính trễ, nguy cơ lỡ mốc | Weekly Log: hoạt động trễ ≥ 1 tuần; thành viên báo bận > 50% thời gian trong tuần tới |
 | **RA-05** | R-05 | A13.1, A14.1, A19.1 | Deadline/`allowLate` có nhiều ca biên, lệch múi giờ client–server → gán sai nhãn đúng hạn/trễ hoặc chặn nhầm → sai lịch sử nộp bài, vi phạm OBJ-03, phải sửa dữ liệu | Unit test ca biên (đúng giây deadline, đổi múi giờ) FAIL |
 | **RA-06** | R-05 | A12.2, A14.1 | File lớn, nhiều sinh viên nộp cùng lúc sát hạn, dung lượng lưu trữ hạn chế → upload lỗi, timeout, đầy đĩa → mất bài nộp, không đạt OBJ-03 | Dung lượng lưu trữ > 70%; tỷ lệ upload lỗi > 2% trong test |
 | **RA-07** | R-02 | A18.1–A18.3, A19.1 | Chấm tự động kết hợp quy tắc nộp trễ có nhiều ca biên → effort vượt 20–29% như M1 dự báo → trễ Increment 2 | Hoạt động A18.x vượt ĐCN kế hoạch > 25% hoặc trễ > 1 tuần |
@@ -381,7 +381,7 @@ Chủ sở hữu rủi ro chịu trách nhiệm theo dõi dấu hiệu kích ho�
 | **RA-07** | Né tránh + giảm | Giữ quy tắc quiz như M1 (một đáp án đúng, không đếm ngược); `AR07` làm prototype engine chấm trước `A18.1` | Chuyển tính năng quiz không cốt lõi vào backlog qua Change Request; điều thêm một backend hỗ trợ (như M1) |
 | **RA-08** | Chấp nhận có kiểm soát | Không thêm hoạt động: quy tắc tính nằm trong gói B của `A21.1`, đối chiếu dữ liệu mẫu nằm trong gói V của `A21.2` | Trình bày bảng điểm rút gọn từ view sẵn có; sửa sau và kiểm lại |
 | **RA-09** | Giảm (diễn tập) | `AR08` diễn tập tích hợp: ghép thử các nhánh Increment 2 lên bản MVP và chạy hồi quy; merge `main` thường xuyên; một người phụ trách migration | Quay về tag MVP, ghép lần lượt từng module; tạm loại module gây lỗi khỏi bản tích hợp |
-| **RA-10** | Giảm (pilot) | `AR09` tuyển người tham gia, chạy UAT thử với 2–3 người trên bản MVP để kiểm tra kịch bản và cách đo | Tổ chức UAT trực tuyến; mời người thay thế; kéo dài cửa sổ UAT trong phần đệm trước 07/12 |
+| **RA-10** | Giảm (pilot) | `AR09` tuyển người tham gia, chạy UAT thử với 2–3 người trên bản MVP để kiểm tra kịch bản và cách đo | Tổ chức UAT trực tuyến; mời người thay thế; sắp xếp lại phiên trong cửa sổ trước 29/11 và báo ngay nếu không đủ người |
 | **RA-11** | Giảm (thu thập thông tin) | `AR10` phân loại phản hồi Progress Check theo SCOPE/EX/CIL ngay sau mốc; áp dụng quy trình kiểm soát thay đổi | Lập Change Request trình Sponsor; đánh đổi bớt tính năng ưu tiên thấp |
 | **RA-12** | Giảm (diễn tập) | `AR11` diễn tập demo trên máy sạch bằng Docker Compose và bộ dữ liệu demo cố định | Môi trường dự phòng chạy local, video demo quay sẵn, chế độ mock OTP |
 
@@ -584,7 +584,7 @@ RA-04 vẫn ở mức Cao trong đánh giá ban đầu vì lịch học và dead
 - Quỹ **9 ĐCN** do PM giữ, chỉ chi cho **hành động dự phòng** ở mục 4 của Task 2.8 khi dấu hiệu kích hoạt đã xuất hiện và được ghi vào Weekly Log.
 - Mỗi lần chi ghi: `RA-xx`, hành động, ĐCN đã dùng, người phê duyệt.
 - Đã dùng > 50% quỹ trước Final Demo, hoặc một sự kiện cần > 4 ĐCN → leo thang lên Sponsor, cân nhắc Change Request.
-- Task 2.11 quy đổi 9 ĐCN thành thời gian đệm đặt trước hai mốc 09/11/2026 và 07/12/2026 (theo biện pháp dự phòng của R-03 trong M1), không rải vào từng hoạt động.
+- Task 2.11 quy đổi 9 ĐCN thành thời gian đệm đặt trước hai mốc 09/11/2026 và 07/12/2026 trong kế hoạch nguồn (theo biện pháp dự phòng của R-03 trong M1). V3.0 theo dõi quỹ 9 ĐCN riêng theo dấu hiệu kích hoạt, không rải vào từng hoạt động.
 
 ### 6. Cập nhật tiêu chí checkpoint
 

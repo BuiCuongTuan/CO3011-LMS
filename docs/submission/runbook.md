@@ -1,5 +1,7 @@
 # Hướng dẫn chạy và diễn tập bàn giao LMS
 
+**Hạn nộp hồ sơ** 29/11/2026 theo [V3.0](../02-planning/baseline-versions/Project-Baseline-V3.0.md). Xem [lịch điều hành và checklist](../02-planning/activity-network-gantt/gantt-alignment.md) để đối chiếu hồ sơ và bằng chứng trước khi nộp.
+
 ## Chuẩn bị môi trường
 
 Node 22–24, npm, PostgreSQL (thiết kế 16; log local hiện dùng 18.3), hai terminal và trình duyệt. Không dùng database production cho test. Clone repo, cài `npm.cmd --prefix backend ci` và `npm.cmd --prefix frontend ci`. Tạo DB trống riêng rồi chạy `database/schema.sql`; dùng seed hoặc JSON import demo trong docs/examples. `database/seed.sql` là seed reset cho DB thử nghiệm; `database/seed-demo.sql` bổ sung dữ liệu demo theo README. DB cũ chạy migrations phù hợp, đặc biệt `database/migrations/006_file_submission_request_id.sql` trước backend mới; không chạy lại schema/seed để reset dữ liệu thật.

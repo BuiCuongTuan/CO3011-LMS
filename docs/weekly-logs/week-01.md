@@ -8,7 +8,7 @@ Bản ghi này chỉ ghi hoạt động lập/rà tài liệu đã quan sát, kh
 | Resource | PM xác nhận Khoa FE, mỗi người 15h/tuần | Không phải actual giờ làm | Resource plan ghi riêng xác nhận và giả định |
 | Hồ sơ kế hoạch | Điền traceability; thêm estimate/lịch/tải/CPM/Gantt/cost/quality/agreement | Chưa ghi nhận | Thay đổi trong working tree; chưa approved |
 | Implementation gaps | Phát hiện backend report/notification còn rỗng và thiếu module đăng ký | Chưa ghi nhận | ISSUE-T2-03; không tự ghi đã triển khai |
-| Deadline | S4 demo 07/12, toàn bộ log/closure/hồ sơ xong 09/12 | Không phải actual finish | PM theo dõi các cổng và bảo vệ buffer 03–04/12 |
+| Deadline tại thời điểm 09/11 | S4 demo 07/12, toàn bộ log/closure/hồ sơ xong 09/12 | Không phải actual finish | PM theo dõi các cổng và bảo vệ buffer 03–04/12 |
 
 ## Mẫu cập nhật tiếp theo của từng người
 
@@ -26,3 +26,5 @@ PM xác nhận hạn nộp toàn bộ dự án 09/12; đã lập S4 với review
 ## Phiên hoàn thiện ngày 24/11/2026
 
 Các mục FILE UI/API, kiểm thử, ReportsModule, Gradebook và dữ liệu dashboard được đối chiếu theo [chỉ mục kiểm thử](../../tests/test-evidence.md). Nhập giờ thực hiện được xác nhận qua [sổ actual](../03-monitoring/actuals-template.csv).
+
+Hạn nộp hiện hành xem [Baseline V3.0](../02-planning/baseline-versions/Project-Baseline-V3.0.md), ngày **29/11/2026**.

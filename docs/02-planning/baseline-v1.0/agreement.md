@@ -7,7 +7,7 @@ PM đã xác nhận trong chat: **Khoa làm FE, mỗi người khoảng 15h/tu�
 | Phân công/reviewer    | Owners nhận việc và đủ kỹ năng                                          | Chờ team; Khoa FE đã được PM xác nhận                                         |
 | Estimate và tiền đề   | Review giờ từng ID; xác định 34 ID tiền đề đã đạt với evidence          | Chờ                                                                           |
 | Công suất             | Xác nhận 14h ròng/tuần, giờ trong ngày và các lịch hẹn ngoài nhóm       | Chờ phần giả định                                                             |
-| Deadline/phạm vi      | Giữ demo 07/12, hoàn tất và nộp 09/12                                   | PM đã xác nhận hạn nộp; lịch hẹn/cổng nghiệm thu cần nhóm và Sponsor phối hợp |
+| Deadline/phạm vi | Đối chiếu V1.0, V2.0 và hạn V3.0 ngày 29/11/2026 | Cần xác nhận lịch ngoài ngày làm việc, các cổng và phiên bản bàn giao |
 | Cost                  | Xác nhận công sức/quỹ dự phòng và phương án local/free-tier theo CON-03 | Chờ                                                                           |
 | Quality/UAT           | Mẫu người, giờ tham gia, phương pháp đo, authority CP                   | Chờ                                                                           |
 | Phát hành V1.0        | Approved/with conditions/rejected; ngày hiệu lực                        | Chưa approved                                                                 |
@@ -25,7 +25,7 @@ PM đã xác nhận trong chat: **Khoa làm FE, mỗi người khoảng 15h/tu�
 
 PM ghi đúng ý kiến, điều kiện còn mở và evidence. Nếu từ chối, giữ hồ sơ đã trình và mở Change Request. Khi duyệt lưu commit/hash, ngày hiệu lực và bản đã trình để so sánh Task 3/4.
 
-PM đã xác nhận hạn nộp toàn bộ dự án **07/12/2026** trong chat. S4 là phương án tổ chức công việc đáp ứng hạn này; xác nhận deadline không thay team/client agreement hoặc evidence nghiệm thu.
+Giữ quyết định và ngày ghi nhận theo từng phiên bản. Hạn nộp hiện hành theo V3.0 là **29/11/2026**. Ghi xác nhận của nhóm và Sponsor tại bảng quyết định khi có bằng chứng.
 
 ## Các mốc phiên bản
 

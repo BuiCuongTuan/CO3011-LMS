@@ -72,7 +72,7 @@ Theo phương pháp lập kế hoạch dựa trên sản phẩm (*Product-Based 
 | **P3.9** | Phân hệ Thống kê Tiến độ & Bảng điểm Tổng hợp | Intermediate | Module theo dõi nộp bài lớp học và bảng điểm môn (`SCOPE-07, 09`). |
 | **P4.1** | Hệ thống Tích hợp & Báo cáo Test Tự động | Intermediate | Bản build tích hợp Monorepo kèm báo cáo unit & integration test. |
 | **P4.1.1** | Bản Tích hợp MVP & Báo cáo Test Increment 1 | Intermediate | Bản chạy được cho Progress Check 09/11/2026: OTP, môn học/tài liệu và luồng bài tập nộp file cốt lõi, không phụ thuộc quiz. |
-| **P4.1.2** | Bản Tích hợp Đầy đủ & Báo cáo Test Increment 2 | Intermediate | Bản hoàn thiện quiz, cấu hình nộp trễ, thông báo và bảng điểm cho Final Demo 07/12/2026, làm đầu vào UAT. |
+| **P4.1.2** | Bản Tích hợp Đầy đủ & Báo cáo Test Increment 2 | Intermediate | Bản hoàn thiện quiz, cấu hình nộp trễ, thông báo và bảng điểm làm đầu vào UAT và demo bản phát hành theo V3.0. |
 | **P4.2** | Kịch bản & Báo cáo Nghiệm thu UAT (UAT Report) | **Deliverable** | Biên bản nghiệm thu chức năng thực tế theo các kịch bản người dùng. |
 | **P4.3** | Bộ Sản phẩm Phát hành, Mã nguồn & Demo | **Deliverable** | Bàn giao trọn gói phần mềm, mã nguồn và thực hiện demo vận hành. |
 
@@ -83,7 +83,7 @@ Theo phương pháp lập kế hoạch dựa trên sản phẩm (*Product-Based 
 ```
 P0. HỆ THỐNG QUẢN LÝ HỌC TẬP (LMS - CO3011)
 ├── P1. Sản phẩm Quản lý Dự án (Project Management)
-│   ├── P1.1. Nhật ký Tương tác Khách hàng (CIL-00..10) [Intermediate]
+│   ├── P1.1. Nhật ký Tương tác Khách hàng (CIL-00 đến CIL-13) [Intermediate]
 │   ├── P1.2. Báo cáo Khởi tạo Dự án (Milestone 1 Report v5.0) [DELIVERABLE]
 │   ├── P1.3. Đường Cơ sở Dự án (Project Baseline V1.0) [DELIVERABLE]
 │   │   ├── P1.3.1. Kế hoạch Phân bổ Tài nguyên & Lịch biểu
@@ -223,7 +223,7 @@ Sơ đồ luồng sản phẩm (PFD) mô tả **quan hệ đầu vào và phụ 
 Để phản ánh lộ trình Incremental trong Milestone 1 v5.0 (mục 8.3), PFD sử dụng các sản phẩm con `P3.5.1`, `P3.5.2`, `P4.1.1`, `P4.1.2` thay cho nút tổng hợp `P3.5` và `P4.1`:
 
 * **Increment 1 — MVP, Progress Check 09/11/2026:** OTP, môn học/tài liệu và luồng tạo–nộp–chấm bài file cốt lõi; không yêu cầu quiz hoàn thành.
-* **Increment 2 — Bản đầy đủ, Final Demo 07/12/2026:** Bổ sung quiz, hoàn thiện cấu hình nộp trễ, thông báo in-app và bảng điểm; kiểm thử hồi quy các chức năng MVP trước UAT.
+* **Increment 2 — Bản đầy đủ, bàn giao theo [V3.0](baseline-versions/Project-Baseline-V3.0.md) ngày 29/11/2026:** Bổ sung quiz, hoàn thiện cấu hình nộp trễ, thông báo in-app và bảng điểm; kiểm thử hồi quy các chức năng MVP trước UAT.
 
 `P3.4`, `P3.5.1` và các sản phẩm dùng chung được bàn giao theo phiên bản: phiên bản cốt lõi phục vụ MVP, phiên bản đầy đủ có toàn bộ quy tắc deadline/allowLate và nhãn nộp trễ phục vụ Increment 2. Đây là thứ tự bàn giao theo kế hoạch, không phải xác nhận các Increment đã hoàn thành.
 

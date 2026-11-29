@@ -15,7 +15,7 @@
 | **2.5** | 12 checkpoint `CP-01–CP-12`, tiêu chí, bằng chứng, reviewer/approver và quy trình FAIL | Cơ sở lập quality plan và milestone gates (2.11–2.12) |
 | **2.6** | Phân rã bottom-up và định lượng **điểm công sức tương đối** cho 30 activity theo B/T/V | Cơ sở so sánh khối lượng, ưu tiên phân rã và phân bổ nguồn lực (2.7–2.10) |
 
-**Nguyên tắc nhất quán:** Giữ mạng phụ thuộc dựa vào sản phẩm PBS/PFD, tách **Increment 1 - FILE/MVP** (Progress Check 09/11/2026) khỏi **Increment 2 - QUIZ/Notifications/Reports** (Final Demo 07/12/2026). Đây là **mốc kế hoạch từ tài liệu**, không phải xác nhận đã nghiệm thu.
+**Nguyên tắc nhất quán:** Giữ mạng phụ thuộc theo PBS/PFD. Increment 1 có Progress Check 09/11/2026. Mốc 07/12 của Increment 2 thuộc Milestone 1. Lịch chốt và nộp hiện hành theo [V3.0](baseline-versions/Project-Baseline-V3.0.md) là **29/11/2026**.
 
 **Mục lục:** [Task 2.4](#task-24--activity-list--ideal-activity-network) · [Task 2.5](#task-25--checkpoints--reviewapproval-plan) · [Task 2.6](#task-26--bottom-up-effort-estimation)
 
@@ -31,7 +31,7 @@ Activity Network được dẫn xuất từ PBS và PFD đã xác định, theo 
 2. Mỗi hoạt động có một sản phẩm PBS được truy vết; một sản phẩm có thể có nhiều hoạt động nếu cần tách bước tích hợp, kiểm thử hay nghiệm thu.
 3. Quan hệ `A → B` (nét liền) là *phụ thuộc logic để hoàn thành/được chấp nhận* công việc B, không phải sự hạn chế do người làm hay thời gian rảnh. Các nhóm có thể lập trình song song trên hợp đồng API/mock, nhưng nghiệm thu cuối phải đáp ứng các đầu vào trong PFD.
 4. Quan hệ `A -.-> B` (nét đứt) chỉ biểu diễn *tham chiếu thông tin*, không phải predecessor bắt buộc khi tính đường găng.
-5. Hai Increment được phân biệt: **Increment 1/MVP - Progress Check 09/11/2026** chỉ cần nhánh FILE cốt lõi; **Increment 2 - Final Demo 07/12/2026** thêm QUIZ, notification và reporting. Hai mốc là kế hoạch trong tài liệu nguồn, không phải xác nhận đã đạt.
+5. Hai Increment được phân biệt: **Increment 1/MVP - Progress Check 09/11/2026** chỉ cần nhánh FILE cốt lõi; **Increment 2 - bản đầy đủ theo V3.0** thêm QUIZ, notification và reporting. Hai mốc là kế hoạch trong tài liệu nguồn, không phải xác nhận đã đạt.
 6. **Không gán effort, elapsed time, ngày bắt đầu/kết thúc hay cá nhân thực hiện trong Task 2.4** vì các dữ liệu đó thuộc Task 2.6, 2.10 và 2.11.
 7. Các sản phẩm con `P1.3.1–P1.3.3` và `P2.2.1–P2.2.3` thuộc các **hoạt động cha** `A03` và `A07`. Task 2.7 phân rã công việc cha theo chính các sản phẩm con này, đồng thời giữ nguyên mã truy vết và phụ thuộc của hoạt động cha.
 
@@ -280,7 +280,7 @@ flowchart TB
 - `PASS`: đủ tiêu chí, có bằng chứng và xác nhận của người duyệt tương ứng; giai đoạn/sản phẩm có thể được tiếp nhận. `FAIL`: chưa đủ tiêu chí hoặc còn lỗi chặn nghiệm thu; ghi issue/defect, trả lại hoạt động liên quan để sửa rồi kiểm tra lại. `CONDITIONAL`: chỉ dùng với điều kiện còn mở **không chặn** phần việc tiếp theo, được PM ghi rõ hạn, người xử lý và mốc tái kiểm tra; **không dùng** thay thế PASS cho UAT hay phát hành chính thức.
 - **Reviewer** là vai trò thực hiện kiểm tra nội dung; **Approver** là vai trò quyết định chấp nhận. Trong tài liệu nguồn, PM là **Bùi Tuấn Cường**, Sponsor/giảng viên là **Thầy Nguyễn Minh Tâm**. **QA** là chức năng kiểm thử/đảm bảo chất lượng; **technical reviewer** là thành viên có chuyên môn liên quan, thực hiện review chéo (không tự duyệt phần mình làm). PM điều phối và chấp thuận nội bộ; Sponsor xác nhận tại các cổng nghiệm thu với khách hàng. Bảng bên dưới ghi **vai trò** để người nhận việc ở Task 2.10 gắn vào các trách nhiệm này.
 - Phương pháp kiểm tra: đọc chéo tài liệu, rà soát traceability, chạy test có bằng chứng, kiểm tra Git commit/build/defect log; **không tuyên bố PASS khi chưa có bằng chứng thực tế**.
-- **Mốc kế hoạch từ nguồn:** Progress Check Increment 1 **09/11/2026**, Final Demo Increment 2 **07/12/2026**. Đây là mục tiêu lịch trình, không phải trạng thái hoàn thành hoặc ngày duyệt của checkpoint.
+- **Mốc kế hoạch từ nguồn:** Progress Check Increment 1 **09/11/2026**, Final Demo Increment 2 **07/12/2026** theo Milestone 1, xem lịch V3.0 cho đợt cuối. Đây là mục tiêu lịch trình, không phải trạng thái hoàn thành hoặc ngày duyệt của checkpoint.
 
 ### 2. Bảng checkpoint tổng hợp - liên kết Activity Network
 
@@ -590,7 +590,7 @@ Quy trình bottom-up được thực hiện thống nhất theo **ba cấp**: (1
 | **Effort theo giờ-người** | Tổng giờ làm việc thực sự dự kiến của những người thực hiện | Cơ sở lập chi phí nhân công sau khi nhóm hiệu chuẩn ĐCN bằng dữ liệu làm việc hoặc ước lượng chuyên gia |
 | **Elapsed time** | Khoảng thời gian thực tế từ lúc bắt đầu đến lúc kết thúc hoạt động, có xét thời gian chờ, lịch rảnh và phụ thuộc | Xây dựng schedule, Gantt và phân tích đường găng |
 
-**Quy tắc hiệu chuẩn ở Task 2.10–2.11:** việc chuyển ĐCN thành giờ-người sử dụng **năng suất đã ghi nhận của nhóm** hoặc **ước lượng do người trực tiếp nhận việc cung cấp** cho từng gói. Không coi 1 ĐCN tương đương một số giờ cố định. Effort theo giờ-người, chi phí, ngày bắt đầu/kết thúc và critical path chỉ được suy ra sau khi có khả năng làm việc và lịch của người nhận nhiệm vụ. **Ngày Progress Check 09/11/2026 và Final Demo 07/12/2026 là mốc thời gian theo PBS/PFD**, không phải kết quả chia tổng ĐCN cho 5 thành viên.
+**Quy tắc hiệu chuẩn ở Task 2.10–2.11:** việc chuyển ĐCN thành giờ-người sử dụng **năng suất đã ghi nhận của nhóm** hoặc **ước lượng do người trực tiếp nhận việc cung cấp** cho từng gói. Không coi 1 ĐCN tương đương một số giờ cố định. Effort theo giờ-người, chi phí, ngày bắt đầu/kết thúc và critical path chỉ được suy ra sau khi có khả năng làm việc và lịch của người nhận nhiệm vụ. **Ngày Progress Check 09/11/2026 và Final Demo 07/12/2026 là mốc thời gian lịch sử theo PBS/PFD**, không phải kết quả chia tổng ĐCN cho 5 thành viên.
 
 **Kế thừa sang các Task kế tiếp:**
 
