@@ -1,0 +1,724 @@
+npm notice run co3011-lms-backend@0.1.0 test
+npm notice run npm run build && node --test dist/auth.test.js dist/auth/mail.test.js dist/deploy.integration.test.js dist/deployment.test.js dist/modules.integration.test.js dist/courses/course-import.test.js dist/notifications/notifications.test.js dist/reports/reports.service.test.js dist/quiz/quiz-dto.test.js dist/quiz/quiz-grading.test.js dist/quiz/quiz-repository.test.js dist/quiz/quiz-http.test.js dist/submissions/submissions.test.js dist/submissions/submissions.integration.test.js dist/qa-functional.integration.test.js dist/qa-workflow.integration.test.js dist/qa-final.integration.test.js
+npm notice run co3011-lms-backend@0.1.0 build
+npm notice run tsc -p tsconfig.json
+TAP version 13
+# Subtest: OTP generation and HMAC binding
+ok 1 - OTP generation and HMAC binding
+  ---
+  duration_ms: 3.18495
+  type: 'test'
+  ...
+# Subtest: Nest A5 hcmut.edu.vn HTTP login flow, lockout, replay, and disabled account
+ok 2 - Nest A5 hcmut.edu.vn HTTP login flow, lockout, replay, and disabled account
+  ---
+  duration_ms: 762.283877
+  type: 'test'
+  ...
+# Subtest: Nest A5 gmail.com HTTP login flow, lockout, replay, and disabled account
+ok 3 - Nest A5 gmail.com HTTP login flow, lockout, replay, and disabled account
+  ---
+  duration_ms: 247.732724
+  type: 'test'
+  ...
+# Subtest: SMTP Gmail delivery and failure handling
+ok 4 - SMTP Gmail delivery and failure handling
+  ---
+  duration_ms: 6.561627
+  type: 'test'
+  ...
+# Subtest: Failed delivery revokes the OTP without exposing account or SMTP details
+ok 5 - Failed delivery revokes the OTP without exposing account or SMTP details
+  ---
+  duration_ms: 3.617885
+  type: 'test'
+  ...
+# Subtest: Brevo uses its API contract and propagates delivery failure for OTP revocation
+ok 6 - Brevo uses its API contract and propagates delivery failure for OTP revocation
+  ---
+  duration_ms: 45.858978
+  type: 'test'
+  ...
+# Subtest: course/class import HTTP and PostgreSQL integration
+    # Subtest: imports new accounts, multiple courses and classes; links teachers and students
+    ok 1 - imports new accounts, multiple courses and classes; links teachers and students
+      ---
+      duration_ms: 117.016514
+      type: 'test'
+      ...
+    # Subtest: repeat and concurrent imports do not duplicate membership
+    ok 2 - repeat and concurrent imports do not duplicate membership
+      ---
+      duration_ms: 69.403396
+      type: 'test'
+      ...
+    # Subtest: requires admin, removes old POST endpoint and keeps course access checks
+    ok 3 - requires admin, removes old POST endpoint and keeps course access checks
+      ---
+      duration_ms: 52.945373
+      type: 'test'
+      ...
+    # Subtest: nested validation rejects empty, duplicate, null and malformed inputs
+    ok 4 - nested validation rejects empty, duplicate, null and malformed inputs
+      ---
+      duration_ms: 27.462808
+      type: 'test'
+      ...
+    # Subtest: conflicts and invalid domains roll back the complete import
+    ok 5 - conflicts and invalid domains roll back the complete import
+      ---
+      duration_ms: 74.891803
+      type: 'test'
+      ...
+    1..5
+ok 7 - course/class import HTTP and PostgreSQL integration
+  ---
+  duration_ms: 1107.571259
+  type: 'test'
+  ...
+# Subtest: Cloud deployment: private uploads, authorization, restart and SPA/API routing
+    # Subtest: SPA routes work while API and missing assets keep proper errors
+    ok 1 - SPA routes work while API and missing assets keep proper errors
+      ---
+      duration_ms: 65.163378
+      type: 'test'
+      ...
+    # Subtest: material, assignment attachment and submission persist remote references
+    ok 2 - material, assignment attachment and submission persist remote references
+      ---
+      duration_ms: 105.107648
+      type: 'test'
+      ...
+    # Subtest: downloads retain permissions before accessing private storage
+    ok 3 - downloads retain permissions before accessing private storage
+      ---
+      duration_ms: 59.092384
+      type: 'test'
+      ...
+    # Subtest: files survive a backend restart
+    ok 4 - files survive a backend restart
+      ---
+      duration_ms: 46.887388
+      type: 'test'
+      ...
+    # Subtest: failed business checks clean objects and failed storage does not create metadata
+    ok 5 - failed business checks clean objects and failed storage does not create metadata
+      ---
+      duration_ms: 52.631276
+      type: 'test'
+      ...
+    1..5
+ok 8 - Cloud deployment: private uploads, authorization, restart and SPA/API routing
+  ---
+  duration_ms: 1271.023306
+  type: 'test'
+  ...
+# Subtest: Render startup rejects ephemeral files and SMTP configuration
+ok 9 - Render startup rejects ephemeral files and SMTP configuration
+  ---
+  duration_ms: 2.767432
+  type: 'test'
+  ...
+# Subtest: Startup requires a reachable private Supabase bucket
+ok 10 - Startup requires a reachable private Supabase bucket
+  ---
+  duration_ms: 46.538368
+  type: 'test'
+  ...
+# Subtest: A6/A10 HTTP integration with isolated PostgreSQL schema
+    # Subtest: A6 authentication, RBAC, validation, pagination and SQL search
+    ok 1 - A6 authentication, RBAC, validation, pagination and SQL search
+      ---
+      duration_ms: 69.822054
+      type: 'test'
+      ...
+    # Subtest: A6 create, edit, duplicate conflicts, role constraints and self-protection
+    ok 2 - A6 create, edit, duplicate conflicts, role constraints and self-protection
+      ---
+      duration_ms: 59.201904
+      type: 'test'
+      ...
+    # Subtest: A6 bulk JSON import is validated and skips duplicates
+    ok 3 - A6 bulk JSON import is validated and skips duplicates
+      ---
+      duration_ms: 22.350724
+      type: 'test'
+      ...
+    # Subtest: A6 locking immediately invalidates existing sessions
+    ok 4 - A6 locking immediately invalidates existing sessions
+      ---
+      duration_ms: 20.753828
+      type: 'test'
+      ...
+    # Subtest: A10 scopes reads, protects submissions and serves real files
+    ok 5 - A10 scopes reads, protects submissions and serves real files
+      ---
+      duration_ms: 42.15869
+      type: 'test'
+      ...
+    # Subtest: A10 validates scores and authorization without changing data
+    ok 6 - A10 validates scores and authorization without changing data
+      ---
+      duration_ms: 36.517009
+      type: 'test'
+      ...
+    # Subtest: A10 saves grades, feedback, audit fields and notification; student reads persisted result
+    ok 7 - A10 saves grades, feedback, audit fields and notification; student reads persisted result
+      ---
+      duration_ms: 36.359255
+      type: 'test'
+      ...
+# [Nest] 43098  - 11/29/2026, 12:53:34 PM   ERROR [ApiExceptionFilter] error: new row for relation "notifications" violates check constraint "test_notification_failure"
+#     at <repo>/backend/node_modules/pg/lib/client.js:694:17
+#     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+#     at async NotificationsService.createForUser (<repo>/backend/dist/notifications/notifications.service.js:81:9)
+#     at async GradingService.grade (<repo>/backend/dist/grading/grading.service.js:136:13) {
+#   length: 387,
+#   severity: 'ERROR',
+#   code: '23514',
+#   detail: 'Failing row contains (3, 4, SUBMISSION_GRADED, Đã có điểm: Milestone 1 - Khởi tạo dự án, Điểm: 9/10, 1, 1, f, 2026-11-29 05:53:34.715914+00).',
+#   hint: undefined,
+#   position: undefined,
+#   internalPosition: undefined,
+#   internalQuery: undefined,
+#   where: undefined,
+#   schema: 'test_a6_a10_43098_1795931613338',
+#   table: 'notifications',
+#   column: undefined,
+#   dataType: undefined,
+#   constraint: 'test_notification_failure',
+#   file: 'execMain.c',
+#   line: '2109',
+#   routine: 'ExecConstraints'
+# }
+    # Subtest: A10 rolls back grade if notification insert fails
+    ok 8 - A10 rolls back grade if notification insert fails
+      ---
+      duration_ms: 12.69791
+      type: 'test'
+      ...
+    # Subtest: A10 latest attempt wins, quiz cannot be graded manually and files cannot escape uploads
+    ok 9 - A10 latest attempt wins, quiz cannot be graded manually and files cannot escape uploads
+      ---
+      duration_ms: 26.894871
+      type: 'test'
+      ...
+    # Subtest: A11 lists, isolates, marks read, and emits notifications on assignment publish
+    ok 10 - A11 lists, isolates, marks read, and emits notifications on assignment publish
+      ---
+      duration_ms: 60.743121
+      type: 'test'
+      ...
+    1..10
+ok 11 - A6/A10 HTTP integration with isolated PostgreSQL schema
+  ---
+  duration_ms: 1528.645118
+  type: 'test'
+  ...
+# Subtest: A11 notifications API, authorization, isolation, and event triggers
+    # Subtest: requires authentication and validates query/path params
+    ok 1 - requires authentication and validates query/path params
+      ---
+      duration_ms: 110.252005
+      type: 'test'
+      ...
+    # Subtest: lists user notifications newest-first with pagination and unreadOnly filter
+    ok 2 - lists user notifications newest-first with pagination and unreadOnly filter
+      ---
+      duration_ms: 22.838439
+      type: 'test'
+      ...
+    # Subtest: isolates unreadCount, markRead (404 across users), and markAllRead (200)
+    ok 3 - isolates unreadCount, markRead (404 across users), and markAllRead (200)
+      ---
+      duration_ms: 43.38349
+      type: 'test'
+      ...
+    # Subtest: publishAssignment notifies enrolled students once; quiz auto-grade and file grading emit SUBMISSION_GRADED
+    ok 4 - publishAssignment notifies enrolled students once; quiz auto-grade and file grading emit SUBMISSION_GRADED
+      ---
+      duration_ms: 87.709176
+      type: 'test'
+      ...
+    1..4
+ok 12 - A11 notifications API, authorization, isolation, and event triggers
+  ---
+  duration_ms: 665.823642
+  type: 'test'
+  ...
+# Subtest: QA final integration: account, import, late quiz, grading and retry
+    # Subtest: TC-07 create user and confirm persisted list
+    ok 1 - TC-07 create user and confirm persisted list
+      ---
+      duration_ms: 24.597624
+      type: 'test'
+      ...
+    # Subtest: TC-08 disabled account loses access to protected APIs
+    ok 2 - TC-08 disabled account loses access to protected APIs
+      ---
+      duration_ms: 27.286022
+      type: 'test'
+      ...
+    # Subtest: TC-10 duplicate class codes and lecturer emails are rejected without writes
+    ok 3 - TC-10 duplicate class codes and lecturer emails are rejected without writes
+      ---
+      duration_ms: 26.378568
+      type: 'test'
+      ...
+    # Subtest: TC-41 late QUIZ allowed or denied according to allowLate, with persisted history
+    ok 4 - TC-41 late QUIZ allowed or denied according to allowLate, with persisted history
+      ---
+      duration_ms: 136.468368
+      type: 'test'
+      ...
+    # Subtest: TC-28 TC-29 invalid grade leaves existing grade and feedback unchanged
+    ok 5 - TC-28 TC-29 invalid grade leaves existing grade and feedback unchanged
+      ---
+      duration_ms: 65.652731
+      type: 'test'
+      ...
+    # Subtest: TC-49 same request ID retains original attempt and exact stored file
+    ok 6 - TC-49 same request ID retains original attempt and exact stored file
+      ---
+      duration_ms: 56.065829
+      type: 'test'
+      ...
+    1..6
+ok 13 - QA final integration: account, import, late quiz, grading and retry
+  ---
+  duration_ms: 1320.268732
+  type: 'test'
+  ...
+# Subtest: QA functional integration: auth, users, courses, materials and assignments
+    # Subtest: TC-01 valid OTP returns correct identity and session
+    ok 1 - TC-01 valid OTP returns correct identity and session
+      ---
+      duration_ms: 31.507625
+      type: 'test'
+      ...
+    # Subtest: TC-02 malformed email is rejected without creating OTP
+    ok 2 - TC-02 malformed email is rejected without creating OTP
+      ---
+      duration_ms: 13.448233
+      type: 'test'
+      ...
+    # Subtest: TC-03 and TC-04 wrong and reused OTP cannot create sessions
+    ok 3 - TC-03 and TC-04 wrong and reused OTP cannot create sessions
+      ---
+      duration_ms: 35.87447
+      type: 'test'
+      ...
+    # Subtest: TC-34 expired OTP is rejected; newly issued OTP works
+    ok 4 - TC-34 expired OTP is rejected; newly issued OTP works
+      ---
+      duration_ms: 39.303329
+      type: 'test'
+      ...
+    # Subtest: TC-05 logout clears cookie; sessionless request is unauthorized
+    ok 5 - TC-05 logout clears cookie; sessionless request is unauthorized
+      ---
+      duration_ms: 20.12216
+      type: 'test'
+      ...
+    # Subtest: TC-06 student cannot list admin users
+    ok 6 - TC-06 student cannot list admin users
+      ---
+      duration_ms: 4.260211
+      type: 'test'
+      ...
+    # Subtest: TC-35 imports two new accounts and persists their roles
+    ok 7 - TC-35 imports two new accounts and persists their roles
+      ---
+      duration_ms: 23.309665
+      type: 'test'
+      ...
+    # Subtest: TC-11 course list and detail enforce lecturer membership
+    ok 8 - TC-11 course list and detail enforce lecturer membership
+      ---
+      duration_ms: 21.943215
+      type: 'test'
+      ...
+    # Subtest: TC-12 and TC-14 upload, list and download exact material bytes
+    ok 9 - TC-12 and TC-14 upload, list and download exact material bytes
+      ---
+      duration_ms: 55.616946
+      type: 'test'
+      ...
+    # Subtest: TC-13 invalid material extension creates no file or metadata
+    ok 10 - TC-13 invalid material extension creates no file or metadata
+      ---
+      duration_ms: 10.548618
+      type: 'test'
+      ...
+    # Subtest: TC-15 outsider cannot download material
+    ok 11 - TC-15 outsider cannot download material
+      ---
+      duration_ms: 17.34223
+      type: 'test'
+      ...
+    # Subtest: TC-37 material edit persists and deletion removes it
+    ok 12 - TC-37 material edit persists and deletion removes it
+      ---
+      duration_ms: 46.762628
+      type: 'test'
+      ...
+    # Subtest: TC-38 outsider lecturer and student cannot mutate materials
+    ok 13 - TC-38 outsider lecturer and student cannot mutate materials
+      ---
+      duration_ms: 39.638249
+      type: 'test'
+      ...
+    # Subtest: TC-16 and TC-17 create draft then publish for student
+    ok 14 - TC-16 and TC-17 create draft then publish for student
+      ---
+      duration_ms: 38.849572
+      type: 'test'
+      ...
+    # Subtest: TC-18 empty assignment title rejected without new row
+    ok 15 - TC-18 empty assignment title rejected without new row
+      ---
+      duration_ms: 5.736486
+      type: 'test'
+      ...
+    # Subtest: TC-19 invalid and oversized assignment attachments create no records
+    ok 16 - TC-19 invalid and oversized assignment attachments create no records
+      ---
+      duration_ms: 72.754251
+      type: 'test'
+      ...
+    # Subtest: TC-36 lecturer edits own assignment but not another course assignment
+    ok 17 - TC-36 lecturer edits own assignment but not another course assignment
+      ---
+      duration_ms: 35.515807
+      type: 'test'
+      ...
+    1..17
+ok 14 - QA functional integration: auth, users, courses, materials and assignments
+  ---
+  duration_ms: 1493.644559
+  type: 'test'
+  ...
+# Subtest: QA workflow integration: deadlines, quiz, grading, reports and notifications
+    # Subtest: TC-39 lecturer changes deadline and database clock controls FILE resubmission
+    ok 1 - TC-39 lecturer changes deadline and database clock controls FILE resubmission
+      ---
+      duration_ms: 142.354212
+      type: 'test'
+      ...
+    # Subtest: TC-40 FILE submission before deadline
+    ok 2 - TC-40 FILE submission before deadline
+      ---
+      duration_ms: 35.088717
+      type: 'test'
+      ...
+    # Subtest: TC-50 FILE submission at deadline
+    ok 3 - TC-50 FILE submission at deadline
+      ---
+      duration_ms: 31.924742
+      type: 'test'
+      ...
+    # Subtest: TC-40 FILE submission after deadline
+    ok 4 - TC-40 FILE submission after deadline
+      ---
+      duration_ms: 27.068749
+      type: 'test'
+      ...
+    # Subtest: TC-40 QUIZ submission before deadline
+    ok 5 - TC-40 QUIZ submission before deadline
+      ---
+      duration_ms: 53.23647
+      type: 'test'
+      ...
+    # Subtest: TC-50 QUIZ submission at deadline
+    ok 6 - TC-50 QUIZ submission at deadline
+      ---
+      duration_ms: 44.19913
+      type: 'test'
+      ...
+    # Subtest: TC-40 QUIZ submission after deadline
+    ok 7 - TC-40 QUIZ submission after deadline
+      ---
+      duration_ms: 37.457492
+      type: 'test'
+      ...
+    # Subtest: TC-42 quiz scores 5 then 10 and preserves both attempts
+    ok 8 - TC-42 quiz scores 5 then 10 and preserves both attempts
+      ---
+      duration_ms: 52.966163
+      type: 'test'
+      ...
+    # Subtest: TC-33 TC-47 TC-48 publication, grading and private read state
+    ok 9 - TC-33 TC-47 TC-48 publication, grading and private read state
+      ---
+      duration_ms: 144.001852
+      type: 'test'
+      ...
+    # Subtest: TC-43 TC-44 grade revision and private submission history
+    ok 10 - TC-43 TC-44 grade revision and private submission history
+      ---
+      duration_ms: 88.446317
+      type: 'test'
+      ...
+    # Subtest: TC-31 TC-32 TC-45 reports cover missing/on-time/late, latest grades and class scope
+    ok 11 - TC-31 TC-32 TC-45 reports cover missing/on-time/late, latest grades and class scope
+      ---
+      duration_ms: 78.897384
+      type: 'test'
+      ...
+    1..11
+ok 15 - QA workflow integration: deadlines, quiz, grading, reports and notifications
+  ---
+  duration_ms: 1723.084327
+  type: 'test'
+  ...
+# Subtest: A8b accepts a single-correct question and trims text
+ok 16 - A8b accepts a single-correct question and trims text
+  ---
+  duration_ms: 9.504682
+  type: 'test'
+  ...
+# Subtest: A8b rejects malformed questions, ambiguous keys and invalid points
+ok 17 - A8b rejects malformed questions, ambiguous keys and invalid points
+  ---
+  duration_ms: 15.205834
+  type: 'test'
+  ...
+# Subtest: A9b accepts empty answers and an unanswered question
+ok 18 - A9b accepts empty answers and an unanswered question
+  ---
+  duration_ms: 1.978728
+  type: 'test'
+  ...
+# Subtest: A9b rejects duplicate questions, multiple selections and unsafe IDs
+ok 19 - A9b rejects duplicate questions, multiple selections and unsafe IDs
+  ---
+  duration_ms: 5.968798
+  type: 'test'
+  ...
+# Subtest: A9b rejects client-supplied results and fields outside the contract
+ok 20 - A9b rejects client-supplied results and fields outside the contract
+  ---
+  duration_ms: 1.44102
+  type: 'test'
+  ...
+# Subtest: quiz grading uses weights, gives zero for wrong/omitted answers, and saves only actual selections
+ok 21 - quiz grading uses weights, gives zero for wrong/omitted answers, and saves only actual selections
+  ---
+  duration_ms: 8.134879
+  type: 'test'
+  ...
+# Subtest: quiz grading is decimal-exact and rounds half up once at the end
+ok 22 - quiz grading is decimal-exact and rounds half up once at the end
+  ---
+  duration_ms: 0.638698
+  type: 'test'
+  ...
+# Subtest: quiz grading rejects unknown questions, foreign options, duplicates and multiple selections
+ok 23 - quiz grading rejects unknown questions, foreign options, duplicates and multiple selections
+  ---
+  duration_ms: 2.218025
+  type: 'test'
+  ...
+# Subtest: quiz grading rejects empty or malformed stored quiz configuration
+ok 24 - quiz grading rejects empty or malformed stored quiz configuration
+  ---
+  duration_ms: 3.284704
+  type: 'test'
+  ...
+# Subtest: A8b HTTP question management
+    # Subtest: requires an active authenticated account
+    ok 1 - requires an active authenticated account
+      ---
+      duration_ms: 41.793548
+      type: 'test'
+      ...
+    # Subtest: staff sees answer keys and student never receives them
+    ok 2 - staff sees answer keys and student never receives them
+      ---
+      duration_ms: 28.946657
+      type: 'test'
+      ...
+    # Subtest: hides out-of-course, missing and draft resources from students
+    ok 3 - hides out-of-course, missing and draft resources from students
+      ---
+      duration_ms: 45.806715
+      type: 'test'
+      ...
+    # Subtest: validates paths and input before writing
+    ok 4 - validates paths and input before writing
+      ---
+      duration_ms: 75.780335
+      type: 'test'
+      ...
+    # Subtest: denies student and out-of-course edits; rejects FILE and existing submissions
+    ok 5 - denies student and out-of-course edits; rejects FILE and existing submissions
+      ---
+      duration_ms: 25.734213
+      type: 'test'
+      ...
+    # Subtest: replaces the full set with generated IDs, trimmed text and ordered positions
+    ok 6 - replaces the full set with generated IDs, trimmed text and ordered positions
+      ---
+      duration_ms: 23.811187
+      type: 'test'
+      ...
+    # Subtest: rolls back an incomplete replacement and keeps the previous set
+    ok 7 - rolls back an incomplete replacement and keeps the previous set
+      ---
+      duration_ms: 7.621701
+      type: 'test'
+      ...
+    # Subtest: shared submission routes preserve FILE and QUIZ requests
+    ok 8 - shared submission routes preserve FILE and QUIZ requests
+      ---
+      duration_ms: 37.76396
+      type: 'test'
+      ...
+    1..8
+ok 25 - A8b HTTP question management
+  ---
+  duration_ms: 660.098648
+  type: 'test'
+  ...
+# Subtest: quiz transaction commits using one client and releases it
+ok 26 - quiz transaction commits using one client and releases it
+  ---
+  duration_ms: 2.646728
+  type: 'test'
+  ...
+# Subtest: quiz transaction rolls back writes and preserves the original error
+ok 27 - quiz transaction rolls back writes and preserves the original error
+  ---
+  duration_ms: 0.951326
+  type: 'test'
+  ...
+# Subtest: failed rollback discards the connection without hiding the write failure
+ok 28 - failed rollback discards the connection without hiding the write failure
+  ---
+  duration_ms: 0.618663
+  type: 'test'
+  ...
+# Subtest: failed commit attempts rollback and releases the connection
+ok 29 - failed commit attempts rollback and releases the connection
+  ---
+  duration_ms: 0.403459
+  type: 'test'
+  ...
+# Subtest: gradebook preserves missing, pending and zero scores within the chosen class
+ok 30 - gradebook preserves missing, pending and zero scores within the chosen class
+  ---
+  duration_ms: 3.236326
+  type: 'test'
+  ...
+# Subtest: assignment status rejects an assignment outside the selected course
+ok 31 - assignment status rejects an assignment outside the selected course
+  ---
+  duration_ms: 1.332862
+  type: 'test'
+  ...
+# Subtest: rejects an out-of-range class ID before PostgreSQL sees it
+ok 32 - rejects an out-of-range class ID before PostgreSQL sees it
+  ---
+  duration_ms: 0.674686
+  type: 'test'
+  ...
+# Subtest: FILE assignment/submission HTTP with real PostgreSQL and local files
+    # Subtest: migration upgrades an existing database, preserves attempts and can be run twice
+    ok 1 - migration upgrades an existing database, preserves attempts and can be run twice
+      ---
+      duration_ms: 21.047867
+      type: 'test'
+      ...
+    # Subtest: submits and resubmits files; history includes note, latest attempt and persisted feedback
+    ok 2 - submits and resubmits files; history includes note, latest attempt and persisted feedback
+      ---
+      duration_ms: 146.219331
+      type: 'test'
+      ...
+    # Subtest: concurrent retries create one attempt; distinct requests keep consecutive history
+    ok 3 - concurrent retries create one attempt; distinct requests keep consecutive history
+      ---
+      duration_ms: 76.386722
+      type: 'test'
+      ...
+    # Subtest: rejects forbidden, draft, wrong-type and late requests without leaking files or metadata
+    ok 4 - rejects forbidden, draft, wrong-type and late requests without leaking files or metadata
+      ---
+      duration_ms: 132.435615
+      type: 'test'
+      ...
+    # Subtest: database failure rolls back file metadata and cleans the uploaded file
+    ok 5 - database failure rolls back file metadata and cleans the uploaded file
+      ---
+      duration_ms: 13.801305
+      type: 'test'
+      ...
+    # Subtest: lecturer can edit/publish drafts with attachments; submitted assignments cannot be deleted
+    ok 6 - lecturer can edit/publish drafts with attachments; submitted assignments cannot be deleted
+      ---
+      duration_ms: 71.854252
+      type: 'test'
+      ...
+    # Subtest: reports include the complete roster, latest attempt, normalized grades, real weeks and enforce role isolation
+    ok 7 - reports include the complete roster, latest attempt, normalized grades, real weeks and enforce role isolation
+      ---
+      duration_ms: 64.955953
+      type: 'test'
+      ...
+    1..7
+ok 33 - FILE assignment/submission HTTP with real PostgreSQL and local files
+  ---
+  duration_ms: 1265.407233
+  type: 'test'
+  ...
+# Subtest: FILE deadline boundary uses database time; a resubmission preserves attempt number and note
+ok 34 - FILE deadline boundary uses database time; a resubmission preserves attempt number and note
+  ---
+  duration_ms: 7.444409
+  type: 'test'
+  ...
+# Subtest: FILE late submission is marked when allowed and rejected/cleaned when forbidden
+ok 35 - FILE late submission is marked when allowed and rejected/cleaned when forbidden
+  ---
+  duration_ms: 3.957408
+  type: 'test'
+  ...
+# Subtest: FILE rejects missing membership, unpublished assignment and QUIZ; removes uploads
+ok 36 - FILE rejects missing membership, unpublished assignment and QUIZ; removes uploads
+  ---
+  duration_ms: 4.991164
+  type: 'test'
+  ...
+# Subtest: FILE write failures roll back and clean upload; invalid request and note are rejected before database access
+ok 37 - FILE write failures roll back and clean upload; invalid request and note are rejected before database access
+  ---
+  duration_ms: 6.274755
+  type: 'test'
+  ...
+# Subtest: FILE idempotent replay returns the first attempt after the deadline and removes duplicate upload
+ok 38 - FILE idempotent replay returns the first attempt after the deadline and removes duplicate upload
+  ---
+  duration_ms: 2.648852
+  type: 'test'
+  ...
+# Subtest: FILE preserves the original failure and discards a broken rollback connection
+ok 39 - FILE preserves the original failure and discards a broken rollback connection
+  ---
+  duration_ms: 2.347886
+  type: 'test'
+  ...
+# Subtest: FILE retains the original upload when COMMIT outcome is unknown
+ok 40 - FILE retains the original upload when COMMIT outcome is unknown
+  ---
+  duration_ms: 1.476631
+  type: 'test'
+  ...
+1..40
+# tests 113
+# suites 0
+# pass 113
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2413.773062

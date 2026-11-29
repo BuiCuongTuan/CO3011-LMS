@@ -48,6 +48,8 @@ Log trên máy người thực hiện, ngày 28/11/2026 (giờ Việt Nam).
 | Quiz Integration (compatibility) | 38 | 0 | 0 |
 | Tổng lượt ghi nhận | 208 | 1 | 0 |
 
+Chạy lại độc lập trên `main` ngày 29/11/2026: kết quả trùng khớp, xem [RERUN-2026-11-29.md](RERUN-2026-11-29.md).
+
 Tổng lượt theo runner có chứa test cha và có thể trùng coverage giữa các suite; không phải 209 yêu cầu độc lập. Mapping xem `TRACEABILITY.md`. Không tuyên bố đã chạy UAT toàn trình duyệt thật cho tất cả 50 TC. Frontend test trả về lỗi khi BUG-01 chưa được sửa, vì vậy PR có thể không qua CI nếu CI chạy suite này. Cần review và xử lý lỗi trước khi merge; không bỏ qua assertion để làm xanh CI.
 
 ## Known issues
