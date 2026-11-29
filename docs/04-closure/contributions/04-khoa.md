@@ -1,4 +1,4 @@
-# Đóng góp và phản tư của Nguyễn Trần Đức Duy Khoa
+# Đóng góp và bài học cá nhân của Nguyễn Trần Đức Duy Khoa
 
 **Vai trò** FE · phát triển QUIZ và thông báo
 
@@ -22,5 +22,5 @@
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trọng tâm viva         | Giải thích luồng tạo/làm QUIZ, sự kiện thông báo và cách kiểm thử từng lớp.                                                                                                                                                                                                                                                                                                 |
 | Giờ hoạt động thực tế | 57 giờ (do thành viên tự ước tính và cung cấp)                                                                                                                                                                                                                                                                                                                                                                      |
-| Phản tư cá nhân        | Khi triển khai QUIZ, tôi tách bộ kiểm thử chạy nhanh khỏi bộ kiểm thử tích hợp PostgreSQL để kiểm tra riêng logic chấm điểm và hành vi khi chạy với cơ sở dữ liệu. Sau khi nối thêm luồng thông báo, tôi thấy kiểm thử theo sự kiện giúp phát hiện sai lệch giữa API và giao diện. Lần sau, tôi sẽ chuẩn bị ca end-to-end cho luồng công bố, làm bài và xem kết quả từ đầu. |
+| Bài học cá nhân | Tách kiểm thử nhanh khỏi kiểm thử tích hợp PostgreSQL giúp kiểm tra riêng logic chấm QUIZ và hành vi khi ghi dữ liệu. Khi bổ sung thông báo, các ca kiểm thử theo sự kiện giúp phát hiện sai lệch giữa API và giao diện. Nên chuẩn bị sớm ca kiểm thử xuyên suốt từ công bố đề đến làm bài và xem kết quả. |
 | Người xác nhận         | Nguyễn Trần Đức Duy Khoa · 29/11/2026                                                                                                                                                                                                                                                                                                                                       |

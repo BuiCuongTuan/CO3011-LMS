@@ -1,4 +1,4 @@
-# Đóng góp và phản tư của Nguyễn Gia Khánh
+# Đóng góp và bài học cá nhân của Nguyễn Gia Khánh
 
 **Vai trò** BE2 · xác thực và báo cáo
 
@@ -20,5 +20,5 @@
 |---|---|
 | Trọng tâm viva | Giải thích cơ chế OTP, dữ liệu đầu vào của báo cáo và cách bảng điểm được kiểm thử. |
 | Giờ hoạt động thực tế | 59 giờ (do thành viên tự ước tính và cung cấp) |
-| Phản tư cá nhân | Khi triển khai báo cáo theo lớp và bảng điểm, tôi bổ sung kiểm thử ở cả backend và frontend để đối chiếu dữ liệu trả về với cách giao diện hiển thị. Tôi rút ra rằng cần phân biệt sớm trạng thái chưa chấm với điểm 0. Lần sau, tôi sẽ thống nhất bộ dữ liệu đối chiếu và tiêu chí tổng hợp trước khi nối giao diện với API. |
+| Bài học cá nhân | Việc đối chiếu API với báo cáo theo lớp và bảng điểm cho thấy trạng thái chưa chấm cần được phân biệt rõ với điểm 0 từ khâu xử lý dữ liệu. Thống nhất trước bộ dữ liệu mẫu và tiêu chí tổng hợp giúp phát hiện sai lệch sớm hơn khi kết nối giao diện với API. |
 | Người xác nhận | Nguyễn Gia Khánh · 29/11/2026 |

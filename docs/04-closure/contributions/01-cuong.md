@@ -1,4 +1,4 @@
-# Đóng góp và phản tư của Bùi Tuấn Cường
+# Đóng góp và bài học cá nhân của Bùi Tuấn Cường
 
 **Vai trò** PM · phát triển và tích hợp
 
@@ -22,5 +22,5 @@
 |---|---|
 | Trọng tâm viva | Giải thích quyết định đổi hạn, tổ chức tích hợp và cách kiểm chứng luồng Admin/chấm điểm. |
 | Giờ hoạt động thực tế | 65 giờ (do thành viên tự ước tính và cung cấp) |
-| Phản tư cá nhân | Khi điều phối việc đổi hạn nộp sang 29/11, tôi cập nhật lịch và rà các bước nghiệm thu, phát hành, bàn giao. Việc này giúp tôi thấy đổi hạn ảnh hưởng cả những bước cần người khác tham gia. Lần sau, tôi sẽ xác nhận lịch UAT và diễn tập sớm hơn, rồi cập nhật dự báo theo khả dụng của từng người. |
+| Bài học cá nhân | Việc dời hạn nộp sang 29/11 cho thấy một thay đổi về lịch có thể kéo theo nhiều việc cần phối hợp, từ nghiệm thu đến phát hành và bàn giao. Khi lập kế hoạch, nên xác nhận sớm lịch UAT và diễn tập, rồi cập nhật dự báo theo thời gian thực tế của từng thành viên. |
 | Người xác nhận | Bùi Tuấn Cường · 29/11/2026 |
