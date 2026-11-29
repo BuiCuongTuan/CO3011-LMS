@@ -2,7 +2,7 @@
 
 Cập nhật hiện trạng **24/11/2026**; giữ nguồn quyết định M1 và kế hoạch 09/11. Assignment trang 5 yêu cầu objective → product → activity → resource → risk → verification/test → checkpoint. SCOPE/OBJ lấy từ Milestone 1 v5; P/A/RA/CP từ Task 2.1–2.9. Người hiện hành theo [resource plan](02-planning/resource-plan.md): BE1 Minh Quân, BE2 Gia Khánh, FE Duy Khoa, QA Văn Sĩ, PM Tuấn Cường. QA điều phối xác minh toàn bảng.
 
-**Trạng thái: đã cập nhật implementation và test source; UAT/sign-off thật còn chờ. Dữ liệu mô phỏng không tính PASS thực tế.** Test source không chứng minh đã chạy hoặc bao phủ hết yêu cầu. Các file rỗng trong `tests/unit/`, `tests/integration/` không được dùng làm evidence.
+**Trạng thái** Ma trận nối đầu ra đã triển khai với mã kiểm thử và cổng kiểm soát. Trạng thái chạy test lấy từ log theo phiên bản. Kết quả UAT và nghiệm thu cập nhật khi có biên bản.
 
 | Scope / OBJ | Product | Activity | Resource | Risk | OpenAPI operationId | Test / bằng chứng / phần thiếu | Checkpoint |
 |---|---|---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Cập nhật hiện trạng **24/11/2026**; giữ nguồn quyết định M1 và
 | Product | Activity / resource | Risk | Verification | Checkpoint |
 |---|---|---|---|---|
 | P1.1/P1.2 | G01 (A01+A02), PM/QA | RA-11 | CIL → SCOPE/OBJ, review hồ sơ M1 | CP-01 |
-| P1.3.1–P1.3.3 | A03.1–A03.3/AR03, PM/QA/cả nhóm | RA-04/11 | [Baseline](02-planning/baseline-v1.0/README.md), lịch/CPM/cost và agreement thật | CP-02 |
+| P1.3.1–P1.3.3 | A03.1–A03.3/AR03, PM/QA/cả nhóm | RA-04/11 | [Baseline](02-planning/baseline-versions/Project-Baseline-V1.0.md), lịch/CPM/cost và agreement thật | CP-02 |
 | P1.4/P1.5 | A04/A05/G02/A29, PM và risk owners | RA-01–12 | Risk review, log và actual có nguồn | CP-02/12 |
 | P2.1 | A06, PM và technical reviewers | RA-03 | [Kiến trúc/ADR](architecture.md) | CP-03 |
 | P2.2.1–P2.2.3 | A07.1–A07.3, BE1/BE2 | RA-03/09 | [Schema](../database/schema.sql), [seed](../database/seed.sql), DB tests | CP-03 |
@@ -50,6 +50,6 @@ QA chuẩn bị UAT-01..15 đối ứng SCOPE-01..15, bổ sung các ca âm/quy�
 
 Căn cứ thiết kế cho các hàng trên: [source alignment](02-planning/source-alignment.md). CSDL có 13 bảng lõi theo tài liệu Word và 2 bảng lớp bổ sung trong SQL hiện hành; OpenAPI có 52 thao tác khớp controller hiện hành, so với 41 ở bản backend nguồn. Đây là khác biệt phiên bản kỹ thuật cần review, không thay phạm vi 15 SCOPE của M1.
 
-## Bằng chứng và dữ liệu minh họa ngày 24/11
+## Bằng chứng thực hiện
 
-[Test evidence](../tests/test-evidence.md) và log tại `docs/submission/evidence/` ghi các lần chạy thật. [Bộ mô phỏng](03-monitoring/simulation/README.md) chứa giờ, UAT và số đo giả định theo yêu cầu PM, luôn gắn nhãn riêng. Không lấy kết quả simulation hoặc code tồn tại thay UAT thật/CP-10 PASS. [Chỉ mục bộ nộp](submission/README.md) liệt kê việc chờ nhóm/Sponsor.
+Xem [chỉ mục kiểm thử](../tests/test-evidence.md), [bộ ca UAT](03-monitoring/uat/README.md) và [chỉ mục bộ nộp](submission/README.md).

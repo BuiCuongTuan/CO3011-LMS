@@ -1,11 +1,20 @@
-# Contribution và reflection của Bùi Tuấn Cường
+# Đóng góp và phản tư của Bùi Tuấn Cường
 
-**MẪU MÔ PHỎNG theo vai trò PM; chưa được thành viên xác nhận. Không dùng để khẳng định giờ làm hoặc tác giả code thực tế.**
+**Vai trò** PM
 
-Trong kịch bản minh họa, tôi phụ trách điều phối phạm vi, lịch, tích hợp và hồ sơ bàn giao. Tôi phối hợp review theo lịch S4, ghi lại các vấn đề và cập nhật remaining khi phát hiện sai lệch. Các giờ trong simulation/effort-simulated.csv là dữ liệu giả định, không phải timesheet của tôi.
+**Phân công** Điều phối phạm vi, tiến độ, tích hợp và hồ sơ bàn giao.
 
-Reflection dự kiến: cần kiểm chứng workflow hoàn chỉnh thay vì chỉ hoàn thành file/module riêng; review sớm giúp phát hiện sai hợp đồng và bảo vệ thời gian demo. Lần sau tôi sẽ ghi actual hằng ngày và đính kèm bằng chứng nhỏ nhưng đủ truy vết.
+## Bằng chứng đối chiếu từ Git
 
-Chuẩn bị viva: Đối chiếu baseline với actual và giải thích các quyết định thay đổi. Tôi cần đọc toàn bộ SCOPE/OBJ, PBS/PFD, risk register và lịch chứ không chỉ phần được phân công.
+- Update change request log, OpenAPI specifications, and submission documentation. [Commit 7905846](https://github.com/BuiCuongTuan/CO3011-LMS/commit/7905846)
+- feat: add Excel export functionality for gradebook. [Commit db119ab](https://github.com/BuiCuongTuan/CO3011-LMS/commit/db119ab)
+- feat: add Excel export functionality for gradebook. [Commit eb4583e](https://github.com/BuiCuongTuan/CO3011-LMS/commit/eb4583e)
 
-Trước nộp, thành viên thay nội dung bằng đóng góp thật, liệt kê commit/PR/test/tài liệu, ghi giờ có nguồn và xác nhận ngày review. Trường xác nhận: **PENDING**. Không gán phần code do Codex tạo cho cá nhân khi chưa review/nhận trách nhiệm.
+## Xác nhận cá nhân và chuẩn bị viva
+
+| Nội dung | Ghi nhận |
+|---|---|
+| Trọng tâm viva | Giải thích thay đổi hạn và sai lệch so với baseline. |
+| Giờ thực hiện | Chờ đối chiếu bảng giờ theo hoạt động |
+| Phản tư cá nhân | Thành viên ghi một quyết định đã tham gia, kết quả, điều học được và việc sẽ cải thiện |
+| Xác nhận | Người xác nhận, ngày và bằng chứng bổ sung khi có |

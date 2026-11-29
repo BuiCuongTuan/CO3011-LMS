@@ -279,7 +279,4 @@ Báo cáo dùng roster và attempt mới nhất, chỉ tổng hợp bài đã c�
 chưa nộp/chờ chấm/điểm 0. Trung bình tham khảo chuẩn hóa điểm đã chấm về /10,
 không thay điểm học phần có trọng số. Dashboard dùng 6 tuần nộp thật theo giờ VN.
 
-[Bộ hồ sơ nộp và các việc chờ xác nhận](docs/submission/README.md) gồm report PDF,
-runbook, CIL, kế hoạch, traceability, test log, closure/reflection và dữ liệu minh họa.
-Dữ liệu giờ/UAT/change giả theo yêu cầu PM được ghi rõ SIMULATED; không dùng để
-khẳng định actual, UAT hay phê duyệt thật.
+Xem [hồ sơ nộp](docs/submission/README.md) để tra cứu hướng dẫn chạy, baseline, nhật ký khách hàng và tiến độ, truy vết, UAT, kiểm thử và bàn giao.

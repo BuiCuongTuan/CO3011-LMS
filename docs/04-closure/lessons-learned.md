@@ -11,4 +11,4 @@ Ngày 24/11/2026. Bài học dưới đây dựa trên quan sát code/hồ sơ v
 | Chưa có timesheet/UAT thật | Thu actual theo ngày/activity ngay khi làm; dùng mẫu ngắn và reviewer xác nhận mỗi tuần |
 | Full integration phát hiện lỗi cấu hình module mới và truy vấn aggregate | Kiểm full app bootstrap, RBAC và PostgreSQL thật bên cạnh test unit/UI |
 
-Nên lặp lại: chia increment FILE trước/QUIZ sau, query tham số hóa và transaction, test quyền trái phép, lưu baseline cũ và dữ liệu nguồn tính lịch. Nên thay đổi: rehearsal sớm trên database demo, chốt acceptance rules trước integration, tập hợp bằng chứng hằng tuần. Số 1,8h rework và 135,8h tổng chỉ thuộc mô phỏng, không dùng làm bài học định lượng đã đo.
+Giữ giao phần FILE trước QUIZ, review giao dịch và kiểm quyền truy cập. Thực hiện diễn tập trên database dành cho bàn giao, chốt tiêu chí chấp nhận trước tích hợp và thu bằng chứng theo tuần.

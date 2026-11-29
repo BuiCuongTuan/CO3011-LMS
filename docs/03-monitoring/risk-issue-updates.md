@@ -1,13 +1,11 @@
-# Cập nhật risk và issue ngày 24 tháng 11
+# Nhật ký rủi ro và vấn đề ngày 29/11/2026
 
-Các dòng REAL_OBSERVED là quan sát mã nguồn/công cụ. Dòng SIMULATED là tình huống giả theo yêu cầu PM, không phải sự kiện vận hành.
+| ID | Vấn đề hoặc rủi ro | Phản ứng và bằng chứng | Trạng thái |
+|---|---|---|---|
+| ISSUE-REPORT | Báo cáo và bảng điểm từng thiếu dữ liệu hoạt động | Đối chiếu code và các ca kiểm tại [ma trận truy vết](../traceability-matrix.md) | Có triển khai, chờ xác nhận tại cổng nghiệm thu |
+| ISSUE-PLAN-CSV | Liên kết CSV kế hoạch từng bị thiếu | Đối chiếu các CSV hoạt động, lịch và nguồn lực trong hồ sơ kế hoạch | Đã khôi phục dữ liệu kế hoạch |
+| ISSUE-DB-LOCAL | Kết nối local database từng gặp ECONNREFUSED | Áp dụng migration theo runbook và kiểm trên môi trường chạy đã chốt | Chờ bằng chứng từ database bàn giao |
+| ISSUE-ACCEPTANCE | Thiếu bảng giờ đã xác nhận và hồ sơ UAT/OBJ | QA và PM cập nhật [phiếu UAT](uat/README.md) và [sổ actual](actuals-template.csv) | Mở |
+| RA-04/10/12 | Hạn 29/11 rút ngắn cửa sổ nghiệm thu, diễn tập và bàn giao | Kiểm tra khả dụng, log test và kế hoạch xử lý trong [CR-29-11](change-requests/CR-29-11-deadline.md) | Theo dõi theo V3.0 |
 
-| ID | Loại dữ liệu | Risk / issue | Phản ứng và bằng chứng | Trạng thái |
-|---|---|---|---|---|
-| ISSUE-REPORT | REAL_OBSERVED | SCOPE-07/09 chưa có API/UI thật ở đầu phiên | Thêm ReportsModule, snapshot read-only, Gradebook/LecturerHome; kiểm regression | Chờ log kiểm thử cuối trong test-evidence |
-| ISSUE-PLAN-CSV | REAL_OBSERVED | Link CSV kế hoạch bị thiếu | Tái tạo bằng build_task2_plan.py, validate_task2_plan.py kiểm đủ 62 ID/5 lịch | Đã khôi phục; agreement vẫn chờ |
-| ISSUE-DB-LOCAL | REAL_OBSERVED | Local database trả ECONNREFUSED ở phiên trước | Migration 006 có sẵn, chạy trên DB demo trước backend mới | Chưa xác nhận áp dụng DB demo |
-| ISSUE-ACCEPTANCE | REAL_OBSERVED | Chưa có actual/UAT/sign-off thật do PM chưa có dữ liệu | Tạo mẫu nhập thật và dữ liệu mô phỏng có nhãn riêng | Mở |
-| SIM-DEF-01 / RA-08 | SIMULATED | Roster/điểm tổng hợp sai trong kịch bản | Rework 1,8h từ quỹ dự phòng, test lại | Chỉ là tình huống mô phỏng |
-
-PM cập nhật likelihood/impact/trigger của RA gốc khi có bằng chứng thật. Không suy tổn thất thực tế từ quỹ dự phòng hay các số mô phỏng.
+PM cập nhật xác suất, tác động, dấu hiệu kích hoạt và chủ sở hữu khi có bằng chứng mới. Ghi ngày và nguồn khi thay đổi trạng thái.

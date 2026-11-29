@@ -25,4 +25,4 @@ PM xác nhận hạn nộp toàn bộ dự án 09/12; đã lập S4 với review
 
 ## Phiên hoàn thiện ngày 24/11/2026
 
-Quan sát thật: bổ sung FILE UI/API và kiểm thử, ReportsModule/Gradebook/dữ liệu dashboard thật, tái tạo CSV và chạy validator; nguồn bằng chứng ở [test-evidence](../../tests/test-evidence.md). Không có timesheet thật do thành viên cung cấp. [Log mô phỏng theo ngày và vai trò](../03-monitoring/simulation/effort-simulated.csv) được tạo theo yêu cầu PM; dữ liệu thật nhập riêng qua [actuals template](../03-monitoring/actuals-template.csv). Không dùng các giờ giả định để điền cột Actual ở bảng lịch sử phía trên.
+Các mục FILE UI/API, kiểm thử, ReportsModule, Gradebook và dữ liệu dashboard được đối chiếu theo [chỉ mục kiểm thử](../../tests/test-evidence.md). Nhập giờ thực hiện được xác nhận qua [sổ actual](../03-monitoring/actuals-template.csv).

@@ -17,7 +17,7 @@ Ngày cập nhật: **09/11/2026**. Nguồn yêu cầu: `CO3011_Assignment_2026 
 | 2.9 | Đưa công việc ứng phó vào mạng và effort | 11 AR, 23 ĐCN, các cạnh AR được đưa vào CSV | Có |
 | 2.10 | Nguồn lực thực tế, part-time, thi/việc ngoài, nguồn lực chung; lịch khả thi | [Nguồn lực](resource-plan.md), lịch S2/S4 và tải từng tuần | Đã tính tải S4: demo 07/12, closure/hồ sơ 09/12; còn cần xác nhận inputs/estimates |
 | 2.11 | Schedule và cost baseline: ngày từng activity, dependency, milestone, Gantt, critical path | [Lịch/chi phí](activity-network-gantt/schedule-cost.md), CSV, CPM, Gantt HTML | Có bản tính để review; cần quyết định xử lý mốc |
-| 2.12 | Review chất lượng, team/client agreement, thiết lập V1.0 | [Baseline](baseline-v1.0/README.md), [quality review](baseline-v1.0/quality-review.md), [agreement](baseline-v1.0/agreement.md) | Bản nháp đầy đủ cấu phần; **chưa có agreement thật** |
+| 2.12 | Review chất lượng, team/client agreement, thiết lập V1.0 | [Baseline](baseline-versions/Project-Baseline-V1.0.md), [quality review](baseline-v1.0/quality-review.md), [agreement](baseline-v1.0/agreement.md) | Bản nháp đầy đủ cấu phần; **chưa có agreement thật** |
 | Truy vết bắt buộc | Objective → product → activity → resource → risk → test → checkpoint | [Ma trận](../traceability-matrix.md) | Đã điền 15 SCOPE; liên kết test chưa đồng nghĩa PASS |
 
 ## Những việc còn phải xác nhận để hoàn thành Task 2
@@ -38,4 +38,4 @@ Cơ sở lập kế hoạch nghiệp vụ: [Milestone 1 v5 và tài liệu kiế
 
 ## Cập nhật bộ hồ sơ ngày 24/11/2026
 
-CSV liên kết đã được tái tạo đầy đủ; validator kế hoạch đạt 62 ID/5 lịch/CPM/công suất/links. Notification và report có implementation, nên các ghi chú thiếu code của phiên 09/11 ở trên là lịch sử. Agreement baseline vẫn chờ thật. PM yêu cầu tạo số liệu giả để minh họa; [bộ simulation](../03-monitoring/simulation/README.md) giữ nhãn rõ, không dùng làm actual/UAT/sign-off. Xem [checklist nộp](../submission/ready-checklist.md).
+Các CSV kế hoạch lưu đủ 62 ID, mạng phụ thuộc và tải theo tuần. Notification và report đã có triển khai. Xem [Baseline V1.0](baseline-versions/Project-Baseline-V1.0.md), [V2.0](baseline-versions/Project-Baseline-V2.0.md), [V3.0](baseline-versions/Project-Baseline-V3.0.md) và [checklist nộp](../submission/ready-checklist.md).

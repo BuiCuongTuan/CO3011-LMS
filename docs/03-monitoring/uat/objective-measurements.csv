@@ -1,0 +1,7 @@
+﻿objective,indicator,threshold,sample_id,measurement_date,tester,release_sha,manual_seconds,system_seconds,matched,total,result,evidence
+OBJ-01,Tìm và tải tài liệu trong dưới 60 giây,≥90%
+OBJ-01,Quyền hiển thị tài liệu đúng theo lớp,100%
+OBJ-02,Giảm thời gian tổng hợp danh sách so với thủ công,≥50%
+OBJ-02,Điểm QUIZ trả đúng sau khi nộp,100%
+OBJ-03,Dấu thời gian và nhãn nộp đúng,100%
+OBJ-03,"Điểm, phản hồi và thông báo đúng sau chấm",100%
