@@ -8,6 +8,9 @@ import { parseDeadline } from "../../data/helpers";
 
 const formatDate = (value: string) => new Date(value).toLocaleString("vi-VN");
 const MAX_SIZE = 10 * 1024 * 1024;
+// The server decides lateness. The client clock may be skewed, so only lock the
+// form once the deadline is clearly past; inside this window the server answers.
+const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000;
 export default function FileSubmissionPanel({ assignment }: { assignment: Assignment }) {
   const { updateMine, toast } = useApp();
   const [history, setHistory] = useState<SubmissionItem[]>([]);
@@ -24,7 +27,8 @@ export default function FileSubmissionPanel({ assignment }: { assignment: Assign
   const submitting = useRef(false);
   const active = useRef(true);
   const deadline = assignment.deadlineAt ? new Date(assignment.deadlineAt) : parseDeadline(assignment.deadline);
-  const closed = !assignment.allowLate && !!deadline && now > deadline.getTime();
+  const pastByClientClock = !assignment.allowLate && !!deadline && now > deadline.getTime();
+  const closed = pastByClientClock && now > deadline!.getTime() + CLOCK_SKEW_TOLERANCE_MS;
 
   const syncMine = (latest?: SubmissionItem) => updateMine(assignment.id, {
     state: latest ? (latest.status === "GRADED" ? "graded" : "submitted") : "todo",
@@ -121,6 +125,7 @@ export default function FileSubmissionPanel({ assignment }: { assignment: Assign
     {error && <p role="alert" style={{ color: "var(--red, #b42318)" }}>{error}</p>}
     <button className="btn ghost sm" disabled={busy} onClick={() => setRetry((n) => n + 1)}>Tải lại lịch sử</button>
     {closed && <p role="status">Đã hết hạn nộp bài. Bài tập không cho phép nộp trễ.</p>}
+    {pastByClientClock && !closed && <p role="status">Theo giờ trên máy bạn, hạn nộp đã qua. Máy chủ sẽ xác nhận bài có được nhận hay không.</p>}
     <div className="field" style={{ marginTop: 18 }}>
       <label htmlFor="submission-file">{history.length ? "Chọn file để nộp lại" : "Chọn file bài nộp"}</label>
       <input id="submission-file" ref={fileRef} type="file" accept=".pdf,.docx,.pptx,.zip" disabled={busy || closed || uncertain} onChange={(e) => choose(e.target.files?.[0] ?? null)} />

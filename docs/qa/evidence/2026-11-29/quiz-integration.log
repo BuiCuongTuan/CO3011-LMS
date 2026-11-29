@@ -1,0 +1,258 @@
+Building backend for integration tests...
+Docker Compose version v5.8.0
+ Network lms-quiz-test_default Creating 
+ Network lms-quiz-test_default Created 
+ Container lms-quiz-test-postgres-1 Creating 
+ Container lms-quiz-test-postgres-1 Created 
+ Container lms-quiz-test-postgres-1 Starting 
+ Container lms-quiz-test-postgres-1 Started 
+ Container lms-quiz-test-postgres-1 Waiting 
+ Container lms-quiz-test-postgres-1 Healthy 
+TAP version 13
+# Subtest: A8b/A9b with real PostgreSQL
+    # Subtest: real auth, membership, draft and FILE checks
+    ok 1 - real auth, membership, draft and FILE checks
+      ---
+      duration_ms: 73.57861
+      type: 'test'
+      ...
+    # Subtest: persists ordered questions, hides keys and cascades old options on replacement
+    ok 2 - persists ordered questions, hides keys and cascades old options on replacement
+      ---
+      duration_ms: 30.428432
+      type: 'test'
+      ...
+    # Subtest: database write failure rolls back the entire replacement
+    ok 3 - database write failure rolls back the entire replacement
+      ---
+      duration_ms: 10.471104
+      type: 'test'
+      ...
+    # Subtest: two concurrent PUT requests serialize and leave one complete set
+    ok 4 - two concurrent PUT requests serialize and leave one complete set
+      ---
+      duration_ms: 52.758861
+      type: 'test'
+      ...
+    # Subtest: a submission committed while PUT waits prevents replacement
+    ok 5 - a submission committed while PUT waits prevents replacement
+      ---
+      duration_ms: 44.3403
+      type: 'test'
+      ...
+    # Subtest: schema rejects attaching quiz questions to a FILE assignment
+    ok 6 - schema rejects attaching quiz questions to a FILE assignment
+      ---
+      duration_ms: 1.833431
+      type: 'test'
+      ...
+    # Subtest: A9b protects submit/history by role, course, publication and JSON content type
+    ok 7 - A9b protects submit/history by role, course, publication and JSON content type
+      ---
+      duration_ms: 37.242194
+      type: 'test'
+      ...
+    # Subtest: A9b grades immediately, saves answers and preserves private attempt history
+    ok 8 - A9b grades immediately, saves answers and preserves private attempt history
+      ---
+      duration_ms: 37.087928
+      type: 'test'
+      ...
+    # Subtest: A9b rejects foreign/stale options, duplicate questions and client-supplied results without writes
+    ok 9 - A9b rejects foreign/stale options, duplicate questions and client-supplied results without writes
+      ---
+      duration_ms: 34.227228
+      type: 'test'
+      ...
+    # Subtest: A9b enforces server deadline, allows flagged late attempts and keeps historical flags
+    ok 10 - A9b enforces server deadline, allows flagged late attempts and keeps historical flags
+      ---
+      duration_ms: 30.247396
+      type: 'test'
+      ...
+    # Subtest: A9b rejects invalid stored quiz configuration
+    ok 11 - A9b rejects invalid stored quiz configuration
+      ---
+      duration_ms: 25.606084
+      type: 'test'
+      ...
+    # Subtest: A9b answer-write failure rolls back submission, score and answers
+    ok 12 - A9b answer-write failure rolls back submission, score and answers
+      ---
+      duration_ms: 21.836545
+      type: 'test'
+      ...
+    # Subtest: A9b concurrent submissions produce distinct sequential attempts
+    ok 13 - A9b concurrent submissions produce distinct sequential attempts
+      ---
+      duration_ms: 53.227779
+      type: 'test'
+      ...
+    # Subtest: A9b checks deadline after waiting for the assignment lock
+    ok 14 - A9b checks deadline after waiting for the assignment lock
+      ---
+      duration_ms: 48.270251
+      type: 'test'
+      ...
+    # Subtest: A8b PUT and A9b POST racing cannot mix a replaced set with stale answers
+    ok 15 - A8b PUT and A9b POST racing cannot mix a replaced set with stale answers
+      ---
+      duration_ms: 47.006045
+      type: 'test'
+      ...
+    # Subtest: fresh quiz schema rejects invalid points/content/positions and multiple correct options
+    ok 16 - fresh quiz schema rejects invalid points/content/positions and multiple correct options
+      ---
+      duration_ms: 49.757297
+      type: 'test'
+      ...
+    # Subtest: fresh answer keys enforce assignment/question ownership, uniqueness and cascade
+    ok 17 - fresh answer keys enforce assignment/question ownership, uniqueness and cascade
+      ---
+      duration_ms: 50.454094
+      type: 'test'
+      ...
+    # Subtest: existing seed.sql remains compatible with the updated quiz schema
+    ok 18 - existing seed.sql remains compatible with the updated quiz schema
+      ---
+      duration_ms: 19.826551
+      type: 'test'
+      ...
+    1..18
+ok 1 - A8b/A9b with real PostgreSQL
+  ---
+  duration_ms: 995.582144
+  type: 'test'
+  ...
+# Subtest: quiz schema migration on real PostgreSQL
+    # Subtest: upgrades valid legacy data without modifying choices, scores or FILE rows
+    ok 1 - upgrades valid legacy data without modifying choices, scores or FILE rows
+      ---
+      duration_ms: 25.387034
+      type: 'test'
+      ...
+    # Subtest: upgraded answer keys reject cross-question/cross-assignment and duplicate answers
+    ok 2 - upgraded answer keys reject cross-question/cross-assignment and duplicate answers
+      ---
+      duration_ms: 23.105452
+      type: 'test'
+      ...
+    # Subtest: migration rejects duplicate answers atomically and keeps legacy data
+    ok 3 - migration rejects duplicate answers atomically and keeps legacy data
+      ---
+      duration_ms: 30.929689
+      type: 'test'
+      ...
+    # Subtest: migration rejects option from another question atomically and keeps legacy data
+    ok 4 - migration rejects option from another question atomically and keeps legacy data
+      ---
+      duration_ms: 32.393543
+      type: 'test'
+      ...
+    # Subtest: migration rejects question from another assignment atomically and keeps legacy data
+    ok 5 - migration rejects question from another assignment atomically and keeps legacy data
+      ---
+      duration_ms: 34.282107
+      type: 'test'
+      ...
+    # Subtest: migration rejects duplicate question position atomically and keeps legacy data
+    ok 6 - migration rejects duplicate question position atomically and keeps legacy data
+      ---
+      duration_ms: 30.330381
+      type: 'test'
+      ...
+    # Subtest: migration rejects duplicate option position atomically and keeps legacy data
+    ok 7 - migration rejects duplicate option position atomically and keeps legacy data
+      ---
+      duration_ms: 32.145012
+      type: 'test'
+      ...
+    # Subtest: migration rejects multiple correct options atomically and keeps legacy data
+    ok 8 - migration rejects multiple correct options atomically and keeps legacy data
+      ---
+      duration_ms: 30.946032
+      type: 'test'
+      ...
+    # Subtest: migration rejects invalid question points atomically and keeps legacy data
+    ok 9 - migration rejects invalid question points atomically and keeps legacy data
+      ---
+      duration_ms: 29.091004
+      type: 'test'
+      ...
+    # Subtest: migration rejects blank content atomically and keeps legacy data
+    ok 10 - migration rejects blank content atomically and keeps legacy data
+      ---
+      duration_ms: 38.460224
+      type: 'test'
+      ...
+    # Subtest: migration rejects invalid quiz max score atomically and keeps legacy data
+    ok 11 - migration rejects invalid quiz max score atomically and keeps legacy data
+      ---
+      duration_ms: 29.025459
+      type: 'test'
+      ...
+    # Subtest: fresh schema and upgraded schema have matching quiz constraints and indexes
+    ok 12 - fresh schema and upgraded schema have matching quiz constraints and indexes
+      ---
+      duration_ms: 58.6237
+      type: 'test'
+      ...
+    1..12
+ok 2 - quiz schema migration on real PostgreSQL
+  ---
+  duration_ms: 563.299405
+  type: 'test'
+  ...
+# Subtest: quiz HTTP E2E after upgrading a full legacy database
+    # Subtest: migration preserves existing quiz/FILE history and backfills the answer assignment
+    ok 1 - migration preserves existing quiz/FILE history and backfills the answer assignment
+      ---
+      duration_ms: 3.020544
+      type: 'test'
+      ...
+    # Subtest: lecturer and student log in through OTP backed by the upgraded database
+    ok 2 - lecturer and student log in through OTP backed by the upgraded database
+      ---
+      duration_ms: 65.786736
+      type: 'test'
+      ...
+    # Subtest: lecturer authors a new quiz and student receives questions without keys
+    ok 3 - lecturer authors a new quiz and student receives questions without keys
+      ---
+      duration_ms: 25.43001
+      type: 'test'
+      ...
+    # Subtest: student submits, receives 3.33 points and persists the new composite answer keys
+    ok 4 - student submits, receives 3.33 points and persists the new composite answer keys
+      ---
+      duration_ms: 10.041467
+      type: 'test'
+      ...
+    # Subtest: history and cookies survive restarting the application, and submitted quiz cannot be edited
+    ok 5 - history and cookies survive restarting the application, and submitted quiz cannot be edited
+      ---
+      duration_ms: 46.346732
+      type: 'test'
+      ...
+    1..5
+ok 3 - quiz HTTP E2E after upgrading a full legacy database
+  ---
+  duration_ms: 491.538318
+  type: 'test'
+  ...
+# Full legacy schema requires explicit membership enum compatibility in this disposable schema; shared membership DDL remains unresolved.
+1..3
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2559.793787
+ Container lms-quiz-test-postgres-1 Stopping 
+ Container lms-quiz-test-postgres-1 Stopped 
+ Container lms-quiz-test-postgres-1 Removing 
+ Container lms-quiz-test-postgres-1 Removed 
+ Network lms-quiz-test_default Removing 
+ Network lms-quiz-test_default Removed 

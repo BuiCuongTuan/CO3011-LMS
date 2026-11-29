@@ -48,13 +48,15 @@ Log trên máy người thực hiện, ngày 28/11/2026 (giờ Việt Nam).
 | Quiz Integration (compatibility) | 38 | 0 | 0 |
 | Tổng lượt ghi nhận | 208 | 1 | 0 |
 
+Chạy lại độc lập trên `main` ngày 29/11/2026: kết quả trùng khớp, xem [RERUN-2026-11-29.md](RERUN-2026-11-29.md).
+
 Tổng lượt theo runner có chứa test cha và có thể trùng coverage giữa các suite; không phải 209 yêu cầu độc lập. Mapping xem `TRACEABILITY.md`. Không tuyên bố đã chạy UAT toàn trình duyệt thật cho tất cả 50 TC. Frontend test trả về lỗi khi BUG-01 chưa được sửa, vì vậy PR có thể không qua CI nếu CI chạy suite này. Cần review và xử lý lỗi trước khi merge; không bỏ qua assertion để làm xanh CI.
 
 ## Known issues
 
-**BUG-01 — TC-39 (Major đề xuất, Open).** `frontend/src/qa-ui.test.tsx` tái hiện lỗi bằng cách mô phỏng đồng hồ client trước/sau hạn, trong khi server fixture vẫn còn hạn. Mong đợi input file không bị khóa (`disabled=false`); thực tế `disabled=true`. `FileSubmissionPanel.tsx` dùng `Date.now()`; backend test theo thời gian CSDL vẫn PASS. Không đảo assertion để làm PASS. Cần nhóm frontend sửa và chạy lại regression.
+**BUG-01 — TC-39 (Major đề xuất, Fixed 29/11/2026, chờ review).** Đã sửa bằng dung sai lệch đồng hồ 5 phút; xem [RERUN-2026-11-29.md](RERUN-2026-11-29.md). `frontend/src/qa-ui.test.tsx` tái hiện lỗi bằng cách mô phỏng đồng hồ client trước/sau hạn, trong khi server fixture vẫn còn hạn. Mong đợi input file không bị khóa (`disabled=false`); thực tế `disabled=true`. `FileSubmissionPanel.tsx` dùng `Date.now()`; backend test theo thời gian CSDL vẫn PASS. Không đảo assertion để làm PASS. Cần nhóm frontend sửa và chạy lại regression.
 
-**BUG-02 — schema legacy (Open).** Quiz Integration không dùng compatibility gặp PostgreSQL 42804: khóa ngoại `member_role`/`role` dùng enum không tương thích (`member_role` và `user_role`). Runner compatibility chỉ xử lý schema disposable cho kiểm thử. Chưa sửa schema gốc.
+**BUG-02 — schema legacy (Open; đề xuất phân loại lại thành vấn đề fixture test, xem [RERUN-2026-11-29.md](RERUN-2026-11-29.md)).** Quiz Integration không dùng compatibility gặp PostgreSQL 42804: khóa ngoại `member_role`/`role` dùng enum không tương thích (`member_role` và `user_role`). Runner compatibility chỉ xử lý schema disposable cho kiểm thử. Chưa sửa schema gốc.
 
 **Test maintenance:** assertion legacy FILE trước/sau migration cần kỳ vọng `request_id: null`; đã cập nhật assertion trong PR. Sau khi cập nhật, log Quiz Integration trên nhánh PR cho thấy 38/38 PASS với compatibility.
 
