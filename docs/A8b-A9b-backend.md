@@ -189,7 +189,7 @@ Ví dụ details.field: `questions[0].options`, `answers[1].selectedOptionIds`, 
 
 ## 9. Cấu trúc và trạng thái triển khai
 
-QuizModule đã được import vào AppModule, có GET và PUT `/api/v1/assignments/:assignmentId/questions`. GET kiểm tra quyền và loại đáp án đúng khỏi dữ liệu sinh viên; PUT khóa bản ghi bài tập, kiểm tra chưa có bài nộp rồi thay toàn bộ đề trong transaction. Đã có POST `/api/v1/assignments/:assignmentId/submissions` và GET `/api/v1/assignments/:assignmentId/submissions/me` cho QUIZ. Đã cập nhật phần quiz trong schema.sql và thêm migration 003; không sửa lỗi enum membership ngoài quiz.
+QuizModule đã được import vào AppModule, có GET và PUT `/api/v1/assignments/:assignmentId/questions`. GET kiểm tra quyền và loại đáp án đúng khỏi dữ liệu sinh viên; PUT khóa bản ghi bài tập, kiểm tra chưa có bài nộp rồi thay toàn bộ đề trong transaction. Đã có POST `/api/v1/assignments/:assignmentId/submissions` và GET `/api/v1/assignments/:assignmentId/submissions/me` cho QUIZ. Đã cập nhật phần quiz trong schema.sql và thêm migration `003_quiz_integrity`. Lỗi enum membership ngoài quiz sau đó được sửa riêng bằng `003_member_role_type.sql`. Hai endpoint nộp bài và lịch sử thuộc `SubmissionsController`, dùng chung với FILE.
 
 ```text
 backend/src/quiz/
@@ -200,7 +200,6 @@ backend/src/quiz/
   quiz.types.ts
   quiz-auth.guard.ts
   quiz-assignment-id.pipe.ts
-  quiz-json.guard.ts
   quiz-grading.ts
   quiz-grading.test.ts
   dto/
@@ -223,13 +222,13 @@ backend/src/quiz/
 | Thành phần | Đã triển khai | Phần còn lại |
 | --- | --- | --- |
 | QuizModule | Import AuthModule/DatabaseModule; đăng ký controller, service, repository; export QuizService | Đã đăng ký vào AppModule để bật A8b/A9b |
-| QuizController | GET/PUT câu hỏi, POST nộp quiz và GET lịch sử; guard theo vai trò và JSON | Khi A9a tích hợp, chuyển thành một dispatcher chung, không tạo handler trùng |
+| QuizController | Chỉ có GET/PUT `/assignments/:assignmentId/questions`, guard theo vai trò. Nộp quiz và xem lịch sử nằm ở `SubmissionsController` (xem mục bên dưới), controller này gọi QuizService | Đã tích hợp với A9a trên cùng handler nộp bài, không có handler trùng |
 | QuizService | Quyền theo môn, loại bài/công bố, deadline, chặn thay đề khi có bài nộp, kiểm tra đáp án và lịch sử A9b | Điểm phối hợp A9a/A11; không tự thay module ngoài quiz |
-| QuizRepository | Transaction trên một PoolClient; FOR SHARE khi đọc, FOR UPDATE khi PUT/POST; đồng hồ CSDL, lưu kết quả/đáp án và đọc lịch sử | Đã có migration 003 và schema mới; lỗi enum membership vẫn tách riêng |
+| QuizRepository | Transaction trên một PoolClient; FOR SHARE khi đọc, FOR UPDATE khi PUT/POST; đồng hồ CSDL, lưu kết quả/đáp án và đọc lịch sử | Đã có migration `003_quiz_integrity` và schema mới. Kiểu enum membership đã sửa trong `schema.sql` và `003_member_role_type` |
 | DTO | Validation cấu trúc đề và answers, không tự chuyển chuỗi số/boolean sang số/boolean | Kiểm tra quan hệ trong CSDL tiếp tục thuộc service |
 | Kiểu phản hồi | Kiểu lựa chọn sinh viên không khai báo isCorrect; kiểu giảng viên có isCorrect; kết quả riêng của A9b | Mapper A8b bỏ isCorrect ở runtime; A9b trả điểm và metadata lần nộp, không trả đáp án đúng |
 
-Không sửa các file trống trong controllers/models/routes để tránh nhận triển khai toàn bộ module bài tập hoặc nộp file của thành viên khác.
+Các file rỗng trong `controllers/models/routes` của backend đã được xóa ở commit `1379a6e` (26/11); module bài tập và nộp FILE nằm trong `backend/src/assignments` và `backend/src/submissions`.
 
 ### Validation đầu vào
 
@@ -262,7 +261,7 @@ Không bổ sung chính sách chấm tay A10 hoặc sửa view, thông báo, tà
 ### Áp dụng cho database mới hoặc đã tồn tại
 
 - Database mới: dùng schema.sql đã có các ràng buộc quiz. Chỉ dùng migration quiz khi nâng cấp database cũ.
-- Database có schema cũ: chạy đúng một lần file migration 003, bằng công cụ SQL hoặc psql có `ON_ERROR_STOP=1`. Migration yêu cầu các bảng và tên FK cơ sở tương ứng schema cũ của repo; 001_init_schema.sql hiện trống, không phải bootstrap hoàn chỉnh.
+- Database có schema cũ: chạy `003_member_role_type.sql` trước, rồi chạy đúng một lần `003_quiz_integrity.sql`, bằng công cụ SQL hoặc psql có `ON_ERROR_STOP=1`. Thứ tự đầy đủ của mọi migration (002 → 006) nằm trong [bảng migration của backend](../backend/README.md#51-migration-cho-database-đã-có). Migration yêu cầu các bảng và tên FK cơ sở tương ứng schema cũ của repo; 001_init_schema.sql hiện trống, không phải bootstrap hoàn chỉnh.
 
 Ví dụ từ thư mục gốc repo, với DATABASE_URL đã cấu hình cho database cần nâng cấp:
 
@@ -313,7 +312,9 @@ npm.cmd run test:integration
 
 Script tạo project Compose riêng `lms-quiz-test`, PostgreSQL 16 tại `127.0.0.1:55432`, database `lms_quiz_test`. Mật khẩu trong compose chỉ dành cho CSDL test localhost. Dữ liệu dùng tmpfs, không dùng volume CSDL ứng dụng. Mỗi lần chạy tạo schema có tên ngẫu nhiên, nạp DDL và dữ liệu test riêng rồi dọn schema; runner dọn container/network ở finally, kể cả khi test thất bại; lỗi test hoặc lỗi cleanup đều làm lệnh trả mã khác 0. Seed.sql chỉ được nạp trong schema test tạm ở ca xác minh seed, không nạp vào CSDL ứng dụng. Không sửa backend/.env; DATABASE_URL của phiên làm việc được giữ nguyên.
 
-Mặc định test nạp nguyên schema.sql và hiện thất bại với lỗi 42804 đã nêu ở mục 10. Để chỉ kiểm tra module quiz bằng fixture tương thích, phải bật tùy chọn rõ ràng:
+> **Cập nhật 29/11:** `schema.sql` đã nạp được, không còn lỗi 42804. Chạy mặc định (không cờ) còn đúng 1 ca lỗi: `quiz HTTP E2E after upgrading a full legacy database`. Nguyên nhân là fixture `testing/legacy-full-schema.sql` vẫn dùng enum `member_role` cũ (BUG-02, lỗi của fixture; xem [RERUN 29/11](qa/RERUN-2026-11-29.md)). Lượt 29/11 không cờ: 32 PASS, 1 FAIL; có cờ: 38/38 PASS.
+
+Cho tới khi fixture được sửa, bật tùy chọn rõ ràng để chạy đủ bộ:
 
 ```powershell
 npm.cmd run test:integration -- --allow-schema-compatibility
@@ -360,11 +361,11 @@ Bộ E2E database đầy đủ sau nâng cấp có năm ca con:
 4. Sinh viên trả lời đúng câu trọng số 2 trên tổng 6, nhận 3.33 điểm; các khóa ghép đáp án được lưu đúng trên database đã migration.
 5. Đóng và khởi động lại ứng dụng, cookie còn hiệu lực, lịch sử mới và lịch sử cũ còn nguyên; sửa đề đã có bài nộp trả 409. Bản ghi FILE cũ không đổi.
 
-Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Schema gốc vẫn chưa triển khai được; 61 test qua với fixture tương thích không xóa bỏ lỗi 42804. Đã có migration 003 thuộc quiz; chưa tích hợp A9a/A11 hoặc sửa enum membership. Không sửa mã/test backend A5 hoặc seed.sql; schema.sql chỉ đổi phần ràng buộc phục vụ quiz. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
+Có thể xác nhận nghiệp vụ/transaction A8b và A9b trong các ca trên. Chấm điểm dùng số nguyên BigInt để tránh sai số thập phân; submittedAt giữ độ chính xác timestamp CSDL khi ghi, phản hồi JSON dùng ISO UTC. Tại mốc đó schema gốc chưa triển khai được (61 test qua với fixture tương thích). **Hiện hành (29/11):** enum membership đã sửa trong `schema.sql:54` và migration `003_member_role_type.sql`; A9a/A11 đã tích hợp. Lỗi 42804 còn lại chỉ nằm ở fixture legacy của test (BUG-02). Không sửa mã/test backend A5 hoặc seed.sql; schema.sql chỉ đổi phần ràng buộc phục vụ quiz. Container/network test đã được dọn; image đã tải được giữ lại để tái sử dụng.
 
 ## 13. Demo API thủ công
 
-Dùng backend đang chạy trên môi trường demo riêng, đã có schema quiz mới hoặc đã áp dụng migration 003. Lỗi enum membership phải được xử lý ở môi trường đó; tùy chọn tương thích Docker chỉ dành cho test, không tự sửa database ứng dụng.
+Dùng backend đang chạy trên môi trường demo riêng, đã có schema quiz mới hoặc đã áp dụng migration 003. Nếu database được tạo từ schema cũ, áp dụng `003_member_role_type.sql` trước (xem [bảng migration](../backend/README.md#51-migration-cho-database-đã-có)); tùy chọn tương thích Docker chỉ dành cho test, không tự sửa database ứng dụng.
 
 Cần một bài QUIZ đã công bố, maxScore=10, chưa có bài nộp, giảng viên và sinh viên cùng thuộc môn. Với database demo mới nạp seed.sql, quizId=2, giảng viên gv.tam@hcmut.edu.vn và sinh viên cuong.bui@hcmut.edu.vn đáp ứng điều kiện. Không nạp lại seed vào database cần giữ lịch sử vì seed có TRUNCATE. Nếu dùng đề khác, đổi quizId và email tương ứng. Thiết lập ứng dụng theo README; chế độ MAIL_DRIVER=console in OTP tại terminal backend trong môi trường phát triển.
 
@@ -462,7 +463,7 @@ Nếu chạy lại demo, dùng bài quiz mới chưa có bài nộp thay vì xó
 
 Menu **Trắc nghiệm** chỉ có cho STUDENT và LECTURER. Sinh viên làm bài, nhận điểm và xem lịch sử; giảng viên tạo quiz nháp, soạn/lưu câu hỏi và công bố quiz. Không bổ sung màn hình/menu quiz cho ADMIN; quyền ADMIN ở API vẫn theo đặc tả gốc. Trang vào mặc định của ứng dụng vẫn là tổng quan. Login, AuthContext, ProtectedRoute, auth.service và apiClient dùng chung giữ nguyên để người phụ trách A5 tích hợp; module quiz đọc vai trò từ lớp bảo vệ route và dùng phiên đăng nhập của client chung. Backend tiếp tục tự xác thực, kiểm tra role và membership cho từng request, không tin vai trò của UI.
 
-Frontend gọi đúng các API đã đặc tả (vẫn 41 thao tác): tạo nháp bằng `POST /courses/{courseId}/assignments` với `type=QUIZ`, công bố bằng `POST /assignments/{assignmentId}/publish`, và `GET /courses` (A7), `GET /courses/{courseId}/assignments` rồi lọc `type=QUIZ`, `GET /assignments/{assignmentId}` (A8a), cùng bốn thao tác A8b/A9b. Đường dẫn `/student/quizzes`, `/lecturer/quizzes` là route React, không phải API bổ sung. OpenAPI vẫn đúng **41 thao tác**.
+Frontend gọi đúng các API đã đặc tả: tạo nháp bằng `POST /courses/{courseId}/assignments` với `type=QUIZ`, công bố bằng `POST /assignments/{assignmentId}/publish`, và `GET /courses` (A7), `GET /courses/{courseId}/assignments` rồi lọc `type=QUIZ`, `GET /assignments/{assignmentId}` (A8a), cùng bốn thao tác A8b/A9b. Đường dẫn `/student/quizzes`, `/lecturer/quizzes` là route React, không phải API bổ sung. Tại mốc A8b/A9b OpenAPI có 41 thao tác; hiện [OpenAPI](openapi.yaml) có **52 thao tác** sau khi bổ sung lớp học phần, thông báo, báo cáo và chi tiết đáp án.
 
 A7/A8a/A5 thật chưa hoàn thiện không ngăn việc test riêng quiz. Ở chế độ thông thường, module dùng các API và phiên đăng nhập do người phụ trách module đó cung cấp. Ở chế độ `dev:quiz`, dùng fixture riêng dưới đây; không cần sửa hay triển khai module của người khác để kiểm thử A8b/A9b.
 
@@ -502,7 +503,7 @@ Mở `http://127.0.0.1:5174`. Giao diện đăng nhập giống frontend ban đ�
 
 Nếu cổng mặc định đang có phiên demo khác, có thể chạy song song bằng biến môi trường riêng cho tiến trình: backend `QUIZ_DEMO_PORT=3002`, `QUIZ_DEMO_FRONTEND_PORT=5175`; frontend `VITE_QUIZ_TEST_API_PORT=3002` và chạy Vite `--mode quiz --host 127.0.0.1 --port 5175 --strictPort`. Mọi địa chỉ API test vẫn bị cố định ở loopback, không lấy URL production. Sau khi sửa fixture `.mjs`, cần khởi động lại backend demo để nạp mã mới.
 
-Cổng PostgreSQL demo là `127.0.0.1:15432`, database `lms_quiz_test`, project Docker `lms-quiz-demo`. Demo độc lập với project/cổng 55432 của `test:integration`. Mỗi lần chạy server tạo schema ngẫu nhiên mới và seed riêng. Cờ tương thích chỉ điều chỉnh lỗi enum 42804 trong DDL schema test; không sửa schema chung hoặc dữ liệu ngoài demo.
+Cổng PostgreSQL demo là `127.0.0.1:15432`, database `lms_quiz_test`, project Docker `lms-quiz-demo`. Demo độc lập với project/cổng 55432 của `test:integration`. Mỗi lần chạy server tạo schema ngẫu nhiên mới và seed riêng. Cờ tương thích chỉ điều chỉnh lỗi enum 42804 của fixture legacy trong DDL schema test; không sửa schema chung hoặc dữ liệu ngoài demo.
 
 Dừng hai tiến trình bằng Ctrl+C; helper dọn schema. Tại gốc repo dọn Docker:
 
@@ -526,7 +527,7 @@ Chế độ demo dùng fixture để nghiệm thu module độc lập. Ở chế
 
 ## 15. Công việc còn lại
 
-- Gửi phát hiện enum 42804 cho người phụ trách CSDL; sau khi schema chung được sửa, chạy lại test Docker không bật AllowSchemaCompatibility.
+- ~~Gửi phát hiện enum 42804 cho người phụ trách CSDL.~~ Đã sửa trong `schema.sql` và `003_member_role_type.sql`. Còn lại: sửa fixture `testing/legacy-full-schema.sql` sang `user_role` (BUG-02), rồi chạy lại test Docker không bật `--allow-schema-compatibility`.
 - Đã bổ sung E2E sau migration và hướng dẫn demo tại mục 13. Còn đối chiếu schema thực tế của môi trường đích trước khi triển khai; hiện chưa áp dụng ngoài Docker test.
 - Phối hợp A9a để tích hợp FILE trên cùng handler; phối hợp A11 về thông báo nếu thuộc phạm vi bàn giao.
 - Kiểm thử tích hợp toàn hệ thống với A5/A7/A8a thật khi các module đó sẵn sàng; test riêng quiz dùng mục 14, không bị phụ thuộc tiến độ các module đó.

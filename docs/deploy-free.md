@@ -115,7 +115,7 @@ thường có thể bỏ biến này. Không dùng Vite dev server trên Render.
 
 Commit/push source và lockfile, `render.yaml`, các file cấu hình mẫu. Không commit
 `.env`, API key, App Password hoặc thư mục uploads. Các file `.env.*` thật đã được
-ignore, chỉ giữ lại `.env.example`/`.env.production.example`.
+ignore, chỉ giữ lại `backend/.env.example`/`backend/.env.production.example`.
 
 ## 5. Render Blueprint
 

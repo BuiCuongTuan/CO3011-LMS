@@ -26,7 +26,7 @@ Các bảng dưới ghi tài liệu và điều kiện còn mở theo từng yê
 | 2.10 | Feasible resource allocation | resource-plan; reservations/weekly-load S4 | Validator đạt; inputs vẫn cần owners review |
 | 2.11 | Schedule/cost/Gantt/CPM | 5 lịch, cost-phasing, CPM và Gantt | Đủ file, liên kết và phép tính kiểm tra được |
 | 2.12 | Agreement và Baseline V1.0 | V1.0, V2.0, V3.0 và agreement | Lưu lịch từng phiên bản, chờ quyết định của bên có thẩm quyền |
-| 3.1 | Working core coherent workflows | Source, build, backend 73/frontend 47 tests | Có code/test; release/UAT thật còn chờ |
+| 3.1 | Working core coherent workflows | Source, build; [test 29/11](../../tests/test-evidence.md): backend 113, frontend 58, quiz 38, tổng 209 PASS sau khi sửa BUG-01 | Có code/test; release/UAT thật còn chờ |
 | 3.2 | Weekly planned/actual/work/issues/actions | Nhật ký tích hợp và sổ giờ | Có mốc Git, chờ giờ đã xác nhận |
 | 3.3 | Monitor actual against V1 | Planned vs actual và log Git | Có mốc tích hợp, chờ giờ công và ngày nghiệm thu |
 | 3.4 | Updated risk and issues | risk-issue-updates.md | Có bằng chứng, trạng thái và người theo dõi |

@@ -48,8 +48,24 @@ Lượt mới nhất thay số đếm 72/44 của phiên FILE phía trên; giữ
 | Frontend và Gradebook | `npm.cmd --prefix frontend test`, Vitest/jsdom | 47 | 0 | 0 |
 | Kế hoạch | `python scripts/validate_task2_plan.py`, 62 ID/5 lịch/CPM/công suất/link | PASS | 0 | — |
 
-Log gốc: [backend](../docs/submission/evidence/backend.log), [frontend](../docs/submission/evidence/frontend.log), [metadata](../docs/submission/evidence/verification.json). Working tree từ HEAD 1da2328; chưa phải release đã commit. Full suite có ca cố tình làm INSERT notification thất bại để kiểm rollback; dòng ERROR trong log của ca đó là expected, tổng Fail vẫn 0.
+Log gốc của lượt 24/11 (backend, frontend, metadata) và script `run-local-postgres-tests.cjs`, `validate_task2_plan.py` nằm trên máy người chạy, không được commit vào repository. Lượt chạy lại có log đầy đủ trong repo là lượt 29/11 bên dưới. Working tree từ HEAD 1da2328; chưa phải release đã commit. Full suite có ca cố tình làm INSERT notification thất bại để kiểm rollback; dòng ERROR trong log của ca đó là expected, tổng Fail vẫn 0.
 
 Test report xác minh roster đầy đủ, điểm lần mới nhất, bỏ điểm lần cũ khi nộp lại chưa chấm, điểm 0/null, chuẩn hóa thang 20 về 10, 6 tuần thật, lớp/môn rỗng, quyền student chỉ nhận chính mình, admin/lecturer đúng môn và không rò dữ liệu người ngoài. UI test kiểm tìm kiếm, chuyển môn không giữ roster cũ và retry lỗi API.
+
+## Kiểm thử hồi quy QA ngày 28–29/11/2026 (lượt mới nhất)
+
+Lượt này thay số đếm 73/47 ở trên. Bộ test gồm các suite QA bổ sung trong [PR #22](https://github.com/BuiCuongTuan/CO3011-LMS/pull/22): `backend/src/qa-functional.integration.test.ts`, `qa-workflow.integration.test.ts`, `qa-final.integration.test.ts` và `frontend/src/qa-ui.test.tsx`. Mapping 50 testcase xem [TRACEABILITY](../docs/qa/TRACEABILITY.md), quy trình xem [báo cáo QA](../docs/qa/README.md), chi tiết lần chạy lại xem [RERUN-2026-11-29](../docs/qa/RERUN-2026-11-29.md).
+
+Môi trường: commit `b8cadac` trên `main`, Node.js 22, PostgreSQL `postgres:16-alpine` chạy riêng cho test (`127.0.0.1:55433/lms_test`).
+
+| Phần | Lệnh | Pass | Fail | Skip | Log |
+|---|---|---:|---:|---:|---|
+| Backend (gồm 3 suite QA) | `npm --prefix backend test` | 113 | 0 | 0 | [backend.log](../docs/qa/evidence/2026-11-29/backend.log) |
+| Frontend (gồm QA UI), trước khi sửa BUG-01 | `npm --prefix frontend test` | 57 | 1 | 0 | [frontend.log](../docs/qa/evidence/2026-11-29/frontend.log) |
+| Frontend sau khi sửa BUG-01 (`3e8bb33`) | `npm --prefix frontend test` | 58 | 0 | 0 | [frontend-after-fix.log](../docs/qa/evidence/2026-11-29/frontend-after-fix.log) |
+| Quiz Integration | `node backend/src/quiz/testing/run-postgres-tests.mjs --allow-schema-compatibility` | 38 | 0 | 0 | [quiz-integration.log](../docs/qa/evidence/2026-11-29/quiz-integration.log) |
+| Quiz Integration không có cờ compatibility (kiểm tra BUG-02) | `node backend/src/quiz/testing/run-postgres-tests.mjs` | 32 | 1 | 0 | [quiz-integration-nocompat.log](../docs/qa/evidence/2026-11-29/quiz-integration-nocompat.log) |
+
+Sau khi sửa BUG-01, tổng là **209 PASS, 0 FAIL** (backend 113, frontend 58, quiz 38). Dòng cuối là lần kiểm tra lỗi riêng, không cộng vào tổng. Lỗi còn theo dõi: BUG-01 (đã giảm thiểu) và BUG-02 (lỗi fixture test) trong [nhật ký rủi ro và vấn đề](../docs/03-monitoring/risk-issue-updates.md). Đây là kiểm thử tự động, không thay cho UAT thủ công.
 
 Kết quả nghiệm thu, kiểm giao nhận email trên môi trường demo và phép đo mục tiêu cập nhật tại [hồ sơ UAT](../docs/03-monitoring/uat/README.md).

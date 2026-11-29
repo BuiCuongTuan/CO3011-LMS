@@ -22,7 +22,7 @@ Phần full increment vẫn còn việc: notification/report độc lập chưa 
 | [Gantt tham chiếu gốc trong V1.0](../02-planning/baseline-versions/Project-Baseline-V1.0.md) | Planned start/finish lịch sử trong bảng mục 3 | Chưa có bằng chứng đây là baseline đã được phê duyệt; file nằm ngoài repository |
 | Lịch sử Git local đến SHA nêu trên | Ngày commit, tác giả, quan hệ ancestry, ngày tích hợp vào dòng chính | Connector GitHub không truy cập được repo; `ls-remote` cũng không thành công. Chưa xác nhận trạng thái remote mới nhất, review, CI hoặc nội dung PR trực tiếp |
 | [Lịch S4](../02-planning/activity-network-gantt/schedule-S4.csv), [schedule/cost](../02-planning/activity-network-gantt/schedule-cost.md), [đường Gantt](../02-planning/activity-network-gantt/gantt-alignment.md) | Kế hoạch remaining lập/cập nhật 09/11 | Lịch phần còn lại tại 09/11. So sánh giai đoạn trước đó bằng Gantt gốc. |
-| [Weekly log](../weekly-logs/README.md), [test evidence](../../tests/test-evidence.md), [giải thích code MVP](../Giai_thich_code_MVP.md) | Đối chiếu dữ liệu giờ, kiểm thử và hiện trạng module | Weekly log hiện chưa có actual giờ phát triển; inventory test chưa thay thế test run |
+| [Weekly log](../weekly-logs/README.md), [test evidence](../../tests/test-evidence.md), [kiến trúc và hiện trạng module](../architecture.md) | Đối chiếu dữ liệu giờ, kiểm thử và hiện trạng module | Weekly log hiện chưa có actual giờ phát triển; inventory test chưa thay thế test run |
 
 **Quy tắc đọc:**
 

@@ -11,7 +11,7 @@
 
 ## Phản hồi trước bàn giao
 
-[CIL-13 ngày 23/11](../01-initiation/client-interaction-log.md) ghi nhận giảng viên đã trải nghiệm website và yêu cầu hoàn thiện phần còn lại, rà giao diện và kiểm tra lại luồng nghiệp vụ. QA dùng phản hồi để lập checklist kiểm bản bàn giao và ghi kết quả từng ca vào hồ sơ UAT.
+[CIL-13 ngày 23/11](../../01-initiation/client-interaction-log.md) ghi nhận giảng viên đã trải nghiệm website và yêu cầu hoàn thiện phần còn lại, rà giao diện và kiểm tra lại luồng nghiệp vụ. QA dùng phản hồi để lập checklist kiểm bản bàn giao và ghi kết quả từng ca vào hồ sơ UAT.
 
 ## Ghi nhận kết quả
 
