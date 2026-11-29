@@ -1,4 +1,4 @@
-# Đóng góp và phản tư của Đặng Minh Quân
+# Đóng góp và bài học cá nhân của Đặng Minh Quân
 
 **Vai trò từ Baseline V2.0** QA
 
@@ -23,5 +23,5 @@ Bộ QA được đưa vào lịch sử tích hợp qua [PR #22](https://github.
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Trọng tâm viva         | Giải thích luồng FILE, thiết kế các ca QA và cách tái hiện, ghi nhận BUG-01/TC-39.                                                                                                                                                                                                                                            |
 | Giờ hoạt động thực tế | 62 giờ (do thành viên tự ước tính và cung cấp)                                                                                                                                                                                                                                                                                                                        |
-| Phản tư cá nhân        | Khi kiểm thử luồng nộp FILE, tôi thêm ca kiểm giao diện và tái hiện được BUG-01/TC-39: giao diện khóa ô nộp theo đồng hồ thiết bị dù máy chủ vẫn ghi nhận còn hạn. Tôi rút ra rằng luồng có hạn nộp cần kiểm cả phía giao diện lẫn máy chủ. Lần sau, tôi sẽ đưa ca lệch đồng hồ vào bộ hồi quy ngay khi phát triển tính năng. |
+| Bài học cá nhân | Ca kiểm thử BUG-01/TC-39 phát hiện giao diện khóa ô nộp FILE theo đồng hồ thiết bị dù máy chủ vẫn ghi nhận còn hạn. Với tính năng có thời hạn, cần kiểm tra đồng thời cách giao diện hiển thị và cách máy chủ ra quyết định. Ca lệch đồng hồ nên được đưa vào bộ kiểm thử hồi quy ngay từ lúc phát triển. |
 | Người xác nhận         | Đặng Minh Quân · 29/11/2026                                                                                                                                                                                                                                                                                                   |
