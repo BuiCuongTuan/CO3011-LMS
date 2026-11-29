@@ -5,7 +5,7 @@ Cập nhật **09/11/2026** theo xác nhận mới nhất của PM và [cơ sở
 ## 1. Nguồn dữ liệu và lịch công suất
 
 - **Đã được người dùng xác nhận 09/11:** Khoa phụ trách FE; **mỗi thành viên khoảng 15 giờ/tuần**.
-- **Bố trí kế hoạch để review:** Minh Quân BE-1 (DB, course, material, tích hợp); Gia Khánh BE-2 (auth, submission, quiz); Tuấn Cường PM; Văn Sĩ QA. Hai nhánh BE kế thừa nhóm kỹ năng của kế hoạch trước, cần owners xác nhận.
+- **Phân công từ V2.0:** Văn Sĩ đảm nhiệm BE1 (CSDL, API môn học/tài liệu và tích hợp backend). Minh Quân đảm nhiệm QA (kiểm thử chức năng, hồi quy, UAT và bằng chứng). Gia Khánh tiếp tục BE2, Duy Khoa FE và Tuấn Cường PM. Xem [CR-V2-ROLE](../change-request-log.md#cr-v2-role).
 - **Giả định A-RES-01:** 15h là tổng giờ dự án, đã nằm ngoài giờ học, việc môn khác và sinh hoạt; trừ **1h/người/tuần G02** (họp 45 phút + log/risk 15 phút) còn **14h** cho hoạt động, peer review và hỗ trợ. Không trừ việc ngoài dự án hai lần.
 - **Giả định A-RES-02:** phân bổ đều 14h hoạt động vào thứ hai–thứ sáu, tương đương 2,8h/ngày; không áp dụng giảm công suất cố định ở bất kỳ tuần nào. Không mặc nhiên làm cuối tuần.
 - 15h là mức gần đúng, không phải cam kết thời khóa biểu. Lịch dùng ô 0,2h chung cho nhóm; thời gian trong ngày cần chốt trước UAT/demo. Không mặc định một người làm hai việc trùng ô.
@@ -13,10 +13,10 @@ Cập nhật **09/11/2026** theo xác nhận mới nhất của PM và [cơ sở
 | Vai trò | Người | Tổng/tuần | G02 | Ròng/tuần | Ròng/ngày | Trạng thái |
 |---|---|---:|---:|---:|---:|---|
 | PM | Bùi Tuấn Cường | 15h | 1h | 14h | 2,8h | 15h được xác nhận; phân bố giờ trong ngày là giả định |
-| BE1 | Đặng Minh Quân | 15h | 1h | 14h | 2,8h | Có đóng góp triển khai FILE và QA chức năng/hồi quy qua PR #22. |
+| BE1 | Lê Nguyễn Văn Sĩ | 15h | 1h | 14h | 2,8h | Tiếp nhận từ V2.0. |
 | BE2 | Nguyễn Gia Khánh | 15h | 1h | 14h | 2,8h | Như trên; cần xác nhận nhận nhánh BE2 |
 | FE | Nguyễn Trần Đức Duy Khoa | 15h | 1h | 14h | 2,8h | Vai trò FE đã được PM xác nhận |
-| QA | Lê Nguyễn Văn Sĩ | 15h | 1h | 14h | 2,8h | Phụ trách kiểm thử/UAT theo kế hoạch |
+| QA | Đặng Minh Quân | 15h | 1h | 14h | 2,8h | Tiếp nhận từ V2.0. Có bằng chứng QA chức năng/hồi quy qua PR #22. |
 
 Minh Quân trực tiếp viết kiểm thử QA backend/frontend và tài liệu truy vết testcase. Xem [hồ sơ đóng góp của Quân](../04-closure/contributions/02-quan.md) để đối chiếu phạm vi và bằng chứng.
 
@@ -58,9 +58,9 @@ A26–A29 và AR11 dự kiến 28/11 sau khi đủ điều kiện UAT. A30 chố
 | Rủi ro | Vai trò | Người theo kế hoạch hiện tại |
 |---|---|---|
 | RA-01, RA-02, RA-05, RA-06, RA-07 | BE2 | Gia Khánh |
-| RA-03, RA-09 | BE1 | Minh Quân |
+| RA-03, RA-09 | BE1 | Văn Sĩ |
 | RA-04, RA-11 | PM | Tuấn Cường |
 | RA-08 | FE | Duy Khoa, phối hợp BE1 đối chiếu dữ liệu |
-| RA-10, RA-12 | QA | Văn Sĩ |
+| RA-10, RA-12 | QA | Minh Quân |
 
 RA-06 do BE2 chịu trách nhiệm upload/submission; QA chủ trì AR06 đo tải, BE1 phụ trách material storage. Risk owner khác activity owner khi công việc kiểm chứng cần độc lập. Mỗi tuần cập nhật actual giờ, remaining effort, giờ khả dụng và quyết định tại [Weekly Log](../weekly-logs/README.md); thiếu actual không được điền 0.

@@ -1,6 +1,6 @@
 # Quy trình thực hiện và ghi nhận UAT
 
-QA điều phối 30 ca thuộc 15 nhóm yêu cầu. PM thống nhất phiên bản chạy, người tham gia, thời gian và tiêu chí với bên nghiệm thu trước CP-09.
+Đặng Minh Quân (QA từ Baseline V2.0) điều phối 30 ca thuộc 15 nhóm yêu cầu. PM thống nhất phiên bản chạy, người tham gia, thời gian và tiêu chí với bên nghiệm thu trước CP-09.
 
 ## Chuẩn bị môi trường và dữ liệu kiểm thử
 
