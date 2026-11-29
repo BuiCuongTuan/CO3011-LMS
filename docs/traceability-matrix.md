@@ -1,6 +1,6 @@
 # Ma trận truy vết LMS - Task 2
 
-Cập nhật hiện trạng **24/11/2026**; giữ nguồn quyết định M1 và kế hoạch 09/11. Assignment trang 5 yêu cầu objective → product → activity → resource → risk → verification/test → checkpoint. SCOPE/OBJ lấy từ Milestone 1 v5; P/A/RA/CP từ Task 2.1–2.9. Người hiện hành theo [resource plan](02-planning/resource-plan.md): BE1 Minh Quân, BE2 Gia Khánh, FE Duy Khoa, QA Văn Sĩ, PM Tuấn Cường. QA điều phối xác minh toàn bảng.
+Cập nhật hiện trạng **24/11/2026**; giữ nguồn quyết định M1 và kế hoạch 09/11. Assignment trang 5 yêu cầu objective → product → activity → resource → risk → verification/test → checkpoint. SCOPE/OBJ lấy từ Milestone 1 v5; P/A/RA/CP từ Task 2.1–2.9. Người phụ trách từ V2.0 theo [kế hoạch nguồn lực](02-planning/resource-plan.md) gồm BE1 Văn Sĩ, BE2 Gia Khánh, FE Duy Khoa, QA Minh Quân và PM Tuấn Cường. QA điều phối xác minh toàn bảng.
 
 **Trạng thái** Ma trận nối đầu ra đã triển khai với mã kiểm thử và cổng kiểm soát. Trạng thái chạy test lấy từ log theo phiên bản. Kết quả UAT và nghiệm thu cập nhật khi có biên bản.
 

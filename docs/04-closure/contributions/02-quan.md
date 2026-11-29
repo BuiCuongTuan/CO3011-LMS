@@ -1,6 +1,6 @@
 # Đóng góp và phản tư của Đặng Minh Quân
 
-**Vai trò** BE1 · QA chức năng và hồi quy
+**Vai trò từ Baseline V2.0** QA
 
 **Đóng góp chính** Triển khai giao/nộp bài FILE và trực tiếp thực hiện QA tự động cho backend, frontend và các luồng chức năng.
 

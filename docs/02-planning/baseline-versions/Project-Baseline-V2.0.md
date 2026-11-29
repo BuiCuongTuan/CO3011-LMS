@@ -12,6 +12,15 @@ V2.0 chuyển từ các công việc MVP A1–A10 sang hệ thống **30 hoạt 
 
 Hạn 07/12 áp dụng cho cả sản phẩm và hồ sơ. Lịch chi tiết kế thừa S4 qua ngày 02/12. Để đủ thời gian tổng hợp và rà soát hồ sơ, kế hoạch xếp **demo dùng để đóng A28 vào 03/12**, sau khi đóng gói và diễn tập. Mốc demo 07/12 vẫn là mốc tham chiếu của Milestone 1. Lịch hẹn 03/12 cần được xác nhận với bên tham gia. Nếu buổi demo bắt buộc giữ vào 07/12, PM phải tính lại A29/A30 và xác nhận cách chốt hồ sơ trong ngày.
 
+### Điều chỉnh phân công từ V2.0
+
+| Vai trò | Người phụ trách từ V2.0 | Trách nhiệm |
+|---|---|---|
+| BE1 | **Lê Nguyễn Văn Sĩ** | CSDL, API môn học và tài liệu, tích hợp backend, review theo phân công BE1 |
+| QA | **Đặng Minh Quân** | Kiểm thử chức năng, hồi quy, điều phối UAT và lưu bằng chứng nghiệm thu |
+
+Thay đổi được ghi tại [CR-V2-ROLE](../../change-request-log.md#cr-v2-role). Các mã vai trò trong lịch, phạm vi và ước lượng công suất giữ nguyên. Các phần việc đã thực hiện theo dõi theo tác giả và bằng chứng Git.
+
 ## 2. Phân chia công việc A01–A30
 
 | Mã | Hoạt động và đầu ra | Vai trò chủ trì |
@@ -78,7 +87,7 @@ A29 hoàn tất trước khi chốt A30. PM dành 2 giờ cho A29 ngày 04/12, b
 
 | Hạng mục | Kế hoạch |
 |---|---|
-| Nhóm | PM Bùi Tuấn Cường, BE1 Đặng Minh Quân, BE2 Nguyễn Gia Khánh, FE Nguyễn Trần Đức Duy Khoa, QA Lê Nguyễn Văn Sĩ |
+| Nhóm | PM Bùi Tuấn Cường, BE1 Lê Nguyễn Văn Sĩ, BE2 Nguyễn Gia Khánh, FE Nguyễn Trần Đức Duy Khoa, QA Đặng Minh Quân |
 | Công suất | 15 giờ/người/tuần, gồm 1 giờ G02 và 14 giờ công việc trực tiếp |
 | Quy mô | 214 ĐCN gốc + 23 ĐCN ứng phó = 237 ĐCN. Quỹ 9 ĐCN đưa hạn mức lên 246 ĐCN. ĐCN là điểm công sức tương đối. |
 | Ước lượng từ 09/11 | 71 giờ chủ trì + 28 giờ review + 10 giờ hỗ trợ = 109 giờ trực tiếp nếu 34 hoạt động tiền đề trong S4 đã đủ điều kiện |

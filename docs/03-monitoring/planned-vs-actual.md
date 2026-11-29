@@ -124,13 +124,13 @@ Actual công sức trước 09/11 chưa có timesheet đủ tin cậy trong hồ
 
 ### Bảng cần từng thành viên cập nhật
 
-| Thành viên / vai trò hiện hành | Công suất gross | Actual giờ phát triển trước 09/11 | Actual giờ review/test/tài liệu | Evidence cần bổ sung |
+| Thành viên / vai trò từ V2.0 | Công suất gross | Actual giờ phát triển trước 09/11 | Actual giờ review/test/tài liệu | Evidence cần bổ sung |
 |---|---|---|---|---|
 | Bùi Tuấn Cường / PM | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log theo ngày/activity; phân biệt code, merge, quản lý |
-| Đặng Minh Quân / BE1 | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log và commit/PR tương ứng |
+| Đặng Minh Quân / QA | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Nhật ký test, hồi quy, UAT và commit/PR tương ứng |
 | Nguyễn Gia Khánh / BE2 | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log và commit/PR tương ứng |
 | Nguyễn Trần Đức Duy Khoa / FE | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log cả FE/quiz/review nếu có |
-| Lê Nguyễn Văn Sĩ / QA | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Test session, kết quả và giờ thực tế |
+| Lê Nguyễn Văn Sĩ / BE1 | 15h/tuần | Chưa ghi nhận | Chưa ghi nhận | Log backend, tích hợp và commit/PR tương ứng |
 
 Nếu phải hồi cứu giờ, người thực hiện tự xác nhận khoảng thời gian và ghi rõ **ước lượng hồi cứu**, kèm căn cứ. Khi chưa có log, không chia đều effort hoặc chuyển 15h/tuần thành giờ đã thực hiện.
 

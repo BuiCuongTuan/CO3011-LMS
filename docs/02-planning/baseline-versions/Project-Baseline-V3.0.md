@@ -12,6 +12,8 @@ Hạn nộp chuyển từ 07/12/2026 sang 29/11/2026, sớm hơn **8 ngày lịc
 
 Theo thống nhất nội bộ được ghi trong nhật ký thay đổi ngày 29/11, **SCOPE-03** cho phép giảng viên xem môn, lớp và danh sách được giao, đồng thời thao tác nghiệp vụ trong môn được phân công. **Admin** cập nhật tên và thông tin khác của môn. UAT-03 kiểm cả quyền được phép và việc hệ thống chặn GV sửa thông tin môn. Căn cứ thay đổi là `DOC-29-11-SCOPE-03`.
 
+Phân công tiếp nối từ V2.0 theo [CR-V2-ROLE](../../change-request-log.md#cr-v2-role): PM Bùi Tuấn Cường, **BE1 Lê Nguyễn Văn Sĩ**, BE2 Nguyễn Gia Khánh, FE Nguyễn Trần Đức Duy Khoa, **QA Đặng Minh Quân**. Sĩ tiếp nhận công việc và review theo mã BE1. Quân điều phối kiểm thử, UAT và bằng chứng theo mã QA.
+
 ## 2. Lịch chốt sản phẩm và hồ sơ
 
 Lịch dưới đây dùng các cửa sổ đến 27/11 của V2.0 làm mốc đối chiếu. Kế hoạch 28–29/11 yêu cầu đủ tiền đề trước khi chuyển bước và xác nhận lịch ngoài ngày làm việc. Cột V3.0 ghi ngày mục tiêu, còn kết quả thực tế được ghi trong log và biên bản riêng.

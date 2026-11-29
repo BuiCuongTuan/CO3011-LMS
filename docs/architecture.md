@@ -47,10 +47,10 @@ Mọi quyết định kiến trúc dưới đây được suy dẫn trực tiế
 
 ### 3.1. Xác định các tiêu chí đánh giá và trọng số
 
-- **C1 – Tính đồng nhất ngôn ngữ & Năng lực sẵn có của nhóm (25%):** Mức độ thành thạo của các thành viên Backend (`Minh Quân`, `Gia Khánh`), Frontend (`Duy Khoa`) và khả năng dùng chung hệ sinh thái ngôn ngữ/kiểu dữ liệu.
+- **C1 – Tính đồng nhất ngôn ngữ & Năng lực sẵn có của nhóm (25%):** Mức độ thành thạo của các thành viên phụ trách Backend, Frontend (`Duy Khoa`) và khả năng dùng chung hệ sinh thái ngôn ngữ/kiểu dữ liệu.
 - **C2 – Tính kiến trúc, Tổ chức phân hệ (Modularity) & Hỗ trợ phân quyền (20%):** Khả năng phân tách ranh giới các module nghiệp vụ rõ ràng, hỗ trợ sẵn cơ chế `Guard`, `Validation Pipe`, `Interceptor` và `Exception Filter` để 2 Backend làm việc song song không đụng code.
 - **C3 – Đảm bảo toàn vẹn dữ liệu quan hệ & Xử lý giao dịch (15%):** Mức độ tương thích với PostgreSQL và trình điều khiển pg để xử lý 13 bảng dữ liệu lõi (SQL hiện hành thêm 2 bảng lớp) có ràng buộc khóa ngoại ghép và chấm điểm tự động.
-- **C4 – Khả năng kiểm thử (Testability) & Chuẩn hóa tài liệu API (15%):** Hỗ trợ viết Unit/Integration Test dễ dàng cho QA (`Văn Sĩ`) và đồng bộ hóa với đặc tả OpenAPI 3.0 (`openapi.yaml`).
+- **C4 – Khả năng kiểm thử (Testability) & Chuẩn hóa tài liệu API (15%):** Hỗ trợ viết Unit/Integration Test dễ dàng cho QA (Minh Quân từ V2.0) và đồng bộ hóa với đặc tả OpenAPI 3.0 (`openapi.yaml`).
 - **C5 – Bảo mật mặc định & Hệ sinh thái thư viện (15%):** Có sẵn các gói thư viện ổn định cho xác thực JWT, Cookie HttpOnly, Rate-limiting chống spam OTP, tải tệp (`Multer`) và gửi email.
 - **C6 – Chi phí triển khai & Khả năng bảo trì khi bảo vệ (Viva) (10%):** Đóng gói nhẹ, chạy tốt trên gói miễn phí và mã nguồn tường minh để cả 5 thành viên đều giải thích được khi vấn đáp.
 
@@ -87,7 +87,7 @@ Mọi quyết định kiến trúc dưới đây được suy dẫn trực tiế
 
 - **Các phương án cân nhắc:** (a) React Single Page Application (Vite + TypeScript); (b) Next.js (Server-Side Rendering – SSR); (c) Multi-Page Application render từ máy chủ (EJS/Handlebars).
 - **Quyết định:** Chọn **(a) React SPA (Vite + TypeScript)** kết hợp `React Router`, `Axios` và các component React và CSS responsive.
-- **Lý do khoa học:** Toàn bộ các màn hình nghiệp vụ của LMS (`SCOPE-01` đến `SCOPE-15`) đều nằm sau bước xác thực đăng nhập nên không có nhu cầu tối ưu hóa công cụ tìm kiếm công khai (SEO) — do đó SSR không mang lại giá trị gia tăng mà còn làm phức tạp luồng quản lý trạng thái phiên làm việc. Mô hình SPA giao tiếp với Backend thuần túy qua REST API JSON (`/api/v1`) giúp tách bạch hoàn toàn công việc của Frontend (`Duy Khoa`) và 2 Backend (`Minh Quân`, `Gia Khánh`).
+- **Lý do khoa học:** Toàn bộ các màn hình nghiệp vụ của LMS (`SCOPE-01` đến `SCOPE-15`) đều nằm sau bước xác thực đăng nhập nên không có nhu cầu tối ưu hóa công cụ tìm kiếm công khai (SEO) — do đó SSR không mang lại giá trị gia tăng mà còn làm phức tạp luồng quản lý trạng thái phiên làm việc. Mô hình SPA giao tiếp với Backend thuần túy qua REST API JSON (`/api/v1`) giúp tách bạch hoàn toàn công việc của Frontend (`Duy Khoa`) và hai vai trò backend (BE1, BE2).
 
 ### ADR-03: Vòng đời Xử lý Yêu cầu ở Backend — NestJS Pipeline
 
@@ -233,7 +233,7 @@ Xem [bằng chứng kiểm thử](../tests/test-evidence.md) để xác định 
 
 ## Cập nhật phân công ngày 09/11/2026
 
-Theo xác nhận của PM trong phiên rà soát Task 2: **Nguyễn Trần Đức Duy Khoa phụ trách FE**; kế hoạch hiện hành bố trí **Đặng Minh Quân làm BE-1**, **Nguyễn Gia Khánh làm BE-2**, Bùi Tuấn Cường làm PM và Lê Nguyễn Văn Sĩ làm QA. Phân công BE-1/BE-2 kế thừa hai nhánh kỹ năng của kế hoạch và cần từng người review; xác nhận trực tiếp của PM chỉ nêu Khoa làm FE. Phân công dự kiến trong Milestone 1 v5 được giữ làm hồ sơ giai đoạn trước. Xem [kế hoạch nguồn lực](02-planning/resource-plan.md) và [nhật ký thay đổi](change-request-log.md).
+Từ Baseline V2.0, **Lê Nguyễn Văn Sĩ đảm nhiệm BE1** và **Đặng Minh Quân đảm nhiệm QA**. Nguyễn Gia Khánh tiếp tục BE2, Nguyễn Trần Đức Duy Khoa FE và Bùi Tuấn Cường PM. Vai trò trước V2.0 lưu trong hồ sơ kế hoạch ban đầu. Xem [kế hoạch nguồn lực](02-planning/resource-plan.md) và [CR-V2-ROLE](change-request-log.md#cr-v2-role).
 
 
 **Cơ sở nguồn ngày 09/11/2026:** [Milestone 1 v5 → định hướng kiến trúc → thiết kế backend/CSDL](02-planning/source-alignment.md). Giữ 15 SCOPE, 3 OBJ, 5 EX và các mốc nguồn; phân biệt thiết kế với evidence thực hiện.
